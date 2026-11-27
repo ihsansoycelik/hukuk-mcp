@@ -10,6 +10,7 @@
  *       Recall@5, Recall@10, MRR@10
  *   (b) lay decision retrieval on dev, holdout, holdout2: Hit@5, P@5, MRR@10, nDCG@10
  *   (c) p50 / p95 latency of Corpus.ara (limit 10, every lay query, 3 rounds)
+ *   (d) p50 / p95 latency of maddeAra on set A (limit 10, one warm-up pass)
  * Gate: holdout + holdout2 combined Hit@5 of the default variant >= 65%.
  * Rule: tables and weights are tuned on dev only; holdout sets are read-only.
  */
@@ -30,6 +31,12 @@ export const VARYANTLAR: Varyant[] = [
   // HUKUK_ATIF_SINYAL is off by default: the signal variant below did not beat this one on MRR.
   { ad: "+ köprü", env: { HUKUK_ESANLAM: "1", HUKUK_ATIF_SINYAL: "0" } },
   { ad: "+ köprü + atıf sinyali", env: { HUKUK_ESANLAM: "1", HUKUK_ATIF_SINYAL: "1" } },
+  // Madde-side rows: decision search stays at the default ("+ köprü"); only the HUKUK_MADDE_* toggles differ.
+  { ad: "madde: ilk 8 (eski)", env: { HUKUK_ESANLAM: "1", HUKUK_ATIF_SINYAL: "0", HUKUK_MADDE_NADIR: "0", HUKUK_MADDE_ESANLAM: "0", HUKUK_MADDE_KART: "0" } },
+  { ad: "madde: + nadir", env: { HUKUK_ESANLAM: "1", HUKUK_ATIF_SINYAL: "0", HUKUK_MADDE_NADIR: "1", HUKUK_MADDE_ESANLAM: "0", HUKUK_MADDE_KART: "0" } },
+  { ad: "madde: + nadir + köprü", env: { HUKUK_ESANLAM: "1", HUKUK_ATIF_SINYAL: "0", HUKUK_MADDE_NADIR: "1", HUKUK_MADDE_ESANLAM: "1", HUKUK_MADDE_KART: "0" } },
+  { ad: "madde: + nadir + kart", env: { HUKUK_ESANLAM: "1", HUKUK_ATIF_SINYAL: "0", HUKUK_MADDE_NADIR: "1", HUKUK_MADDE_ESANLAM: "0", HUKUK_MADDE_KART: "1" } },
+  { ad: "madde: + nadir + köprü + kart", env: { HUKUK_ESANLAM: "1", HUKUK_ATIF_SINYAL: "0", HUKUK_MADDE_NADIR: "1", HUKUK_MADDE_ESANLAM: "1", HUKUK_MADDE_KART: "1" } },
 ];
 const VARSAYILAN = "+ köprü";
 const ESIK = 0.65;
@@ -60,6 +67,7 @@ interface VaryantSonuc {
   lay: Record<keyof typeof SETLER, LaySatir>;
   holdoutBirlesik: { n: number; hit5: number };
   gecikme: { n: number; p50: number; p95: number };
+  maddeGecikme: { n: number; p50: number; p95: number };
 }
 interface Rapor {
   tarih: string;
@@ -90,10 +98,14 @@ function cocuk(ad: string): VaryantSonuc {
   const port = corpusPort(DB);
   const satirlar = readFileSync(MADDE, "utf8").split("\n").filter((l) => l.trim()).map((l) => JSON.parse(l) as Record<string, unknown>);
   let r5 = 0, r10 = 0, mrr = 0, na = 0;
+  const maddeGecikme: number[] = [];
+  for (const s of satirlar) if (Array.isArray(s.ilgili)) port.maddeAra!(String(s.sorgu), 10); // warm-up
   for (const s of satirlar) {
     if (!Array.isArray(s.ilgili)) continue; // header row
     const ilgili = new Set(s.ilgili as string[]);
+    const t = performance.now();
     const sonuc = port.maddeAra!(String(s.sorgu), 10).map((m) => m.id);
+    maddeGecikme.push(performance.now() - t);
     const ilk = sonuc.findIndex((id) => ilgili.has(id));
     r5 += sonuc.slice(0, 5).filter((id) => ilgili.has(id)).length / ilgili.size;
     r10 += sonuc.filter((id) => ilgili.has(id)).length / ilgili.size;
@@ -120,6 +132,7 @@ function cocuk(ad: string): VaryantSonuc {
   }
   const nb = lay.holdout.n + lay.holdout2.n;
   gecikme.sort((a, b) => a - b);
+  maddeGecikme.sort((a, b) => a - b);
   return {
     ad,
     env: v.env,
@@ -127,6 +140,7 @@ function cocuk(ad: string): VaryantSonuc {
     lay,
     holdoutBirlesik: { n: nb, hit5: (lay.holdout.hit5 * lay.holdout.n + lay.holdout2.hit5 * lay.holdout2.n) / Math.max(nb, 1) },
     gecikme: { n: gecikme.length, p50: yuzdeAl(gecikme, 0.5), p95: yuzdeAl(gecikme, 0.95) },
+    maddeGecikme: { n: maddeGecikme.length, p50: yuzdeAl(maddeGecikme, 0.5), p95: yuzdeAl(maddeGecikme, 0.95) },
   };
 }
 
@@ -156,6 +170,8 @@ function markdownTablo(r: Rapor): string {
     satir(`Ayrı setler birleşik (${n.holdoutBirlesik.n} sorgu): Hit@5`, (x) => pct(x.holdoutBirlesik.hit5)),
     satir("Gecikme `ara`: p50", (x) => ms(x.gecikme.p50)),
     satir("Gecikme `ara`: p95", (x) => ms(x.gecikme.p95)),
+    satir("Gecikme madde arama: p50", (x) => (x.maddeGecikme ? ms(x.maddeGecikme.p50) : "-")),
+    satir("Gecikme madde arama: p95", (x) => (x.maddeGecikme ? ms(x.maddeGecikme.p95) : "-")),
   ].join("\n");
 }
 

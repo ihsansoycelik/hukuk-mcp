@@ -6,10 +6,11 @@
  * server still answers from the corpus (rules section simply disappears) instead
  * of failing to boot.
  */
-import { DatabaseSync } from "node:sqlite";
-import { Corpus } from "@hukuk/retrieval";
+import { DatabaseSync, type StatementSync } from "node:sqlite";
+import { Corpus, hukukTerimleri } from "@hukuk/retrieval";
 import type { AraInput } from "@hukuk/schema";
-import { ftsKey } from "@hukuk/tr-text";
+import { YONLENDIRME } from "./hukukSor.ts";
+import { kartMaddeleri, nadirKokSec, nadirSorgulari, rrfIdBirlestir, sorguKokleri } from "./maddeSecim.ts";
 import type { AltIncelemeSatiri, ArgumanSatiri, CorpusPort, UstIncelemeKaydi, DegisiklikKaydi, DugumAday, KararOzet, KuralPort, MaddeKaydi } from "./ports.ts";
 import type { KuralSonucu } from "@hukuk/schema";
 
@@ -23,6 +24,15 @@ const BOS_SONUC: KuralSonucu = {
   parametre_surumu: "yok",
   onay_durumu: "teyit_bekliyor",
 };
+
+/**
+ * Defaults for the article-search toggles, chosen from eval/variants.ts (eval/results/latest.md).
+ * Rare-term selection triples Recall@5 on set A over the old first-8-stems query. The lay-to-legal
+ * bridge is off: it moved no set A metric and added latency. The card prior is on: neutral on set A
+ * (summaries, not lay questions) but it pulls the routed card's articles into lay-question results.
+ */
+const MADDE_VARSAYILAN = { nadir: "1", esanlam: "0", kart: "1", nadirN: "30" };
+const tirnakla = (t: string): string => `"${t.replace(/"/g, "")}"`;
 
 class CorpusAdaptor implements CorpusPort {
   private readonly c: Corpus;
@@ -55,27 +65,85 @@ class CorpusAdaptor implements CorpusPort {
   maddeGetir(id: string, _tarih?: string): MaddeKaydi | null {
     return this.c.maddeGetir(id);
   }
+  /**
+   * Article search. Toggles (env, "0"/"1"): HUKUK_MADDE_NADIR rare-term selection,
+   * HUKUK_MADDE_ESANLAM lay-to-legal bridge probe, HUKUK_MADDE_KART topic-card prior,
+   * HUKUK_MADDE_NADIR_N max stems kept by the rare-term selection.
+   * With all three off this is the old behaviour (first 8 stems, OR).
+   */
   maddeAra(sorgu: string, limit: number): MaddeKaydi[] {
-    const tokenler = ftsKey(sorgu).split(" ").filter(Boolean).slice(0, 8);
-    if (tokenler.length === 0) return [];
-    // OR is deliberate: a citizen's phrasing rarely matches the statute's AND-wise
-    const q = tokenler.map((t) => `"${t.replace(/"/g, "")}"`).join(" OR ");
+    const kokler = sorguKokleri(sorgu);
+    if (kokler.length === 0) return [];
+    const bayrak = (ad: string, varsayilan: string): boolean => (process.env[ad] ?? varsayilan) !== "0";
+    const nadir = bayrak("HUKUK_MADDE_NADIR", MADDE_VARSAYILAN.nadir);
+    const esanlam = bayrak("HUKUK_MADDE_ESANLAM", MADDE_VARSAYILAN.esanlam);
+    const kart = bayrak("HUKUK_MADDE_KART", MADDE_VARSAYILAN.kart);
+    const nadirN = Number(process.env.HUKUK_MADDE_NADIR_N ?? MADDE_VARSAYILAN.nadirN) || 8;
+    const havuz = Math.max(limit * 3, 30);
+    const snip = new Map<string, string>();
     try {
-      const rows = this.db
-        .prepare(
-          `SELECT madde_id, snippet(madde_fts, 2, '', '', '…', 20) AS snip
-           FROM madde_fts WHERE kok MATCH ? ORDER BY bm25(madde_fts) LIMIT ?`,
-        )
-        .all(q, limit) as unknown as { madde_id: string; snip: string }[];
+      const probe = (kk: string[]): string[] => {
+        if (!nadir) return this.ftsIdler(kk.slice(0, 8).map(tirnakla).join(" OR "), havuz, snip);
+        const secim = nadirKokSec(kk, (k) => this.maddeDf(k), nadirN);
+        const { and, or } = nadirSorgulari(secim);
+        const listeler: string[][] = [];
+        if (and) listeler.push(this.ftsIdler(and, havuz, snip));
+        if (or) listeler.push(this.ftsIdler(or, havuz, snip));
+        return rrfIdBirlestir(listeler, havuz);
+      };
+      const listeler: string[][] = [probe(kokler)];
+      if (esanlam) {
+        const ek = hukukTerimleri(sorgu);
+        if (ek) listeler.push(probe(sorguKokleri(`${sorgu} ${ek}`)));
+      }
+      if (kart) listeler.push(this.kartMaddeIdleri(sorgu));
+      const idler = listeler.length === 1 ? listeler[0]!.slice(0, limit) : rrfIdBirlestir(listeler, limit);
       const out: MaddeKaydi[] = [];
-      for (const r of rows) {
-        const m = this.c.maddeGetir(r.madde_id);
-        if (m) out.push({ ...m, metin: r.snip || m.metin.slice(0, 240) });
+      for (const id of idler) {
+        const m = this.c.maddeGetir(id);
+        if (m) out.push({ ...m, metin: snip.get(id) || m.metin.slice(0, 240) });
       }
       return out;
     } catch {
       return [];
     }
+  }
+
+  private maddeDfStmt?: StatementSync | null;
+  /** document frequency of a stem in madde_fts.kok (0 when unknown) */
+  private maddeDf(kok: string): number {
+    if (this.maddeDfStmt === undefined) {
+      try {
+        this.db.exec("CREATE VIRTUAL TABLE IF NOT EXISTS temp.madde_kok USING fts5vocab('main','madde_fts','col')");
+        this.maddeDfStmt = this.db.prepare("SELECT doc FROM temp.madde_kok WHERE term = ? AND col = 'kok'");
+      } catch {
+        this.maddeDfStmt = null;
+      }
+    }
+    if (!this.maddeDfStmt) return 1; // no vocab: every stem looks equally rare, query order decides
+    const r = this.maddeDfStmt.get(kok) as unknown as { doc: number } | undefined;
+    return r?.doc ?? 0;
+  }
+
+  private ftsIdler(match: string, limit: number, snip: Map<string, string>): string[] {
+    const rows = this.db
+      .prepare(
+        `SELECT madde_id, snippet(madde_fts, 2, '', '', '…', 20) AS snip
+         FROM madde_fts WHERE kok MATCH ? ORDER BY bm25(madde_fts) LIMIT ?`,
+      )
+      .all(match, limit) as unknown as { madde_id: string; snip: string }[];
+    for (const r of rows) if (!snip.has(r.madde_id)) snip.set(r.madde_id, r.snip);
+    return rows.map((r) => r.madde_id);
+  }
+
+  /** Articles of the routed topic card, in card order; empty unless the router is confident. */
+  private kartMaddeIdleri(sorgu: string): string[] {
+    const en = this.c.dugumAra(sorgu, undefined, 1)[0];
+    // threshold = YONLENDIRME.esik, the server's ambiguity threshold (hukukSor.ts)
+    if (!en || en.skor < YONLENDIRME.esik) return [];
+    const k = this.c.kartGetir(en.id);
+    if (!k) return [];
+    return kartMaddeleri(k.kaynaklar, k.bolumler.map((b) => b.metin));
   }
 
   maddeNumaralari(mevzuatId: string): string[] {
