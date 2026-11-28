@@ -61,6 +61,7 @@ async function stdio(db: string): Promise<void> {
   process.stderr.write(`[hukuk-mcp] hazır | ${VERSION} | korpus=${corpus.yayinSurumu()} | kurallar=${kural.motorVar ? "açık" : "kapalı"}\n`);
   const kapat = (): void => {
     try {
+      kural.close();
       corpus.close();
     } finally {
       process.exit(0);
@@ -119,6 +120,18 @@ async function http(db: string, port: number): Promise<void> {
   srv.listen(port, host, () => {
     process.stderr.write(`[hukuk-mcp] HTTP hazır | http://${host}:${port}/mcp | korpus=${corpus.yayinSurumu()}\n`);
   });
+  const kapat = (): void => {
+    srv.close(() => {
+      try {
+        kural.close();
+        corpus.close();
+      } finally {
+        process.exit(0);
+      }
+    });
+  };
+  process.on("SIGINT", kapat);
+  process.on("SIGTERM", kapat);
 }
 
 const args = process.argv.slice(2);

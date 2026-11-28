@@ -37,11 +37,21 @@ const tirnakla = (t: string): string => `"${t.replace(/"/g, "")}"`;
 class CorpusAdaptor implements CorpusPort {
   private readonly c: Corpus;
   private readonly db: DatabaseSync;
+  private readonly stmtCache = new Map<string, StatementSync>();
 
   constructor(dbPath: string) {
     this.c = new Corpus(dbPath);
     // second, read-only connection for tables the retrieval API does not expose
     this.db = new DatabaseSync(dbPath, { readOnly: true });
+  }
+
+  private stmt(sql: string): StatementSync {
+    let s = this.stmtCache.get(sql);
+    if (!s) {
+      s = this.db.prepare(sql);
+      this.stmtCache.set(sql, s);
+    }
+    return s;
   }
 
   dugumAra(metin: string, alan?: string, limit?: number): DugumAday[] {
@@ -126,12 +136,10 @@ class CorpusAdaptor implements CorpusPort {
   }
 
   private ftsIdler(match: string, limit: number, snip: Map<string, string>): string[] {
-    const rows = this.db
-      .prepare(
-        `SELECT madde_id, snippet(madde_fts, 2, '', '', '…', 20) AS snip
-         FROM madde_fts WHERE kok MATCH ? ORDER BY bm25(madde_fts) LIMIT ?`,
-      )
-      .all(match, limit) as unknown as { madde_id: string; snip: string }[];
+    const rows = this.stmt(
+      `SELECT madde_id, snippet(madde_fts, 2, '', '', '…', 20) AS snip
+       FROM madde_fts WHERE kok MATCH ? ORDER BY bm25(madde_fts) LIMIT ?`,
+    ).all(match, limit) as unknown as { madde_id: string; snip: string }[];
     for (const r of rows) if (!snip.has(r.madde_id)) snip.set(r.madde_id, r.snip);
     return rows.map((r) => r.madde_id);
   }
@@ -148,7 +156,7 @@ class CorpusAdaptor implements CorpusPort {
 
   maddeNumaralari(mevzuatId: string): string[] {
     try {
-      return (this.db.prepare("SELECT madde_no FROM madde WHERE mevzuat_id = ?").all(mevzuatId) as unknown as { madde_no: string }[]).map((r) => r.madde_no);
+      return (this.stmt("SELECT madde_no FROM madde WHERE mevzuat_id = ?").all(mevzuatId) as unknown as { madde_no: string }[]).map((r) => r.madde_no);
     } catch {
       return [];
     }
@@ -156,12 +164,10 @@ class CorpusAdaptor implements CorpusPort {
 
   degisiklikler(maddeId: string): DegisiklikKaydi[] {
     try {
-      return this.db
-        .prepare(
-          `SELECT fikra, tur, tarih, kanun_no, kanun_madde, ham FROM madde_degisiklik
-           WHERE madde_id = ? ORDER BY tarih DESC, rowid DESC`,
-        )
-        .all(maddeId) as unknown as DegisiklikKaydi[];
+      return this.stmt(
+        `SELECT fikra, tur, tarih, kanun_no, kanun_madde, ham FROM madde_degisiklik
+         WHERE madde_id = ? ORDER BY tarih DESC, rowid DESC`,
+      ).all(maddeId) as unknown as DegisiklikKaydi[];
     } catch {
       return []; // table missing in older DBs
     }
@@ -170,8 +176,7 @@ class CorpusAdaptor implements CorpusPort {
   kararAtiflari(kararId: string): string[] {
     try {
       return (
-        this.db
-          .prepare("SELECT madde_id FROM karar_atif WHERE karar_id = ? ORDER BY adet DESC, madde_id")
+        this.stmt("SELECT madde_id FROM karar_atif WHERE karar_id = ? ORDER BY adet DESC, madde_id")
           .all(kararId) as unknown as { madde_id: string }[]
       ).map((r) => r.madde_id);
     } catch {
@@ -181,12 +186,10 @@ class CorpusAdaptor implements CorpusPort {
   maddeyeDayananKararlar(maddeId: string, limit: number): string[] {
     try {
       return (
-        this.db
-          .prepare(
-            `SELECT a.karar_id FROM karar_atif a JOIN karar k ON k.id = a.karar_id
-             WHERE a.madde_id = ? ORDER BY k.tarih DESC, k.agirlik DESC, k.id LIMIT ?`,
-          )
-          .all(maddeId, limit) as unknown as { karar_id: string }[]
+        this.stmt(
+          `SELECT a.karar_id FROM karar_atif a JOIN karar k ON k.id = a.karar_id
+           WHERE a.madde_id = ? ORDER BY k.tarih DESC, k.agirlik DESC, k.id LIMIT ?`,
+        ).all(maddeId, limit) as unknown as { karar_id: string }[]
       ).map((r) => r.karar_id);
     } catch {
       return [];
@@ -194,7 +197,7 @@ class CorpusAdaptor implements CorpusPort {
   }
   maddeyeDayananSayisi(maddeId: string): number {
     try {
-      const r = this.db.prepare("SELECT COUNT(*) AS n FROM karar_atif WHERE madde_id = ?").get(maddeId) as unknown as { n: number };
+      const r = this.stmt("SELECT COUNT(*) AS n FROM karar_atif WHERE madde_id = ?").get(maddeId) as unknown as { n: number };
       return r.n;
     } catch {
       return 0;
@@ -202,12 +205,10 @@ class CorpusAdaptor implements CorpusPort {
   }
   ustInceleme(kararId: string): UstIncelemeKaydi | null {
     try {
-      const r = this.db
-        .prepare(
-          `SELECT u.ust_karar_id, u.ust_sonuc FROM ust_inceleme u LEFT JOIN karar k ON k.id = u.ust_karar_id
-           WHERE u.alt_karar_id = ? ORDER BY k.tarih DESC, u.ust_karar_id LIMIT 1`,
-        )
-        .get(kararId);
+      const r = this.stmt(
+        `SELECT u.ust_karar_id, u.ust_sonuc FROM ust_inceleme u LEFT JOIN karar k ON k.id = u.ust_karar_id
+         WHERE u.alt_karar_id = ? ORDER BY k.tarih DESC, u.ust_karar_id LIMIT 1`,
+      ).get(kararId);
       return r ? { ust_karar_id: String(r["ust_karar_id"]), ust_sonuc: (r["ust_sonuc"] as string | null) ?? null } : null;
     } catch {
       return null;
@@ -215,11 +216,10 @@ class CorpusAdaptor implements CorpusPort {
   }
   altInceleme(kararId: string): AltIncelemeSatiri[] {
     try {
-      return this.db
-        .prepare(
-          `SELECT seviye, alt_daire, alt_esas, alt_karar, alt_karar_id, ust_sonuc FROM ust_inceleme
-           WHERE ust_karar_id = ? ORDER BY CASE seviye WHEN 'bam' THEN 0 ELSE 1 END`,
-        )
+      return this.stmt(
+        `SELECT seviye, alt_daire, alt_esas, alt_karar, alt_karar_id, ust_sonuc FROM ust_inceleme
+         WHERE ust_karar_id = ? ORDER BY CASE seviye WHEN 'bam' THEN 0 ELSE 1 END`,
+      )
         .all(kararId)
         .map((r) => ({ ...r })) as unknown as AltIncelemeSatiri[];
     } catch {
@@ -229,20 +229,18 @@ class CorpusAdaptor implements CorpusPort {
 
   argumanlar(dugumId: string): ArgumanSatiri[] {
     try {
-      return this.db
-        .prepare(
-          "SELECT id, taraf, iddia, kabul, ret, belirleyici FROM arguman WHERE dugum_id = ? ORDER BY (kabul + ret) DESC",
-        )
-        .all(dugumId) as unknown as ArgumanSatiri[];
+      return this.stmt(
+        "SELECT id, taraf, iddia, kabul, ret, belirleyici FROM arguman WHERE dugum_id = ? ORDER BY (kabul + ret) DESC",
+      ).all(dugumId) as unknown as ArgumanSatiri[];
     } catch {
       return [];
     }
   }
   argumanGetir(id: string): ArgumanSatiri | null {
     try {
-      const row = this.db
-        .prepare("SELECT id, taraf, iddia, kabul, ret, belirleyici FROM arguman WHERE id = ?")
-        .get(id);
+      const row = this.stmt(
+        "SELECT id, taraf, iddia, kabul, ret, belirleyici FROM arguman WHERE id = ?",
+      ).get(id);
       return (row as unknown as ArgumanSatiri) ?? null;
     } catch {
       return null;
@@ -255,6 +253,7 @@ class CorpusAdaptor implements CorpusPort {
     return this.c.meta("surum") ?? "v0";
   }
   close(): void {
+    this.stmtCache.clear();
     this.c.close();
     try {
       this.db.close();
@@ -273,25 +272,26 @@ export function corpusPort(dbPath: string): CorpusPort & { close(): void } {
  * precedence over the engine's compiled-in table. Reads are year/date gated, so
  * a query about 2023 never sees a 2026 threshold.
  */
-function dbOkuyucu(dbPath: string, temel: ParamLike): ParamLike {
+function dbOkuyucu(dbPath: string, temel: ParamLike): ParamLike & { close(): void } {
   let db: DatabaseSync | null = null;
+  let stmt: StatementSync | null = null;
   try {
     db = new DatabaseSync(dbPath, { readOnly: true });
+    stmt = db.prepare(
+      `SELECT deger, kaynak_url, durum, gecerlilik_bas FROM kural_parametre
+       WHERE kural_id = ? AND anahtar = ? AND gecerlilik_bas <= ?
+         AND (gecerlilik_bit IS NULL OR gecerlilik_bit >= ?)
+       ORDER BY gecerlilik_bas DESC LIMIT 1`,
+    );
   } catch {
     db = null;
+    stmt = null;
   }
   return {
     get(kuralId: string, anahtar: string, tarih: string) {
-      if (db) {
+      if (stmt) {
         try {
-          const row = db
-            .prepare(
-              `SELECT deger, kaynak_url, durum, gecerlilik_bas FROM kural_parametre
-               WHERE kural_id = ? AND anahtar = ? AND gecerlilik_bas <= ?
-                 AND (gecerlilik_bit IS NULL OR gecerlilik_bit >= ?)
-               ORDER BY gecerlilik_bas DESC LIMIT 1`,
-            )
-            .get(kuralId, anahtar, tarih, tarih) as
+          const row = stmt.get(kuralId, anahtar, tarih, tarih) as
             | { deger: string; kaynak_url: string; durum: string; gecerlilik_bas: string }
             | undefined;
           if (row) {
@@ -315,6 +315,17 @@ function dbOkuyucu(dbPath: string, temel: ParamLike): ParamLike {
       }
       return temel.get(kuralId, anahtar, tarih);
     },
+    close() {
+      stmt = null;
+      if (db) {
+        try {
+          db.close();
+        } catch {
+          /* already closed */
+        }
+        db = null;
+      }
+    },
   };
 }
 
@@ -326,7 +337,7 @@ interface ParamLike {
  * Rules engine adapter. Dynamic so a missing/broken package degrades to
  * corpus-only answers rather than a boot failure.
  */
-export async function kuralPort(dbPath?: string): Promise<KuralPort & { motorVar: boolean }> {
+export async function kuralPort(dbPath?: string): Promise<KuralPort & { motorVar: boolean; close(): void }> {
   try {
     // resolved at runtime; the specifier is indirect so the server can boot
     // and typecheck even before the rules package is present
@@ -345,11 +356,15 @@ export async function kuralPort(dbPath?: string): Promise<KuralPort & { motorVar
     const calistir = mod.kuralCalistir;
     const temel = mod.VARSAYILAN_OKUYUCU;
     if (!calistir || !temel) throw new Error("kuralCalistir / VARSAYILAN_OKUYUCU export missing");
-    const okuyucu = dbPath ? dbOkuyucu(dbPath, temel) : temel;
+    const dbOk = dbPath ? dbOkuyucu(dbPath, temel) : null;
+    const okuyucu = dbOk ?? temel;
+    const kuralAdlari = Object.keys(kurallar).sort();
     return {
       motorVar: true,
       varMi: (id) => Object.hasOwn(kurallar, id),
+      listele: () => kuralAdlari,
       calistir: (id, girdiler, bugun) => calistir(id, girdiler, okuyucu, bugun),
+      close: () => dbOk?.close(),
     };
   } catch (err) {
     const neden = err instanceof Error ? err.message : String(err);
@@ -357,7 +372,9 @@ export async function kuralPort(dbPath?: string): Promise<KuralPort & { motorVar
     return {
       motorVar: false,
       varMi: () => false,
+      listele: () => [],
       calistir: () => BOS_SONUC,
+      close: () => {},
     };
   }
 }

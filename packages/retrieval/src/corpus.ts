@@ -96,6 +96,8 @@ export class Corpus {
   /** karar_atif exists (checked lazily); false makes the citation signal a no-op */
   private atifVar: boolean | null = null;
   private atifKumeCache = new Map<string, Set<string>>();
+  /** Reference year for recency scoring, derived once from corpus metadata for determinism. */
+  private referansYil: number | null = null;
 
   constructor(dbPath?: string) {
     const secilen = dbPath ?? process.env["HUKUK_DB"] ?? VARSAYILAN_DB;
@@ -266,7 +268,7 @@ export class Corpus {
     const normBm = (v: number) => (aralik > 1e-9 ? taban + (1 - taban) * ((v - min) / aralik) : 0.5);
 
     const atifKume = hedefDugum ? this.atifKumesi(hedefDugum) : null;
-    const simdikiYil = new Date().getFullYear();
+    const simdikiYil = this.referansYili();
     const hits: SearchHit[] = [];
     for (let i = 0; i < satirlar.length; i++) {
       const s = satirlar[i]!;
@@ -481,6 +483,15 @@ export class Corpus {
     let eslesen = 0;
     for (const t of qTokenleri) if (tokenler.has(t)) eslesen++;
     return eslesen / qTokenleri.size;
+  }
+
+  private referansYili(): number {
+    if (this.referansYil !== null) return this.referansYil;
+    const surum = this.meta("surum") ?? this.meta("derleme_tarihi") ?? "";
+    const m = /(?:^|v)(\d{4})/.exec(surum);
+    const yil = m ? Number(m[1]) : NaN;
+    this.referansYil = Number.isFinite(yil) && yil >= 2020 && yil <= 2100 ? yil : new Date().getFullYear();
+    return this.referansYil;
   }
 
   private tokenDf(token: string): number {

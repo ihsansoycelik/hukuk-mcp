@@ -97,10 +97,13 @@ test("hesapla structuredContent döner", async () => ile(async (c) => {
   assert.equal(sc.kural, "gorevli_merci");
 }));
 
-test("hesapla bilinmeyen kuralda hata metni döner", async () => ile(async (c) => {
+test("hesapla bilinmeyen kuralda hata metni döner ve SGK kurallarını da listeler", async () => ile(async (c) => {
   const r = (await c.callTool({ name: "hesapla", arguments: { kural: "yok_boyle_kural", girdiler: {} } })) as { content: Array<{ text?: string }>; isError?: boolean };
   assert.equal(r.isError, true);
-  assert.match(textOf(r as never), /^HATA PARAMETRE_GUNCEL_DEGIL/);
+  const t = textOf(r as never);
+  assert.match(t, /^HATA PARAMETRE_GUNCEL_DEGIL/);
+  assert.match(t, /gorevli_merci/);
+  assert.match(t, /issizlik_odenegi/);
 }));
 
 test("dogrula structuredContent: metin ve id kipleri", async () => ile(async (c) => {

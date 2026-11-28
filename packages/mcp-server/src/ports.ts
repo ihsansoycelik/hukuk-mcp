@@ -119,6 +119,8 @@ export interface CorpusPort {
 export interface KuralPort {
   varMi(kuralId: string): boolean;
   calistir(kuralId: string, girdiler: Record<string, unknown>, bugun: string): KuralSonucu;
+  /** Registered rule ids (for error hints). Optional for minimal fakes. */
+  listele?(): string[];
 }
 
 /** Monotonic clock for latency budgets; injectable for tests. */

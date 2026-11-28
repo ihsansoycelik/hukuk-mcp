@@ -24,6 +24,7 @@ async function main(): Promise<void> {
 
   const kapat = (): void => {
     try {
+      kural.close();
       corpus.close();
     } finally {
       process.exit(0);

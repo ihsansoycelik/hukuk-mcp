@@ -27,7 +27,8 @@ import { hukukSor, yeniOturum, type Oturum } from "./hukukSor.ts";
 import type { CorpusPort, KuralPort } from "./ports.ts";
 import { bugunISO, dayanakKimlikleri, kararBaglantiSatirlari, dayanakMetni, hataMetni, kararSatiri, sonucDegeri, trTarih, ustEki } from "./render.ts";
 
-export const SURUM = "0.1.0";
+declare const __HUKUK_VERSION__: string | undefined;
+export const SURUM = typeof __HUKUK_VERSION__ === "string" ? __HUKUK_VERSION__ : "0.2.0";
 
 const TALIMAT =
   "Türk hukuku asistanı (tüketici + sosyal güvenlik). Önce hukuk_sor çağır; yanıt yetmezse derinles ile kimlik aç; " +
@@ -203,8 +204,8 @@ export function olusturSunucu(corpus: CorpusPort, kural: KuralPort): McpServer {
         ? corpus.araDetay({ ...input, sorgu, limit })
         : { hits: corpus.ara({ ...input, sorgu, limit }), strateji: "", denenen: [] as string[] };
       const hits = arama.hits;
-      const maddelerOn = corpus.maddeAra?.(sorgu, 1) ?? [];
-      if (hits.length === 0 && maddelerOn.length === 0) {
+      const maddeler = corpus.maddeAra?.(sorgu, 3) ?? [];
+      if (hits.length === 0 && maddeler.length === 0) {
         const satirlar = [hataMetni({ kod: "DUGUM_BULUNAMADI", mesaj: `sonuç yok: ${input.sorgu}`, sonraki_adim: "daha kısa ve genel bir sorgu deneyin" })];
         if (arama.denenen.length) {
           const uzun = sorgu.trim().split(/\s+/).length > 3;
@@ -215,7 +216,6 @@ export function olusturSunucu(corpus: CorpusPort, kural: KuralPort): McpServer {
         }
         return metin(satirlar.join("\n"));
       }
-      const maddeler = corpus.maddeAra?.(sorgu, 3) ?? [];
       const bolumler = [
         {
           etiket: "KARARLAR",
@@ -255,7 +255,9 @@ export function olusturSunucu(corpus: CorpusPort, kural: KuralPort): McpServer {
       const input = HesaplaInput.parse(args);
       const h = input as { kural: string; girdiler: Record<string, unknown> };
       if (!kural.varMi(h.kural)) {
-        return hata(hataMetni({ kod: "PARAMETRE_GUNCEL_DEGIL", mesaj: `bilinmeyen kural: ${h.kural}`, sonraki_adim: "geçerli kurallar: gorevli_merci, arabuluculuk_dava_sarti, ayip_zamanasimi, cayma_suresi, yetkili_yer, harc_durumu, sure_son_gun, yasal_faiz" }));
+        const gecerli = kural.listele?.().join(", ") ||
+          "arabuluculuk_dava_sarti, ayip_zamanasimi, cayma_suresi, gorevli_merci, gss_alacak_zamanasimi, gss_gelir_testi, gss_prim_zamanasimi, harc_durumu, is_kazasi_bildirim, issizlik_odenegi, sgk_dava_yolu, sgk_saglik_hakki, sgk_saglik_hakki_kosullari, sure_son_gun, yasal_faiz, yetkili_yer";
+        return hata(hataMetni({ kod: "PARAMETRE_GUNCEL_DEGIL", mesaj: `bilinmeyen kural: ${h.kural}`, sonraki_adim: `geçerli kurallar: ${gecerli}` }));
       }
       const s = kural.calistir(h.kural, { ...h.girdiler, bugun: (h.girdiler.bugun as string) ?? bugunISO() }, (h.girdiler.bugun as string) ?? bugunISO());
       const deger =
@@ -423,7 +425,7 @@ export function olusturSunucu(corpus: CorpusPort, kural: KuralPort): McpServer {
           content: {
             type: "text",
             text:
-              `derinles aracını id="${dugum_id}" seviye="L2" ile çağır ve dönen kartın YOL ve HAKLAR bölümlerini kullan. ` +
+              `derinles aracını id="${dugum_id}" ile çağır ve dönen kartın YOL ve HAKLAR bölümlerini kullan. ` +
               `Muhatap: ${taraf ?? "belirtilmedi"}. ` +
               "Kısa bir başvuru/dilekçe iskeleti yaz: başlık, muhatap, konu, olgular, hukuki dayanak (karttaki m: kimlikleri), talep, ekler. " +
               "Uydurma künye veya madde numarası yazma; yalnızca kartta geçen kimlikleri kullan. " +
