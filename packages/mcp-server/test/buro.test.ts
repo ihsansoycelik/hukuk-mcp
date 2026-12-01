@@ -102,8 +102,10 @@ test("mod=buro: KURALLAR ve DERINLES kalır, YOL/HAKLAR kısalır, bütçe ≤ 2
   assert.match(r.metin, /MOD buro/);
   assert.match(r.metin, /KURALLAR/);
   assert.match(r.metin, /DERINLES/);
-  // vatandaş yol metninin uzun hali büroda stub'a iner
+  // vatandaş yol/haklar uzun hali büroda stub'a iner
   assert.doesNotMatch(r.metin, /3\) dava/);
+  assert.match(r.metin, /HAKLAR\n- dönme .*tam liste: derinles/);
+  assert.doesNotMatch(r.metin, /- onarım|- indirim|- değişim/);
   assert.ok(r.token <= 2000, `token ${r.token}`);
   assert.equal(r.yapisal.mod, "buro");
   assert.ok(r.yapisal.paket);
@@ -133,6 +135,30 @@ test("paketBirlestir: istemci round-trip; okunan adaydan çıkar", () => {
   assert.equal(b.aktif_surum, "v1");
 });
 
+test("paketBirlestir: ek.as_of=null önceki tarihi siler; omit korur", () => {
+  const onceki = paketBirlestir(undefined, { as_of: "2020-01-01", aktif_surum: "v1" }, "v1");
+  const temiz = paketBirlestir(onceki, { as_of: null, okunan: ["m:1"], aktif_surum: "v1" }, "v1");
+  assert.equal(temiz.as_of, null);
+  const koru = paketBirlestir(onceki, { okunan: ["m:1"], aktif_surum: "v1" }, "v1");
+  assert.equal(koru.as_of, "2020-01-01");
+});
+
+test("hukuk_sor erken çıkışta paket_onceki korunur", () => {
+  const bos = sahteCorpus();
+  bos.dugumAra = () => [];
+  const r = hukukSor(
+    HukukSorInput.parse({
+      ozet: "xyzqwerty unrelated nonsense",
+      paket_onceki: JSON.stringify({ okunan: ["m:6502/11"], aday: [], aktif_surum: "v1" }),
+    }),
+    bos,
+    sahteKural,
+    yeniOturum(),
+  );
+  assert.ok(r.hata);
+  assert.deepEqual(r.yapisal.paket?.okunan, ["m:6502/11"]);
+});
+
 test("dogrula PAKET_DISI: korpusta var ama paket.okunan dışında", () => {
   const corpus = {
     maddeGetir: (id: string) =>
@@ -150,7 +176,7 @@ test("dogrula PAKET_DISI: korpusta var ama paket.okunan dışında", () => {
   const o = atifOzeti(islenmis);
   assert.equal(o.dogru, 1);
   assert.equal(o.paket_disi, 1);
-  assert.match(atifRaporu(islenmis), /PAKET DIŞI|PAKET_DISI|paket/);
+  assert.match(atifRaporu(islenmis), /⚠ PAKET DIŞI/);
 });
 
 test("DogrulaInput paket alanı ve DogrulaCikti PAKET_DISI kabul eder", () => {

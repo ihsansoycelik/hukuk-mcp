@@ -39,7 +39,10 @@ export const ArastirmaPaketi = z.object({
 export type ArastirmaPaketi = z.infer<typeof ArastirmaPaketi>;
 
 /** tools/list wire form — parse with `paketCoz`. */
-export const ArastirmaPaketiJson = z.string().optional();
+export const ArastirmaPaketiJson = z
+  .string()
+  .optional()
+  .describe("Önceki paket JSON: {okunan,aday,as_of,aktif_surum}");
 
 /** Accept JSON string or object (tests / structured callers). */
 export function paketCoz(ham: unknown): ArastirmaPaketi | undefined {

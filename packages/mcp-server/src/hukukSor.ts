@@ -130,8 +130,20 @@ export interface SoruSonucu {
   yapisal: HukukSorCikti;
 }
 
-function bosYapisal(durum: HukukSorCikti["durum"], korpus: string, mod?: HukukSorCikti["mod"]): HukukSorCikti {
-  return { durum, kurallar: [], eksik_olgular: [], atiflar: [], korpus, ...(mod ? { mod } : {}) };
+function bosYapisal(
+  durum: HukukSorCikti["durum"],
+  korpus: string,
+  opts?: { mod?: HukukSorCikti["mod"]; paket?: HukukSorCikti["paket"] },
+): HukukSorCikti {
+  return {
+    durum,
+    kurallar: [],
+    eksik_olgular: [],
+    atiflar: [],
+    korpus,
+    ...(opts?.mod ? { mod: opts.mod } : {}),
+    ...(opts?.paket ? { paket: opts.paket } : {}),
+  };
 }
 
 const NOT =
@@ -257,7 +269,7 @@ function kurallariCalistir(
 }
 
 /** Out-of-scope answer: says what we cover instead of inventing options. */
-function kapsamDisiYanit(yayin: string): SoruSonucu {
+function kapsamDisiYanit(yayin: string, paket?: HukukSorCikti["paket"]): SoruSonucu {
   const metin = [
     `KAPSAM DIŞI OLABİLİR | sürüm ${yayin}`,
     "Bu anlatım tüketici veya sosyal güvenlik hukuku konularına güvenilir biçimde eşlenemedi.",
@@ -265,11 +277,16 @@ function kapsamDisiYanit(yayin: string): SoruSonucu {
     "KAPSAM DIŞI: iş hukuku (kıdem/ihbar), kira, vergi, ceza, aile.",
     "SONRAKI ADIM: tüketici işlemi veya SGK işlemi olduğunu düşünüyorsanız ürün/hizmeti ya da SGK işlemini ve talebi bir cümleyle yazın.",
   ].join("\n");
-  return { metin: butceyeSikistir(metin, 260), token: tokenSay(metin), hata: "KAPSAM_DISI", yapisal: bosYapisal("kapsam_disi", yayin) };
+  return {
+    metin: butceyeSikistir(metin, 260),
+    token: tokenSay(metin),
+    hata: "KAPSAM_DISI",
+    yapisal: bosYapisal("kapsam_disi", yayin, { paket }),
+  };
 }
 
 /** Ambiguity protocol: at most three candidates, each one line, ~150 tokens. */
-function belirsizYanit(adaylar: DugumAday[], yayin: string): SoruSonucu {
+function belirsizYanit(adaylar: DugumAday[], yayin: string, paket?: HukukSorCikti["paket"]): SoruSonucu {
   const satirlar = adaylar.slice(0, YONLENDIRME.maxAday).map((a, i) => {
     const aciklama = a.aciklama ? ` — ${a.aciklama.slice(0, 110)}` : "";
     return `${i + 1}) ${a.id} (${guven(a.skor)})${aciklama}`;
@@ -281,7 +298,7 @@ function belirsizYanit(adaylar: DugumAday[], yayin: string): SoruSonucu {
     "DAHA İYİ YANIT İÇİN: ürün/hizmeti ya da SGK işlemini ve talebi bir cümleyle belirtip tekrar sorun (ör. 'araçta gizli ayıp, bedel iadesi' veya 'işten çıkış sonrası sağlık hakkı').",
   ].join("\n");
   const metin = butceyeSikistir(govde, 260);
-  return { metin, token: tokenSay(metin), hata: "BELIRSIZ_DUGUM", yapisal: bosYapisal("belirsiz", yayin) };
+  return { metin, token: tokenSay(metin), hata: "BELIRSIZ_DUGUM", yapisal: bosYapisal("belirsiz", yayin, { paket }) };
 }
 
 export function hukukSor(input: HukukSorInput, corpus: CorpusPort, kural: KuralPort, oturum: Oturum): SoruSonucu {
@@ -292,6 +309,9 @@ export function hukukSor(input: HukukSorInput, corpus: CorpusPort, kural: KuralP
   // Budget: schema default 1500 for both profiles. Büro callers may pass butce:2000
   // (PLAN-BURO §2); render shortness comes from section stubs, not a silent bump.
   const butce = input.butce ?? 1500;
+  // Carry prior whitelist on every exit so clients never lose paket_onceki.
+  const paketOnceki = paketCoz(input.paket_onceki);
+  const paketTasi = () => paketBirlestir(paketOnceki, { aktif_surum: yayin }, yayin);
 
   // 1. route
   const sorgu = [input.ozet, input.urun_hizmet ?? "", input.talep ?? ""].join(" ").trim();
@@ -316,7 +336,12 @@ export function hukukSor(input: HukukSorInput, corpus: CorpusPort, kural: KuralP
       mesaj: "bu anlatım bilinen bir tüketici veya SGK uyuşmazlığına eşlenemedi",
       sonraki_adim: "ürün/hizmeti ya da SGK işlemini ve talebi belirtin; ya da 'ara' aracıyla içtihatta arayın",
     };
-    return { metin: hataMetni(h), token: tokenSay(hataMetni(h)), hata: h.kod, yapisal: bosYapisal("hata", yayin) };
+    return {
+      metin: hataMetni(h),
+      token: tokenSay(hataMetni(h)),
+      hata: h.kod,
+      yapisal: bosYapisal("hata", yayin, { paket: paketTasi() }),
+    };
   }
 
   const en = adaylar[0]!;
@@ -326,8 +351,8 @@ export function hukukSor(input: HukukSorInput, corpus: CorpusPort, kural: KuralP
     // Düşük skor + hiç tetikleyici yok => alan dışı. Sahte seçenek sunma.
     // judge the narrative only: `talep`/`urun_hizmet` carry generic words like
     // "iade" that are not evidence of a consumer transaction
-    if (!tetikleyiciVar(input.ozet)) return kapsamDisiYanit(yayin);
-    return belirsizYanit(adaylar, yayin);
+    if (!tetikleyiciVar(input.ozet)) return kapsamDisiYanit(yayin, paketTasi());
+    return belirsizYanit(adaylar, yayin, paketTasi());
   }
 
   const dugumId = en.id;
@@ -338,7 +363,12 @@ export function hukukSor(input: HukukSorInput, corpus: CorpusPort, kural: KuralP
       mesaj: `düğüm var ama kart yayınlanmamış: ${dugumId}`,
       sonraki_adim: "genel 'ara' aracını kullanın veya başka bir konu belirtin",
     };
-    return { metin: hataMetni(h), token: tokenSay(hataMetni(h)), hata: h.kod, yapisal: bosYapisal("hata", yayin) };
+    return {
+      metin: hataMetni(h),
+      token: tokenSay(hataMetni(h)),
+      hata: h.kod,
+      yapisal: bosYapisal("hata", yayin, { paket: paketTasi() }),
+    };
   }
 
   // 2. rules
@@ -411,8 +441,9 @@ export function hukukSor(input: HukukSorInput, corpus: CorpusPort, kural: KuralP
   // 4. representative decisions (bindingness-aware, from the same branch)
   const dal = dugumId.split("/").slice(0, 2).join("/");
   const kararlar = corpus
-    .ara({ sorgu: `${input.ozet} ${input.urun_hizmet ?? ""}`.trim(), alan: dal, limit: buro ? 2 : 4, butce: 400 })
-    .filter((k) => k.temsilci_uygun);
+    .ara({ sorgu: `${input.ozet} ${input.urun_hizmet ?? ""}`.trim(), alan: dal, limit: 4, butce: 400 })
+    .filter((k) => k.temsilci_uygun)
+    .slice(0, buro ? 2 : 4);
   if (kararlar.length) {
     const satirlar = kararlar.map((k) => {
       const once = oturum.gonderilen.has(k.karar_id);

@@ -162,7 +162,8 @@ test("derinles resolves a statute article", async () => {
 test("dogrula rejects a fabricated citation", async () => {
   const c = await baglan();
   const r = await c.callTool({ name: "dogrula", arguments: { id: "k:ygt-99hd-2021-1-2022-2" } });
-  assert.match(textOf(r as never), /KIMLIK_COZULEMEDI/);
+  // id/künye path uses the same atıf report as metin mode (KAPSAM, not tool error)
+  assert.match(textOf(r as never), /\? KAPSAM DIŞI/);
   assert.ok(!(r as { isError?: boolean }).isError, "not-found is a verdict, not a tool error");
   const sc = (r as { structuredContent?: { atiflar: Array<{ durum: string }> } }).structuredContent;
   assert.equal(sc?.atiflar[0]?.durum, "KAPSAM");

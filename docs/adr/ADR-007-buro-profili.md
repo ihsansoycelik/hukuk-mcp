@@ -12,8 +12,9 @@
 ## Bağlam
 
 Vatandaş profili sade dil + tam yol/haklar ister. Büro, kısa sorun + kural/dayanak +
-kimlik listesi ister (PLAN-BURO). HTTP taşıma her POST’ta yeni süreç açar
-(`sessionIdGenerator: undefined`); oturum içi `okunan` birikimi sunucuda tutulamaz.
+kimlik listesi ister (PLAN-BURO). HTTP taşıma her POST’ta yeni bir MCP sunucusu
+oluşturur (`sessionIdGenerator: undefined`); oturum içi `okunan` birikimi sunucuda
+tutulamaz.
 
 ## Karar
 
@@ -38,7 +39,8 @@ kimlik listesi ister (PLAN-BURO). HTTP taşıma her POST’ta yeni süreç açar
 
 ## Sonuçlar
 
-- Büro token’ı aynı bütçede vatandaştan kısa veya eşit (ölçülür).
+- Testteki ayıplı-araç senaryosunda büro token’ı aynı bütçede vatandaştan kısa
+  veya eşit (genel iddia değil; ÖLÇÜLDÜ: `buro.test.ts`).
 - Whitelist istemci LLM talimatına bırakılmaz; sunucu `PAKET_DISI` üretir.
 - Alıntı doğrulama paraphrase kabul etmez; L0/L1 / madde metni penceresiyle
   sınırlıdır; L2/L3 yoksa bunu söyler.
