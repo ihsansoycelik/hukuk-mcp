@@ -75,3 +75,41 @@ export function olaySonrasiUyarilari(corpus: CorpusPort, dayanak: string[], olay
   }
   return out;
 }
+
+/**
+ * Resolve as-of for derinles: explicit `as_of` wins over `id@YYYY-MM-DD`.
+ * Invalid / non-ISO as_of is ignored (falls back to @suffix then null).
+ */
+export function asOfCoz(id: string, asOf?: string | null): { kimlik: string; asof: string | null } {
+  const [kimlik, ek] = id.split("@");
+  const alan = typeof asOf === "string" && ISO.test(asOf) ? asOf.slice(0, 10) : null;
+  const sonek = typeof ek === "string" && ISO.test(ek) ? ek.slice(0, 10) : null;
+  return { kimlik: kimlik ?? id, asof: alan ?? sonek };
+}
+
+/**
+ * derinles AS_OF lines. Corpus holds current text only — never invent historical
+ * wording (AGENTS.md §1.5 / PLAN-BURO A1).
+ */
+export function asOfUyariSatirlari(corpus: CorpusPort, maddeId: string, asof: string | null): string[] {
+  if (!asof) return [];
+  const id = kimlikNormalize(maddeId).split("@")[0]!;
+  if (!id.startsWith("m:")) return [];
+  const notlar = corpus.degisiklikler?.(id) ?? [];
+  // Empty history is unknown — never present current text as date-resolved.
+  if (notlar.length === 0) {
+    return [
+      `AS_OF ${trTarih(asof)} | değişiklik geçmişi belirsiz; güncel metin gösteriliyor — olay tarihindeki metin korpusta yok, resmî kaynaktan teyit edin`,
+    ];
+  }
+  const sonrasi = notlar.filter((d) => d.tarih > asof).sort((a, b) => a.tarih.localeCompare(b.tarih));
+  const d = sonrasi[0];
+  if (!d) {
+    return [
+      `AS_OF ${trTarih(asof)} | bu tarihten sonra değişiklik kaydı yok (korpus notlarına göre); yine de korpus yalnız güncel metni taşır`,
+    ];
+  }
+  return [
+    `AS_OF ${trTarih(asof)} | güncel metin gösteriliyor; ${trTarih(d.tarih)} (${kanunEtiketi(d, false)}) sonrası değişti — olay tarihindeki metin korpusta yok, resmî kaynaktan teyit edin`,
+  ];
+}

@@ -10,7 +10,7 @@
  */
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { existsSync } from "node:fs";
+import { existsSync, statSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { yaziliKartlar } from "@hukuk/ontology";
@@ -18,7 +18,8 @@ import { kimlikNormalize } from "../src/render.ts";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "..");
 const DB = process.env.HUKUK_DB ?? join(ROOT, "data", "build", "hukuk.db");
-const varMi = existsSync(DB);
+/** Empty placeholder files exist in some checkouts; require a non-empty DB. */
+const varMi = existsSync(DB) && statSync(DB).size > 1024;
 
 function kartKimlikleri(): string[] {
   const out = new Set<string>();

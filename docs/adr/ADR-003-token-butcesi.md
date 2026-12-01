@@ -109,3 +109,9 @@ kaybedilen süre milisaniyenin altında. Gerçek gerekçeler:
 5. **İngilizce/çok dilli yanıt** kapsam dışı; etiketler Türkçe sabit.
 6. **Tokenizer sürüm politikası**: `gpt-tokenizer` majör sürüm atladığında yeniden build
    zorunluluğu ve eski token sayılarının geçersizleşmesi süreci yazılmadı.
+
+## Güncelleme (2026-12-01) — büro profili
+
+`hukuk_sor.mod=buro` bölüm önceliğini ve HAKLAR/YOL uzunluğunu değiştirir; etiket
+sözlüğüne `MOD buro`, `PAKET`, `AS_OF` ve `ALINTI DENETİMİ` satırları eklenir.
+Ayrıntı: [ADR-007](ADR-007-buro-profili.md).
