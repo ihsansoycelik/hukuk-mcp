@@ -69,6 +69,8 @@ export type HukukSorInput = z.infer<typeof HukukSorInput>;
 export const DerinlesInput = z.object({
   id: z.string(),
   seviye: z.enum(["L0", "L1", "L2", "L3"]).default("L1"),
+  /** olay / inceleme tarihi (ISO); id@tarih ekinin üstüne yazar (PLAN-BURO A1) */
+  as_of: z.string().regex(/^\d{4}-\d{2}-\d{2}/).optional(),
   paket_onceki: ArastirmaPaketiJson,
   butce: z.number().int().min(200).max(4000).default(900),
 });
@@ -98,6 +100,16 @@ export const DogrulaInput = z.object({
   id: z.string().optional(),
   /** JSON string of ArastirmaPaketi */
   paket: ArastirmaPaketiJson,
+  /** dilekçe/memo cümlelerinin korpus penceresinde varlığı (PLAN-BURO B4) */
+  alintilar: z
+    .array(
+      z.object({
+        kimlik: z.string(),
+        cumle: z.string().min(8).max(500),
+      }),
+    )
+    .max(20)
+    .optional(),
 });
 export type DogrulaInput = z.infer<typeof DogrulaInput>;
 
@@ -228,7 +240,15 @@ export const DogrulaCikti = nesne({
       ham: z.string(),
       tur: z.enum(["madde", "karar", "kanun", "dugum"]),
       kimlik: z.string().nullable(),
-      durum: z.enum(["DOGRU", "MULGA", "YOK", "KAPSAM", "MULGA_KANUN", "PAKET_DISI"]),
+      durum: z.enum([
+        "DOGRU",
+        "MULGA",
+        "YOK",
+        "KAPSAM",
+        "MULGA_KANUN",
+        "PAKET_DISI",
+        "ICERIK_UYUSMUYOR",
+      ]),
       aciklama: z.string(),
       uyari: z.string().optional(),
     }),
@@ -240,6 +260,7 @@ export const DogrulaCikti = nesne({
     kapsam: z.number(),
     mulga_kanun: z.number(),
     paket_disi: z.number().optional(),
+    icerik_uyusmuyor: z.number().optional(),
   }),
 });
 export type DogrulaCikti = z.infer<typeof DogrulaCikti>;

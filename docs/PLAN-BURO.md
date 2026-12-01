@@ -38,6 +38,7 @@ atıfsız iddia yok; AGPL/rakip kod kopyalanmaz.
 | [afsozer/ipsa-verba](https://github.com/afsozer/ipsa-verba) (eski dayanak) | — | Core/extended profil; `quoteUsable`/`draftUsable`; mevzuat değişiklik haritası; sağlık/ops panosu | 48 araç yüzeyi; AGPL; yüksek rate-limit; 72 GB yerel korpus varsayımı |
 | [ayunis-core/ayunis-legal-mcp](https://github.com/ayunis-core/ayunis-legal-mcp) | ~91 | `valid_from`/`valid_to` madde sürümü | Yalnız vektör arama |
 | [cyanheads/eur-lex-mcp-server](https://github.com/cyanheads/eur-lex-mcp-server) | ~14 | ELI ilişki grafiği; tipli hata; `outputSchema` | SPARQL canlı yol |
+| [lexifina/global-law](https://github.com/lexifina/global-law) | ~2.3k | her madde **tarihli sürüm** (git); “any date” as-of | Ülke/kapsam farklı; büyük monorepo; canlı bağımlılık yok ama tarihli metin bizde yok — hedef veri modeli |
 | ABD ticari MCP’ler (binding.law, Hudson, Midpage — BELGE) | — | `asOf` parametresi; `validate_citations` + `verify_quote`; her yanıtta `official_url` + `as_of_date` | Ücretli ABD korpusu |
 
 Yerel rakipler (`docs/RAKIPLER.md`): çoğunluk **canlı fetch + çok araç + kural yok**.
@@ -304,3 +305,23 @@ Her PR tek amaçlı (AGENTS.md §2.2). Önerilen sıra:
 
 Bu sorular kapanmadan Faz C’ye tam geçilmez; Faz A–B vatandaş+büro ortak zemini
 olarak ilerleyebilir.
+
+---
+
+## 12. Uygulama durumu (2026-12-01)
+
+| Dilim | Durum | Not |
+| --- | --- | --- |
+| A3 `mod=buro` | **bitti** | render önceliği + stub YOL/HAKLAR |
+| A4 paket round-trip + `PAKET_DISI` | **bitti** | istemci `paket_onceki` JSON string |
+| A1 `derinles.as_of` + AS_OF uyarısı | **bitti** | tarihli metin yok; açıkça söylenir |
+| A2 dogrula durum hizası | **bitti** | `DOGRU` / `PAKET_DISI` / mülga |
+| B4 `dogrula.alintilar` | **bitti** | `ICERIK_UYUSMUYOR`; L0/L1 penceresi |
+| B2 temyiz eşleme veri işi | **açık** | kod hazır; BAM eşleşme oranı düşük |
+| B1 korpus + bağımsız altın set | **açık** | Recall@5 %50,1 → %70 ara hedef |
+| B3 atıf grafiği varsayılan sıralama | **açık** | sinyal kapalı (MRR düşüşü) |
+| C alan genişliği | **açık** | Lead soruları |
+| D RG / HTTP | **açık** | |
+
+**Kalan en yüksek getirili işler (sıra):** B1 korpus+etiket → B2 hedefli BAM çekimi →
+tarihli madde metni (global-law deseni, ayrı ADR) → C iş hukuku → D ofis HTTP.

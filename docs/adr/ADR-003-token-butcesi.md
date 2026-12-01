@@ -113,4 +113,5 @@ kaybedilen süre milisaniyenin altında. Gerçek gerekçeler:
 ## Güncelleme (2026-12-01) — büro profili
 
 `hukuk_sor.mod=buro` bölüm önceliğini ve HAKLAR/YOL uzunluğunu değiştirir; etiket
-sözlüğüne `MOD buro` ve `PAKET` satırları eklenir. Ayrıntı: [ADR-007](ADR-007-buro-profili.md).
+sözlüğüne `MOD buro`, `PAKET`, `AS_OF` ve `ALINTI DENETİMİ` satırları eklenir.
+Ayrıntı: [ADR-007](ADR-007-buro-profili.md).

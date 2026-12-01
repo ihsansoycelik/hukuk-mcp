@@ -25,10 +25,15 @@ kimlik listesi ister (PLAN-BURO). HTTP taşıma her POST’ta yeni süreç açar
    ödenmesin diye; çıktı `structuredContent.paket` nesne kalır.
 4. **`dogrula`:** `paket.okunan` verilirse korpusta var ama listede yok → `PAKET_DISI`.
    Paket yoksa yalnız korpus denetimi + “whitelist yok” notu.
-5. **Etiketler:** `MOD buro`, `PAKET …` satırları ADR-003 sözlüğüne eklenir.
+5. **Etiketler:** `MOD buro`, `PAKET …`, `AS_OF …` satırları ADR-003 sözlüğüne eklenir.
+6. **`derinles.as_of`:** ayrı ISO alanı; `id@tarih` ekinin üstüne yazar. Korpus yalnız
+   güncel metni taşır — `AS_OF` satırı eski metni uydurmaz (PLAN-BURO A1).
+7. **`dogrula.alintilar`:** deterministik alt dize eşleşmesi; yoksa `ICERIK_UYUSMUYOR`
+   (PLAN-BURO B4). Whitelist aynı `paket` ile uygulanır.
 
 ## Sonuçlar
 
 - Büro token’ı aynı bütçede vatandaştan kısa veya eşit (ölçülür).
 - Whitelist istemci LLM talimatına bırakılmaz; sunucu `PAKET_DISI` üretir.
+- Alıntı doğrulama L0/L1 / madde metni penceresiyle sınırlıdır; L2/L3 yoksa bunu söyler.
 - Stateful HTTP / OAuth ayrı karar (PLAN-BURO Faz D); bu ADR zorunlu kılmaz.

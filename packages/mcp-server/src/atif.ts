@@ -70,7 +70,14 @@ const MULGA_TAKMA: Array<{ no: string; desen: string }> = [
   { no: "765", desen: "(?:765\\s*(?:sayılı\\s*)?|eski\\s+)(?:tck|(?:türk\\s+)?ceza\\s+kanun\\w*)" },
 ];
 
-export type AtifDurum = "DOGRU" | "MULGA" | "YOK" | "KAPSAM" | "MULGA_KANUN" | "PAKET_DISI";
+export type AtifDurum =
+  | "DOGRU"
+  | "MULGA"
+  | "YOK"
+  | "KAPSAM"
+  | "MULGA_KANUN"
+  | "PAKET_DISI"
+  | "ICERIK_UYUSMUYOR";
 
 export interface Atif {
   ham: string;
@@ -301,6 +308,7 @@ const ISARET: Record<AtifDurum, string> = {
   KAPSAM: "? KAPSAM DIŞI",
   MULGA_KANUN: "⚠ MÜLGA KANUN",
   PAKET_DISI: "⚠ PAKET DIŞI",
+  ICERIK_UYUSMUYOR: "✗ İÇERİK UYUŞMUYOR",
 };
 
 export interface AtifOzeti {
@@ -310,6 +318,7 @@ export interface AtifOzeti {
   kapsam: number;
   mulga_kanun: number;
   paket_disi: number;
+  icerik_uyusmuyor: number;
 }
 
 export function atifOzeti(atiflar: Atif[]): AtifOzeti {
@@ -321,6 +330,7 @@ export function atifOzeti(atiflar: Atif[]): AtifOzeti {
     kapsam: say("KAPSAM"),
     mulga_kanun: say("MULGA_KANUN"),
     paket_disi: say("PAKET_DISI"),
+    icerik_uyusmuyor: say("ICERIK_UYUSMUYOR"),
   };
 }
 
@@ -331,12 +341,13 @@ export function atifRaporu(atiflar: Atif[], whitelistVar = false): string {
   const o = atifOzeti(atiflar);
   const satirlar = atiflar.map((a) => `${ISARET[a.durum]} ${a.kimlik ?? "-"} | "${a.ham}" | ${a.aciklama}`);
   const paketNot = o.paket_disi > 0 ? `, ${o.paket_disi} paket dışı` : "";
+  const icerikNot = o.icerik_uyusmuyor > 0 ? `, ${o.icerik_uyusmuyor} içerik uyuşmuyor` : "";
   const whitelistNot = whitelistVar
     ? " Whitelist: yalnız paket.okunan kimlikleri otorite sayılır."
     : " Whitelist yok — paket verilmedi; denetim tavsiye niteliğindedir.";
   return [
-    `ATIF DENETİMİ ${atiflar.length} atıf: ${o.dogru} doğru, ${o.mulga} mülga, ${o.yok} yok, ${o.kapsam} kapsam dışı, ${o.mulga_kanun} mülga kanun${paketNot}`,
+    `ATIF DENETİMİ ${atiflar.length} atıf: ${o.dogru} doğru, ${o.mulga} mülga, ${o.yok} yok, ${o.kapsam} kapsam dışı, ${o.mulga_kanun} mülga kanun${paketNot}${icerikNot}`,
     ...satirlar,
-    `NOT Varlık denetimidir: maddenin/kararın içeriğinin doğru aktarıldığını kontrol etmez. İçerik için derinles ile metni açın.${whitelistNot}`,
+    `NOT Varlık denetimidir: maddenin/kararın içeriğinin doğru aktarıldığını kontrol etmez. İçerik için derinles ile metni açın veya dogrula(alintilar) kullanın.${whitelistNot}`,
   ].join("\n");
 }
