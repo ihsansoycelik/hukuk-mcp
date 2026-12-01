@@ -119,5 +119,13 @@ test("rapor: ⚠ MÜLGA KANUN satırı ve özette 'N mülga kanun'", () => {
   const r = atifRaporu(atiflariCikar("818 sayılı Borçlar Kanunu m.125 ve TKHK m.11", corpus));
   assert.match(r, /^ATIF DENETİMİ 2 atıf: 1 doğru, 0 mülga, 0 yok, 0 kapsam dışı, 1 mülga kanun/);
   assert.match(r, /⚠ MÜLGA KANUN - \| "818 sayılı Borçlar Kanunu m\.125" \| 818 sayılı Borçlar Kanunu mülga/);
-  assert.deepEqual(atifOzeti(atiflariCikar("TKHK m.11", corpus)), { dogru: 1, mulga: 0, yok: 0, kapsam: 0, mulga_kanun: 0 });
+  assert.deepEqual(atifOzeti(atiflariCikar("TKHK m.11", corpus)), {
+    dogru: 1,
+    mulga: 0,
+    yok: 0,
+    kapsam: 0,
+    mulga_kanun: 0,
+    paket_disi: 0,
+    icerik_uyusmuyor: 0,
+  });
 });

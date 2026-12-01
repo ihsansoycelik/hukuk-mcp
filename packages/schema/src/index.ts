@@ -25,49 +25,91 @@ export const KarsiTaraf = z.enum(["bireysel", "sirket", "banka", "kamu", "platfo
 
 /* ------------------------------ tools ------------------------------- */
 
+/**
+ * Client-owned research package (HTTP-stateless round-trip; PLAN-BURO A4).
+ * Structured form lives in tool *output*; wire input is a JSON string so the
+ * nested object is not paid 4× on every tools/list turn (ADR-007).
+ */
+export const ArastirmaPaketi = z.object({
+  okunan: z.array(z.string()).default([]),
+  aday: z.array(z.string()).default([]),
+  as_of: z.string().nullable().optional(),
+  aktif_surum: z.string(),
+});
+export type ArastirmaPaketi = z.infer<typeof ArastirmaPaketi>;
+
+/** tools/list wire form — parse with `paketCoz`. */
+export const ArastirmaPaketiJson = z.string().optional();
+
+/** Accept JSON string or object (tests / structured callers). */
+export function paketCoz(ham: unknown): ArastirmaPaketi | undefined {
+  if (ham == null || ham === "") return undefined;
+  if (typeof ham === "string") return ArastirmaPaketi.parse(JSON.parse(ham));
+  return ArastirmaPaketi.parse(ham);
+}
+
 export const HukukSorInput = z.object({
-  ozet: z.string().max(400).describe("Olay özeti"),
-  talep: TalepTuru.optional().describe("İstenen sonuç"),
-  olay_tarihi: z.string().optional().describe("Teslim/olay tarihi (YYYY-AA-GG)"),
-  bugun: z.string().optional().describe("Hesap günü (YYYY-AA-GG)"),
-  tutar_tl: z.number().nonnegative().optional().describe("Uyuşmazlık tutarı TL"),
-  prim_gun_sayisi: z.number().int().nonnegative().optional().describe("SGK son bir yıldaki prim gün sayısı"),
+  ozet: z.string().max(400),
+  talep: TalepTuru.optional(),
+  olay_tarihi: z.string().optional(),
+  bugun: z.string().optional(),
+  tutar_tl: z.number().nonnegative().optional(),
+  prim_gun_sayisi: z.number().int().nonnegative().optional(),
   kullanici_rolu: KullaniciRolu.optional(),
   karsi_taraf: KarsiTaraf.optional(),
-  urun_hizmet: z.string().optional().describe("Ürün/hizmet"),
-  butce: z.number().int().min(300).max(4000).default(1500).describe("Token bütçesi"),
+  urun_hizmet: z.string().optional(),
+  /** vatandas = sade dil; buro = dayanak yoğun (PLAN-BURO A3 / ADR-007) */
+  mod: z.enum(["vatandas", "buro"]).default("vatandas"),
+  /** JSON string of ArastirmaPaketi (tools/list budget) */
+  paket_onceki: ArastirmaPaketiJson,
+  butce: z.number().int().min(300).max(4000).default(1500),
 });
 export type HukukSorInput = z.infer<typeof HukukSorInput>;
 
 export const DerinlesInput = z.object({
-  id: z.string().describe("k: karar, m: madde, t/ veya s/ düğüm, a: argüman"),
+  id: z.string(),
   seviye: z.enum(["L0", "L1", "L2", "L3"]).default("L1"),
-
+  /** olay / inceleme tarihi (ISO); id@tarih ekinin üstüne yazar (PLAN-BURO A1) */
+  as_of: z.string().regex(/^\d{4}-\d{2}-\d{2}/).optional(),
+  paket_onceki: ArastirmaPaketiJson,
   butce: z.number().int().min(200).max(4000).default(900),
 });
 export type DerinlesInput = z.infer<typeof DerinlesInput>;
 
 export const AraInput = z.object({
   sorgu: z.string(),
-  alan: z.string().optional().describe("Ontoloji dalı"),
+  alan: z.string().optional(),
   mahkeme: z.array(z.string()).max(4).optional(),
   yil: z.tuple([z.number().int(), z.number().int()]).optional(),
   sonuc: z.array(z.string()).max(4).optional(),
   limit: z.number().int().min(1).max(10).default(5),
+  paket_onceki: ArastirmaPaketiJson,
   butce: z.number().int().min(200).max(3000).default(800),
 });
 export type AraInput = z.infer<typeof AraInput>;
 
 export const HesaplaInput = z.object({
-  kural: z.string().describe("Kural kimliği"),
-  girdiler: z.record(z.string(), z.unknown()).describe("Kurala özgü girdiler"),
+  kural: z.string(),
+  girdiler: z.record(z.string(), z.unknown()),
 });
 export type HesaplaInput = z.infer<typeof HesaplaInput>;
 
 export const DogrulaInput = z.object({
-  kunye: z.string().optional().describe("Künye metni"),
-  metin: z.string().max(20000).optional().describe("Atıf içeren serbest metin (ör. taslak yanıt). Tüm kanun maddesi ve karar atıflarını tek tek denetler."),
-  id: z.string().optional().describe("Kararlı kimlik"),
+  kunye: z.string().optional(),
+  metin: z.string().max(20000).optional(),
+  id: z.string().optional(),
+  /** JSON string of ArastirmaPaketi */
+  paket: ArastirmaPaketiJson,
+  /** dilekçe/memo cümlelerinin korpus penceresinde varlığı (PLAN-BURO B4) */
+  alintilar: z
+    .array(
+      z.object({
+        kimlik: z.string(),
+        cumle: z.string().min(8).max(500),
+      }),
+    )
+    .max(20)
+    .optional(),
 });
 export type DogrulaInput = z.infer<typeof DogrulaInput>;
 
@@ -162,6 +204,8 @@ export const HukukSorCikti = nesne({
   korpus: z.string(),
   /** olaydan sonra değişen dayanak maddeler (DİKKAT satırlarının yapısal ikizi) */
   uyarilar: z.array(z.string()).optional(),
+  mod: z.enum(["vatandas", "buro"]).optional(),
+  paket: ArastirmaPaketi.optional(),
 });
 export type HukukSorCikti = {
   durum: "yanit" | "belirsiz" | "kapsam_disi" | "hata";
@@ -173,6 +217,8 @@ export type HukukSorCikti = {
   atiflar: string[];
   korpus: string;
   uyarilar?: string[];
+  mod?: "vatandas" | "buro";
+  paket?: ArastirmaPaketi;
 };
 
 export const HesaplaCikti = nesne({
@@ -194,7 +240,15 @@ export const DogrulaCikti = nesne({
       ham: z.string(),
       tur: z.enum(["madde", "karar", "kanun", "dugum"]),
       kimlik: z.string().nullable(),
-      durum: z.enum(["DOGRU", "MULGA", "YOK", "KAPSAM", "MULGA_KANUN"]),
+      durum: z.enum([
+        "DOGRU",
+        "MULGA",
+        "YOK",
+        "KAPSAM",
+        "MULGA_KANUN",
+        "PAKET_DISI",
+        "ICERIK_UYUSMUYOR",
+      ]),
       aciklama: z.string(),
       uyari: z.string().optional(),
     }),
@@ -205,6 +259,8 @@ export const DogrulaCikti = nesne({
     yok: z.number(),
     kapsam: z.number(),
     mulga_kanun: z.number(),
+    paket_disi: z.number().optional(),
+    icerik_uyusmuyor: z.number().optional(),
   }),
 });
 export type DogrulaCikti = z.infer<typeof DogrulaCikti>;

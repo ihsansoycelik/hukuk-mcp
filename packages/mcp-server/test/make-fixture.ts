@@ -4,7 +4,7 @@
  *
  * Usage: node packages/mcp-server/test/make-fixture.ts <out.db>
  */
-import { readFileSync } from "node:fs";
+import { readFileSync, unlinkSync, existsSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { DatabaseSync } from "node:sqlite";
@@ -15,6 +15,10 @@ import { analyze, vectorToJSON, ngramVector } from "@hukuk/tr-text";
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(HERE, "..", "..", "..");
 const out = process.argv[2] ?? join(ROOT, "data", "build", "fixture.db");
+
+// Fresh file every run — schema uses CREATE IF NOT EXISTS, so re-running
+// against an existing DB would duplicate rows and break count assertions.
+if (existsSync(out)) unlinkSync(out);
 
 const db = new DatabaseSync(out);
 db.exec(readFileSync(join(ROOT, "data", "build", "schema.sql"), "utf8"));
