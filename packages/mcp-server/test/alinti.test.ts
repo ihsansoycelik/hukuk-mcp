@@ -3,7 +3,7 @@
  */
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { DogrulaInput, DogrulaCikti, DerinlesInput } from "@hukuk/schema";
+import { DogrulaInput, DogrulaCikti, DerinlesInput, AlintiGirdi } from "@hukuk/schema";
 import { alintiNormalize, alintilariDogrula } from "../src/alinti.ts";
 import { atifOzeti, atifRaporu } from "../src/atif.ts";
 import { paketDisiIsle } from "../src/paket.ts";
@@ -77,6 +77,25 @@ test("karar L1 penceresinde alıntı DOGRU; yoksa ICERIK_UYUSMUYOR", () => {
   assert.equal(bad[0]?.durum, "ICERIK_UYUSMUYOR");
 });
 
+test("L0/L1 birleşim sınırından dikilmiş alıntı DOGRU olmaz", () => {
+  // ends of L1 + start of L0 — only valid if fields are wrongly concatenated
+  const a = alintilariDogrula(
+    [{ kimlik: "k:ygt-13hd-2013-7601-2013-16449", cumle: "talep edilebilir. bedel iadesine" }],
+    corpus,
+  );
+  assert.equal(a[0]?.durum, "ICERIK_UYUSMUYOR");
+});
+
+test("tarihli madde alıntısı güncel metne bakar ve uyari taşır", () => {
+  const a = alintilariDogrula(
+    [{ kimlik: "m:6502/11@2019-01-01", cumle: "Malın ayıplı olduğu hallerde tüketici" }],
+    corpus,
+  );
+  assert.equal(a[0]?.durum, "DOGRU");
+  assert.match(a[0]?.uyari ?? "", /as_of=2019-01-01/);
+  assert.match(a[0]?.aciklama ?? "", /güncel/);
+});
+
 test("paketDisiIsle DOGRU'yu PAKET_DISI yapar; ICERIK_UYUSMUYOR korunur", () => {
   const a = alintilariDogrula(
     [
@@ -91,12 +110,14 @@ test("paketDisiIsle DOGRU'yu PAKET_DISI yapar; ICERIK_UYUSMUYOR korunur", () => 
   const o = atifOzeti(islenmis);
   assert.equal(o.icerik_uyusmuyor, 1);
   assert.equal(o.paket_disi, 1);
-  assert.match(atifRaporu(islenmis, { whitelistVar: true, alintiVar: true }), /İÇERİK UYUŞMUYOR|içerik/);
+  assert.match(atifRaporu(islenmis, { whitelistVar: true, alintiVar: true }), /✗ İÇERİK UYUŞMUYOR/);
+  assert.match(atifRaporu(islenmis, { whitelistVar: true, alintiVar: true }), /yalnız verilen cümleleri/);
 });
 
-test("şema: alintilar ve as_of kabul edilir; DogrulaCikti ICERIK_UYUSMUYOR", () => {
+test("şema: boş cumle reddedilir; as_of ve ICERIK_UYUSMUYOR kabul", () => {
+  assert.throws(() => AlintiGirdi.parse({ kimlik: "m:6502/11", cumle: "   " }));
   const g = DogrulaInput.parse({
-    alintilar: [{ kimlik: "m:6502/11", cumle: "ayıplı" }],
+    alintilar: [{ kimlik: "m:6502/11", cumle: "ayıplı mal seçimlik" }],
     paket: JSON.stringify({ okunan: ["m:6502/11"], aday: [], aktif_surum: "v1" }),
   });
   assert.equal(g.alintilar?.[0]?.kimlik, "m:6502/11");

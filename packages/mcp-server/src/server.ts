@@ -130,18 +130,29 @@ export function olusturSunucu(corpus: CorpusPort, kural: KuralPort): McpServer {
         const m = corpus.maddeGetir(kimlik ?? input.id, asof);
         if (!m) return metin(hataMetni({ kod: "KIMLIK_COZULEMEDI", mesaj: `madde bulunamadı: ${input.id}`, sonraki_adim: "kimliği dogrula ile kontrol edin" }));
         const degisiklikler = corpus.degisiklikler?.(m.id) ?? [];
+        const degismis = degisiklikler.length > 0 || Boolean(m.degisiklik);
+        // AGENTS.md §1.5 / PLAN-BURO A1: changed article without as_of → no silent current text.
+        if (!asof && degismis) {
+          return metin(
+            hataMetni({
+              kod: "PARAMETRE_GUNCEL_DEGIL",
+              mesaj: `${m.id} değişiklik görmüş; hangi sürüm? as_of veya id@YYYY-MM-DD verin`,
+              sonraki_adim: `derinles(id="${m.id}", as_of="YYYY-MM-DD") veya id="${m.id}@YYYY-MM-DD"`,
+            }),
+          );
+        }
         const dg = degisiklikSatirlari(degisiklikler);
         const dayanan = corpus.maddeyeDayananKararlar?.(m.id, 3) ?? [];
         const dayananSatiri = dayanan.length
           ? `DAYANAN KARARLAR ${corpus.maddeyeDayananSayisi?.(m.id) ?? dayanan.length} karar | ${dayanan.join(" | ")}`
           : "";
         // Corpus holds current text only; never invent historical wording (PLAN-BURO A1).
-        const asofNot =
-          asof && degisiklikler.some((d) => d.tarih > asof)
-            ? `DİKKAT as_of=${asof}: olay tarihindeki metin korpusta yok; aşağıdaki güncel metindir, resmî kaynaktan teyit edin.`
-            : !asof && degisiklikler.length > 0
-              ? "DİKKAT as_of yok; gösterilen metin güncel sürüm. Olay tarihini as_of veya id@YYYY-MM-DD ile verin."
-              : "";
+        // Empty amendment history with as_of is unknown — still warn (adapter ignores date).
+        const asofNot = asof
+          ? degisiklikler.length === 0 || degisiklikler.some((d) => d.tarih > asof)
+            ? `DİKKAT as_of=${asof}: olay tarihindeki metin korpusta yok / değişiklik geçmişi belirsiz; aşağıdaki güncel metindir, resmî kaynaktan teyit edin.`
+            : `DİKKAT as_of=${asof}: korpus yalnız güncel metni taşır; tarihli sürüm doğrulanamadı, resmî kaynaktan teyit edin.`
+          : "";
         const govde = [
           `MADDE ${m.id}${asof ? `@${asof}` : ""} | ${m.baslik ?? ""}`.trim(),
           asofNot,

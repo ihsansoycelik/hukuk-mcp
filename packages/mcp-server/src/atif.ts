@@ -346,7 +346,7 @@ export function atifRaporu(atiflar: Atif[], opts: { whitelistVar?: boolean; alin
     ? " Whitelist: yalnız paket.okunan kimlikleri otorite sayılır."
     : " Whitelist yok — paket verilmedi; denetim tavsiye niteliğindedir.";
   const icerikKapsam = opts.alintiVar
-    ? " Alıntı denetimi: cümle L0/L1 veya madde metninde substring olarak arandı (paraphrase kabul edilmez)."
+    ? " Alıntı denetimi yalnız verilen cümleleri L0/L1 veya madde metninde substring olarak arar (paraphrase kabul edilmez); diğer atıflar yalnız varlık denetimidir."
     : " Varlık denetimidir: maddenin/kararın içeriğinin doğru aktarıldığını kontrol etmez. İçerik için alintilar veya derinles kullanın.";
   return [
     `ATIF DENETİMİ ${atiflar.length} atıf: ${o.dogru} doğru, ${o.mulga} mülga, ${o.yok} yok, ${o.kapsam} kapsam dışı, ${o.mulga_kanun} mülga kanun${paketNot}${icerikNot}`,

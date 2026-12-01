@@ -79,11 +79,11 @@ Profil **yeni araç açmaz**; render ve paketleyici davranışı değişir (ADR-
 
 | # | Boşluk | Kanıt | Büro etkisi | Öncelik |
 | --- | --- | --- | --- | --- |
-| G1 | As-of madde metni yok / kısmi | PLAN-v0.3 Faz 3; `madde_degisiklik` var, eski metin yok | Yanlış süre/hak hesabı riski | P0 |
+| G1 | As-of: eski metin yok; değişiklikli maddede `as_of` zorunlu | PLAN-v0.3; `derinles` fail-closed | Yanlış süre/hak hesabı riski | P0 (~ kod) |
 | G2 | Temyiz zinciri zayıf | PLAN-v0.3: 1600 BAM başlık → 8 eşleşme | Bozulmuş emsal gösterme | P0 |
 | G3 | İçtihat Recall@5 %50,1 | KALITE.md ÖLÇÜLDÜ | Araştırma güveni düşük | P0 |
-| G4 | Bundle / whitelist yok | tw-legal-rag BELGE | LLM’in uydurma atıf riski | P0 |
-| G5 | Quote-verify yok | Hudson/korean-law BELGE | Dilekçe cümle doğruluğu | P1 |
+| G4 | Bundle / whitelist | A4 kodda (`paket` + `PAKET_DISI`) | LLM uydurma atıf | P0 ✅ |
+| G5 | Quote-verify | B4 kodda (`alintilar`); FP oranı henüz ölçülmedi | Dilekçe cümle doğruluğu | P1 ~ |
 | G6 | Alan: yalnız t/ + s/ | PLAN.md | İş/kira/icra dosyaları kapsam dışı | P1 |
 | G7 | Uzman onayı / `teyit_bekliyor` açık | PLAN T-507 | Büro “onaylı” etiketi ister | P1 |
 | G8 | RG değişiklik yayılımı uçtan uca değil | PLAN T-401 | Güncellik SLA | P1 |
@@ -118,11 +118,11 @@ Profil **yeni araç açmaz**; render ve paketleyici davranışı değişir (ADR-
 
 | Dilim | Durum | Not |
 | --- | --- | --- |
-| A1 as-of uyarısı | ✅ kod | `derinles.as_of` + `id@tarih`; eski metin yok → `DİKKAT` |
+| A1 as-of fail-closed | ✅ kod | değişiklikli madde + `as_of` yok → hata; `as_of` ile güncel + `DİKKAT` |
 | A2 atıf durumları | ✅ | + `PAKET_DISI` / `ICERIK_UYUSMUYOR` |
 | A3 `mod=buro` | ✅ | ADR-007 |
 | A4 paket round-trip | ✅ | istemci `paket_onceki` ↔ `paket` |
-| B4 quote verify | ✅ | `dogrula.alintilar` |
+| B4 quote verify | ~ | `dogrula.alintilar` kodda; false-positive oranı henüz ölçülmedi |
 | B3 atıf grafiği (okuma) | ~ | `DAYANAN KARARLAR` + `karar_atif` adaptörü var; doluluk/MRR kapısı açık |
 | B2 temyiz eşleme | ~ | parser + `ustInceleme` var; BAM eşleşme oranı / bozma cezası zayıf |
 | B1 korpus + altın set | ❌ | Recall@5 %50,1 — pipeline + uzman etiket |
@@ -131,10 +131,11 @@ Profil **yeni araç açmaz**; render ve paketleyici davranışı değişir (ADR-
 
 ### Faz A — Büro güven zemini (P0, mevcut korpus üzerinde) — **tamam**
 
-**A1. As-of ve değişiklik uyarısı (G1)** ✅  
-- `derinles(id, as_of?)` ve `hesapla` için olay sonrası değişiklik `DİKKAT`.  
-- Madde notlarından `madde_degisiklik` doluluk oranı derleme özetine.  
-- Eski metin yoksa açıkça “eski metin korpusta yok; resmi kaynak …” (uydurma yok).  
+**A1. As-of ve değişiklik uyarısı (G1)** ✅ (eski metin hâlâ yok; fail-closed)  
+- Değişiklik görmüş maddede `as_of` yoksa `PARAMETRE_GUNCEL_DEGIL` (metin dönülmez).  
+- `as_of` verilince güncel metin + `DİKKAT` (eski sürüm uydurulmaz; boş değişiklik
+  tablosu da belirsiz sayılır).  
+- `hesapla` / `hukuk_sor` olay sonrası dayanak için `DİKKAT`.  
 - **Kapı:** kabul testleri + tarihsiz parametre = 0.
 
 **A2. Atıf / mülga / durum zenginleştirme** ✅  
@@ -176,13 +177,11 @@ ADR: ADR-003 + ADR-007.
 - Atıf sinyalinin varsayılan sıralamada açılması yalnız ayrı sette MRR düşürmüyorsa
   (PLAN-v0.3 notu: düşürdüyse kapalı kalır).
 
-**B4. Quote verify (G5)** ✅  
-- `dogrula({ metin, paket?, alintilar?: [{kimlik, cumle}] })` — cümle, L1/tam
-  metin penceresinde var mı (deterministik string; LLM yok); `ICERIK_UYUSMUYOR`
-  / `PAKET_DISI` durumları.  
-- Hudson `verify_quote` deseni; tw-legal-rag “bundle içi varlık” sınırı açıkça
-  belgelenir. Whitelist denetimi A4 ile aynı `paket` girdisinden geçer.  
-- **Kapı:** fixture testleri.
+**B4. Quote verify (G5)** ~ (kod ✅; ölçüm açık)  
+- `dogrula({ metin, paket?, alintilar?: [{kimlik, cumle}] })` — cümle, L0 **veya**
+  L1 / madde metninde (alanlar ayrı) substring; `ICERIK_UYUSMUYOR` / `PAKET_DISI`.  
+- Tarihli madde alıntısı: yalnız güncel metin kontrol + `uyari` disclosure.  
+- **Kapı:** fixture testleri; false-positive oranı ölçülür (henüz ölçülmedi → B4 tam ✅ değil).
 
 ### Faz C — Alan ve kural genişliği (P1)
 

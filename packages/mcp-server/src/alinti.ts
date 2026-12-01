@@ -4,6 +4,10 @@
  * Given {kimlik, cumle}, check whether the cited sentence appears in the
  * compiled article text or decision L0/L1. No LLM, no fuzzy paraphrase:
  * NFC + tr-lower + whitespace collapse, then substring containment.
+ *
+ * L0 and L1 are checked independently (never concatenated) so a quote that
+ * only exists across the join boundary cannot pass. Dated madde ids (`@as_of`)
+ * still hit current text only — disclosed via `uyari` / aciklama.
  */
 import type { Atif } from "./atif.ts";
 import type { CorpusPort } from "./ports.ts";
@@ -24,22 +28,37 @@ export function alintiNormalize(s: string): string {
     .trim();
 }
 
-/** Corpus window for a citation id (madde.metin or karar L1/L0). */
-export function alintiPenceresi(corpus: CorpusPort, kimlikHam: string): { kimlik: string; tur: "madde" | "karar"; metin: string } | null {
+export interface AlintiPencere {
+  kimlik: string;
+  tur: "madde" | "karar";
+  /** Independent text windows; a quote must match inside one of them. */
+  pencereler: string[];
+  /** Present when the caller asked for a historical article version. */
+  asof?: string;
+}
+
+/** Corpus windows for a citation id (madde.metin or karar L1 / L0 separately). */
+export function alintiPenceresi(corpus: CorpusPort, kimlikHam: string): AlintiPencere | null {
   const [kok, asof] = kimlikNormalize(kimlikHam).split("@");
   const id = kok ?? kimlikHam;
   const tur = idTuru(id);
   if (tur === "madde") {
     const m = corpus.maddeGetir(id, asof);
     if (!m) return null;
-    return { kimlik: m.id, tur: "madde", metin: m.metin };
+    return { kimlik: m.id, tur: "madde", pencereler: [m.metin], asof };
   }
   if (tur === "karar") {
     const k = corpus.kararGetir(id);
     if (!k) return null;
-    return { kimlik: k.karar_id, tur: "karar", metin: [k.l1, k.l0].filter(Boolean).join("\n") };
+    const pencereler = [k.l1, k.l0].filter((s): s is string => Boolean(s && s.trim()));
+    if (pencereler.length === 0) return null;
+    return { kimlik: k.karar_id, tur: "karar", pencereler };
   }
   return null;
+}
+
+function penceredeVar(hedef: string, pencereler: string[]): boolean {
+  return pencereler.some((p) => alintiNormalize(p).includes(hedef));
 }
 
 /**
@@ -64,7 +83,9 @@ export function alintilariDogrula(alintilar: AlintiGirdi[], corpus: CorpusPort):
       continue;
     }
     const hedef = alintiNormalize(ham);
-    const kaynak = alintiNormalize(pencere.metin);
+    const asofUyari = pencere.asof
+      ? `as_of=${pencere.asof}: eski metin korpusta yok; yalnız güncel metin kontrol edildi`
+      : undefined;
     if (hedef.length < 8) {
       out.push({
         ham,
@@ -72,16 +93,20 @@ export function alintilariDogrula(alintilar: AlintiGirdi[], corpus: CorpusPort):
         kimlik: pencere.kimlik,
         durum: "ICERIK_UYUSMUYOR",
         aciklama: "alıntı çok kısa (<8 karakter normalize); yanlış pozitif riski",
+        ...(asofUyari ? { uyari: asofUyari } : {}),
       });
       continue;
     }
-    if (kaynak.includes(hedef)) {
+    if (penceredeVar(hedef, pencere.pencereler)) {
       out.push({
         ham,
         tur: pencere.tur,
         kimlik: pencere.kimlik,
         durum: "DOGRU",
-        aciklama: `${pencere.tur} penceresinde alıntı bulundu`,
+        aciklama: asofUyari
+          ? `${pencere.tur} güncel penceresinde alıntı bulundu (${asofUyari})`
+          : `${pencere.tur} penceresinde alıntı bulundu`,
+        ...(asofUyari ? { uyari: asofUyari } : {}),
       });
     } else {
       out.push({
@@ -89,7 +114,10 @@ export function alintilariDogrula(alintilar: AlintiGirdi[], corpus: CorpusPort):
         tur: pencere.tur,
         kimlik: pencere.kimlik,
         durum: "ICERIK_UYUSMUYOR",
-        aciklama: "alıntı L0/L1 veya madde metninde yok (paraphrase / uydurma olabilir)",
+        aciklama: asofUyari
+          ? `alıntı güncel ${pencere.tur} metninde yok (${asofUyari})`
+          : "alıntı L0/L1 veya madde metninde yok (paraphrase / uydurma olabilir)",
+        ...(asofUyari ? { uyari: asofUyari } : {}),
       });
     }
   }
