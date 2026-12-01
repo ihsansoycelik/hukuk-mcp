@@ -3,7 +3,7 @@
 > Çalışma planı. Bu depodaki uygulamanın neyi, neden böyle yaptığını kaydeder.
 > Uygulama durumu ve ölçümler için `README.md`, kararlar için `docs/adr/`.
 > Profesyonel büro akışı katmanı (P0 boşluklar, referans MCP dersleri, fazlar):
-> [`docs/PLAN-BURO.md`](PLAN-BURO.md).
+> [`docs/PLAN-BURO.md`](PLAN-BURO.md). Profil sözleşmesi: [ADR-007](adr/ADR-007-buro-profili.md).
 
 ## 1. Amaç, ilkeler ve başarı ölçütleri
 

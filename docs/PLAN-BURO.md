@@ -139,7 +139,8 @@ Profil **yeni araç açmaz**; render ve paketleyici davranışı değişir (ADR-
 - HTTP taşıma **stateless** (`cli.ts`: her POST yeni sunucu; `sessionIdGenerator`
   yok). Sunucu oturum belleğinde `okunan` biriktirmez.  
 - Sözleşme: istemci `paket`’i **girdi ve çıktıda round-trip** eder.
-  `hukuk_sor` / `ara` / `derinles` girdi: isteğe bağlı `paket_onceki`;
+  `hukuk_sor` / `ara` / `derinles` girdi: isteğe bağlı `paket_onceki`
+  (tools/list bütçesi için **JSON string**; çıktı `paket` nesne — ADR-007);
   çıktı: birleşmiş
   `paket: { okunan[], aday[], as_of, aktif_surum }` (`derinles` → `okunan`,
   `ara` → `aday`). Stdio tek süreçte aynı kural geçer; isteğe bağlı bellek
