@@ -334,7 +334,7 @@ export function atifOzeti(atiflar: Atif[]): AtifOzeti {
   };
 }
 
-export function atifRaporu(atiflar: Atif[], whitelistVar = false): string {
+export function atifRaporu(atiflar: Atif[], opts: { whitelistVar?: boolean; alintiVar?: boolean } = {}): string {
   if (atiflar.length === 0) {
     return "ATIF YOK metinde tanınan kanun maddesi veya karar künyesi bulunamadı. Örnek biçimler: 'TKHK m.11', '6502 sayılı Kanunun 12. maddesi', '3. Hukuk Dairesi 2021/1234 E. 2022/567 K.'";
   }
@@ -342,12 +342,15 @@ export function atifRaporu(atiflar: Atif[], whitelistVar = false): string {
   const satirlar = atiflar.map((a) => `${ISARET[a.durum]} ${a.kimlik ?? "-"} | "${a.ham}" | ${a.aciklama}`);
   const paketNot = o.paket_disi > 0 ? `, ${o.paket_disi} paket dışı` : "";
   const icerikNot = o.icerik_uyusmuyor > 0 ? `, ${o.icerik_uyusmuyor} içerik uyuşmuyor` : "";
-  const whitelistNot = whitelistVar
+  const whitelistNot = opts.whitelistVar
     ? " Whitelist: yalnız paket.okunan kimlikleri otorite sayılır."
     : " Whitelist yok — paket verilmedi; denetim tavsiye niteliğindedir.";
+  const icerikKapsam = opts.alintiVar
+    ? " Alıntı denetimi yalnız verilen cümleleri L0/L1 veya madde metninde substring olarak arar (paraphrase kabul edilmez); diğer atıflar yalnız varlık denetimidir."
+    : " Varlık denetimidir: maddenin/kararın içeriğinin doğru aktarıldığını kontrol etmez. İçerik için alintilar veya derinles kullanın.";
   return [
     `ATIF DENETİMİ ${atiflar.length} atıf: ${o.dogru} doğru, ${o.mulga} mülga, ${o.yok} yok, ${o.kapsam} kapsam dışı, ${o.mulga_kanun} mülga kanun${paketNot}${icerikNot}`,
     ...satirlar,
-    `NOT Varlık denetimidir: maddenin/kararın içeriğinin doğru aktarıldığını kontrol etmez. İçerik için derinles ile metni açın veya dogrula(alintilar) kullanın.${whitelistNot}`,
+    `NOT ${icerikKapsam}${whitelistNot}`,
   ].join("\n");
 }

@@ -128,14 +128,26 @@ export function olusturSunucu(corpus: CorpusPort, kural: KuralPort): McpServer {
       if (tur === "madde") {
         const m = corpus.maddeGetir(kimlik, asof ?? undefined);
         if (!m) return metin(hataMetni({ kod: "KIMLIK_COZULEMEDI", mesaj: `madde bulunamadı: ${input.id}`, sonraki_adim: "kimliği dogrula ile kontrol edin" }));
-        const dg = degisiklikSatirlari(corpus.degisiklikler?.(m.id) ?? []);
+        const degisiklikler = corpus.degisiklikler?.(m.id) ?? [];
+        const degismis = degisiklikler.length > 0 || Boolean(m.degisiklik);
+        // AGENTS.md §1.5 / PLAN-BURO A1: changed article without as_of → no silent current text.
+        if (!asof && degismis) {
+          return metin(
+            hataMetni({
+              kod: "PARAMETRE_GUNCEL_DEGIL",
+              mesaj: `${m.id} değişiklik görmüş; hangi sürüm? as_of veya id@YYYY-MM-DD verin`,
+              sonraki_adim: `derinles(id="${m.id}", as_of="YYYY-MM-DD") veya id="${m.id}@YYYY-MM-DD"`,
+            }),
+          );
+        }
+        const dg = degisiklikSatirlari(degisiklikler);
         const asofSatir = asOfUyariSatirlari(corpus, m.id, asof);
         const dayanan = corpus.maddeyeDayananKararlar?.(m.id, 3) ?? [];
         const dayananSatiri = dayanan.length
           ? `DAYANAN KARARLAR ${corpus.maddeyeDayananSayisi?.(m.id) ?? dayanan.length} karar | ${dayanan.join(" | ")}`
           : "";
         const govde = [
-          `MADDE ${m.id} | ${m.baslik ?? ""}`.trim(),
+          `MADDE ${m.id}${asof ? `@${asof}` : ""} | ${m.baslik ?? ""}`.trim(),
           ...asofSatir,
           ...dg,
           dayananSatiri,
@@ -313,7 +325,7 @@ export function olusturSunucu(corpus: CorpusPort, kural: KuralPort): McpServer {
     "dogrula",
     {
       title: "Atıf denetimi",
-      description: "Atıf denetimi (id, künye veya metin).",
+      description: "Atıf/alıntı denetimi (id, künye, metin, alintilar).",
       inputSchema: DogrulaInput.shape,
       annotations: SALT_OKUNUR,
     },
@@ -333,7 +345,7 @@ export function olusturSunucu(corpus: CorpusPort, kural: KuralPort): McpServer {
       if (input.metin) {
         const ham = atiflariCikar(input.metin, corpus);
         const atiflar = paketDisiIsle(ham, paket?.okunan);
-        return yapili(butceyeSikistir(atifRaporu(atiflar, Boolean(paket)), 1200), {
+        return yapili(butceyeSikistir(atifRaporu(atiflar, { whitelistVar: Boolean(paket) }), 1200), {
           atiflar,
           ozet: atifOzeti(atiflar),
         });

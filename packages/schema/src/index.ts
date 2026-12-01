@@ -94,22 +94,19 @@ export const HesaplaInput = z.object({
 });
 export type HesaplaInput = z.infer<typeof HesaplaInput>;
 
+export const AlintiGirdi = z.object({
+  kimlik: z.string().trim().min(1),
+  cumle: z.string().trim().min(1).max(2000),
+});
+
 export const DogrulaInput = z.object({
   kunye: z.string().optional(),
   metin: z.string().max(20000).optional(),
   id: z.string().optional(),
   /** JSON string of ArastirmaPaketi */
   paket: ArastirmaPaketiJson,
-  /** dilekçe/memo cümlelerinin korpus penceresinde varlığı (PLAN-BURO B4) */
-  alintilar: z
-    .array(
-      z.object({
-        kimlik: z.string(),
-        cumle: z.string().min(8).max(500),
-      }),
-    )
-    .max(20)
-    .optional(),
+  /** dilekçe/memo cümleleri; L0/L1 veya madde metninde substring (PLAN-BURO B4) */
+  alintilar: z.array(AlintiGirdi).max(20).optional(),
 });
 export type DogrulaInput = z.infer<typeof DogrulaInput>;
 

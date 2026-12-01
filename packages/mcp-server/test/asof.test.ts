@@ -30,8 +30,11 @@ test("asOfUyariSatirlari: as_of sonrası değişiklik varsa açıkça söyler, e
   assert.equal(u.length, 1);
   assert.match(u[0]!, /AS_OF 01\.01\.2020/);
   assert.match(u[0]!, /korpusta yok|güncel metin/i);
-  assert.deepEqual(asOfUyariSatirlari(corpus, "m:6502/48", "2022-03-24"), [
-    "AS_OF 24.03.2022 | bu tarihten sonra değişiklik kaydı yok (korpus notlarına göre)",
-  ]);
+  const sonraYok = asOfUyariSatirlari(corpus, "m:6502/48", "2022-03-24");
+  assert.equal(sonraYok.length, 1);
+  assert.match(sonraYok[0]!, /AS_OF 24\.03\.2022/);
+  assert.match(sonraYok[0]!, /değişiklik kaydı yok/);
   assert.deepEqual(asOfUyariSatirlari(corpus, "m:6502/48", null), []);
+  const belirsiz = asOfUyariSatirlari(corpus, "m:6502/99", "2020-01-01");
+  assert.match(belirsiz[0]!, /değişiklik geçmişi belirsiz/);
 });

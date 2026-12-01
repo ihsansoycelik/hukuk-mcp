@@ -4,7 +4,8 @@
 - **Tarih:** 2026-12-01
 - **Karar:** Aynı 5 araçta `hukuk_sor.mod=buro|vatandas` ile render değişir; araştırma
   paketi HTTP’de sunucu oturumunda birikmez — istemci `paket_onceki` → `paket`
-  round-trip eder; `dogrula(paket)` whitelist dışı `DOGRU` atıfları `PAKET_DISI` yapar.
+  round-trip eder; `dogrula(paket)` whitelist dışı `DOGRU` atıfları `PAKET_DISI` yapar;
+  `dogrula.alintilar` alıntıyı L0/L1 veya madde metninde doğrular (`ICERIK_UYUSMUYOR`).
 - **İlgili:** ADR-003, `docs/PLAN-BURO.md`, `packages/schema`, `packages/mcp-server`
 
 ## Bağlam
@@ -26,14 +27,16 @@ kimlik listesi ister (PLAN-BURO). HTTP taşıma her POST’ta yeni süreç açar
 4. **`dogrula`:** `paket.okunan` verilirse korpusta var ama listede yok → `PAKET_DISI`.
    Paket yoksa yalnız korpus denetimi + “whitelist yok” notu.
 5. **Etiketler:** `MOD buro`, `PAKET …`, `AS_OF …` satırları ADR-003 sözlüğüne eklenir.
-6. **`derinles.as_of`:** ayrı ISO alanı; `id@tarih` ekinin üstüne yazar. Korpus yalnız
+6. **`derinles.as_of`:** ayrı ISO alanı; `id@tarih` ekinin üstüne yazar. Değişiklikli
+   maddede `as_of` yoksa cevap verilmez (`PARAMETRE_GUNCEL_DEGIL`). Korpus yalnız
    güncel metni taşır — `AS_OF` satırı eski metni uydurmaz (PLAN-BURO A1).
-7. **`dogrula.alintilar`:** deterministik alt dize eşleşmesi; yoksa `ICERIK_UYUSMUYOR`
-   (PLAN-BURO B4). Whitelist aynı `paket` ile uygulanır.
+7. **`dogrula.alintilar`:** deterministik alt dize eşleşmesi (L0 ve L1 ayrı);
+   yoksa `ICERIK_UYUSMUYOR` (PLAN-BURO B4). Whitelist aynı `paket` ile uygulanır.
 
 ## Sonuçlar
 
 - Büro token’ı aynı bütçede vatandaştan kısa veya eşit (ölçülür).
 - Whitelist istemci LLM talimatına bırakılmaz; sunucu `PAKET_DISI` üretir.
-- Alıntı doğrulama L0/L1 / madde metni penceresiyle sınırlıdır; L2/L3 yoksa bunu söyler.
+- Alıntı doğrulama paraphrase kabul etmez; L0/L1 / madde metni penceresiyle
+  sınırlıdır; L2/L3 yoksa bunu söyler.
 - Stateful HTTP / OAuth ayrı karar (PLAN-BURO Faz D); bu ADR zorunlu kılmaz.

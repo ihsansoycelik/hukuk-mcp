@@ -80,11 +80,11 @@ Profil **yeni araç açmaz**; render ve paketleyici davranışı değişir (ADR-
 
 | # | Boşluk | Kanıt | Büro etkisi | Öncelik |
 | --- | --- | --- | --- | --- |
-| G1 | As-of madde metni yok / kısmi | PLAN-v0.3 Faz 3; `madde_degisiklik` var, eski metin yok | Yanlış süre/hak hesabı riski | P0 |
+| G1 | As-of: eski metin yok; değişiklikli maddede `as_of` zorunlu | PLAN-v0.3; `derinles` fail-closed | Yanlış süre/hak hesabı riski | P0 (~ kod) |
 | G2 | Temyiz zinciri zayıf | PLAN-v0.3: 1600 BAM başlık → 8 eşleşme | Bozulmuş emsal gösterme | P0 |
 | G3 | İçtihat Recall@5 %50,1 | KALITE.md ÖLÇÜLDÜ | Araştırma güveni düşük | P0 |
-| G4 | Bundle / whitelist yok | tw-legal-rag BELGE | LLM’in uydurma atıf riski | P0 |
-| G5 | Quote-verify yok | Hudson/korean-law BELGE | Dilekçe cümle doğruluğu | P1 |
+| G4 | Bundle / whitelist | A4 kodda (`paket` + `PAKET_DISI`) | LLM uydurma atıf | P0 ✅ |
+| G5 | Quote-verify | B4 kodda (`alintilar`); FP oranı henüz ölçülmedi | Dilekçe cümle doğruluğu | P1 ~ |
 | G6 | Alan: yalnız t/ + s/ | PLAN.md | İş/kira/icra dosyaları kapsam dışı | P1 |
 | G7 | Uzman onayı / `teyit_bekliyor` açık | PLAN T-507 | Büro “onaylı” etiketi ister | P1 |
 | G8 | RG değişiklik yayılımı uçtan uca değil | PLAN T-401 | Güncellik SLA | P1 |
@@ -115,76 +115,74 @@ Profil **yeni araç açmaz**; render ve paketleyici davranışı değişir (ADR-
 
 ## 5. Faz planı
 
-### Faz A — Büro güven zemini (P0, mevcut korpus üzerinde)
+### Durum (2026-12-01)
 
-**A1. As-of ve değişiklik uyarısı (G1)**  
-- `derinles(id, as_of?)` ve `hesapla` için olay sonrası değişiklik `DİKKAT`.  
-- Madde notlarından `madde_degisiklik` doluluk oranı derleme özetine.  
-- Eski metin yoksa açıkça “eski metin korpusta yok; resmi kaynak …” (uydurma yok).  
+| Dilim | Durum | Not |
+| --- | --- | --- |
+| A1 as-of fail-closed | ✅ kod | değişiklikli madde + `as_of` yok → hata; `as_of` ile güncel + `DİKKAT` |
+| A2 atıf durumları | ✅ | + `PAKET_DISI` / `ICERIK_UYUSMUYOR` |
+| A3 `mod=buro` | ✅ | ADR-007 |
+| A4 paket round-trip | ✅ | istemci `paket_onceki` ↔ `paket` |
+| B4 quote verify | ~ | `dogrula.alintilar` kodda; false-positive oranı henüz ölçülmedi |
+| B3 atıf grafiği (okuma) | ~ | `DAYANAN KARARLAR` + `karar_atif` adaptörü var; doluluk/MRR kapısı açık |
+| B2 temyiz eşleme | ~ | parser + `ustInceleme` var; BAM eşleşme oranı / bozma cezası zayıf |
+| B1 korpus + altın set | ❌ | Recall@5 %50,1 — pipeline + uzman etiket |
+| Faz C alanlar | ❌ | iş → kira → icra |
+| Faz D RG/HTTP/ops | ❌ | T-401 / T-403 / HTTP kimlik |
+
+### Faz A — Büro güven zemini (P0, mevcut korpus üzerinde) — **tamam**
+
+**A1. As-of ve değişiklik uyarısı (G1)** ✅ (eski metin hâlâ yok; fail-closed)  
+- Değişiklik görmüş maddede `as_of` yoksa `PARAMETRE_GUNCEL_DEGIL` (metin dönülmez).  
+- `as_of` verilince güncel metin + `DİKKAT` (eski sürüm uydurulmaz; boş değişiklik
+  tablosu da belirsiz sayılır).  
+- `hesapla` / `hukuk_sor` olay sonrası dayanak için `DİKKAT`.  
 - **Kapı:** kabul testleri + tarihsiz parametre = 0.
 
-**A2. Atıf / mülga / durum zenginleştirme (kısmen var)**  
+**A2. Atıf / mülga / durum zenginleştirme** ✅  
 - `dogrula`: mülga kanun, mülga madde, bozulmuş BAM (zincir hazır olunca), kapsam dışı.  
-- Durum kodları mevcut sözleşmeyle uyumlu kalır (`packages/mcp-server/src/atif.ts`):
-  `DOGRU` / `YOK` / `MULGA` / `MULGA_KANUN` / `KAPSAM`; quote için Faz B’de
-  `ICERIK_UYUSMUYOR` eklenir.  
+- Durum kodları: `DOGRU` / `YOK` / `MULGA` / `MULGA_KANUN` / `KAPSAM` /
+  `PAKET_DISI` / `ICERIK_UYUSMUYOR`.  
 - **Kapı:** atıf çözümlenebilirliği bench N/N.
 
-**A3. Büro render profili (G4 dil katmanı)**  
+**A3. Büro render profili (G4 dil katmanı)** ✅  
 - `hukuk_sor.mod = "buro" | "vatandas"`.  
 - Büro: kısa sorun + kural tablosu + dayanak kimlikleri + `DERİNLEŞ` listesi;
   vatandaş yol metni kısaltılır veya `derinles`’e bırakılır.  
 - **Kapı:** aynı senaryoda büro yanıtı ≤ bütçe; araç tanımı token artışı ≤ %10.
 
-**A4. İstemci turunda araştırma paketi (G4)**  
-- HTTP taşıma **stateless** (`cli.ts`: her POST yeni sunucu; `sessionIdGenerator`
-  yok). Sunucu oturum belleğinde `okunan` biriktirmez.  
-- Sözleşme: istemci `paket`’i **girdi ve çıktıda round-trip** eder.
-  `hukuk_sor` / `ara` / `derinles` girdi: isteğe bağlı `paket_onceki`
-  (tools/list bütçesi için **JSON string**; çıktı `paket` nesne — ADR-007);
-  çıktı: birleşmiş
-  `paket: { okunan[], aday[], as_of, aktif_surum }` (`derinles` → `okunan`,
-  `ara` → `aday`). Stdio tek süreçte aynı kural geçer; isteğe bağlı bellek
-  hızlandırıcı olabilir ama kaynak doğruluk istemci paketindedir.  
-- İstemciye “yalnız `okunan` = `allowed_citations` otorite say” talimatı metin +
-  structuredContent ile gider; **talimat tek başına zorunlu değildir**.  
-- Zorunlu denetim: `dogrula({ metin, paket? })` taslak atıflarını (1) korpus
-  varlığı **ve** (2) `paket.okunan` whitelist’i ile karşılaştırır. Korpusta var
-  ama pakette yoksa durum `PAKET_DISI` (yeni; `DOGRU` değildir). `paket`
-  verilmezse yalnız korpus denetimi yapılır ve yanıtta “whitelist yok —
-  tavsiye niteliğinde” notu düşülür.  
-- **Kapı:** e2e — `paket.okunan` dışındaki kimlik `allowed` listesinde değil;
-  `dogrula` aynı kimliği `PAKET_DISI` işaretler.
+**A4. İstemci turunda araştırma paketi (G4)** ✅  
+- HTTP taşıma **stateless**; istemci `paket` round-trip.  
+- `dogrula({ metin, paket? })` → `PAKET_DISI`.  
+- **Kapı:** e2e — `paket.okunan` dışı kimlik `PAKET_DISI`.
 
-ADR: ADR-003 güncelle (büro bölüm önceliği); gerekirse ADR-007 “büro profili”.
+ADR: ADR-003 + ADR-007.
 
 ### Faz B — İçtihat güvenilirliği (P0)
 
-**B1. Korpus büyütme + bağımsız altın set (G3)**  
+**B1. Korpus büyütme + bağımsız altın set (G3)** ❌ kalan  
 - Tüketici + SGK odaklı karar hedefi (ör. 3k → 8–10k; TAHMİN kapasite).  
 - Recall etiketi mekanik kök örtüşmesinden **hukuki ilgililik** etiketine
   (örneklem + uzman).  
 - SGK içtihat altın seti (PLAN T-505).  
 - **Kapı:** Recall@5 ≥ %70 ara hedef → sonra %85; nDCG/MRR raporlanır.
 
-**B2. Temyiz zinciri (G2)**  
+**B2. Temyiz zinciri (G2)** ~ kısmi  
 - Yargıtay başlığındaki BAM künyesini hedefli çek / eşle.  
 - `nihai_durum`, `ust_inceleme` alanları; `dogrula` ve `ara` sıralamasında
   bozulmuş karar cezası.  
-- **Kapı:** eşleşme oranı derleme özetinde; en az 1 kabul testi.
+- **Kapı:** eşleşme oranı derleme özetine; en az 1 kabul testi.
 
-**B3. Karar → madde atıf grafiği**  
+**B3. Karar → madde atıf grafiği** ~ kısmi (okuma yüzeyi var)  
 - `karar_atif` doluluk; `derinles(m:…)` “bu maddeye dayanan kararlar”.  
 - Atıf sinyalinin varsayılan sıralamada açılması yalnız ayrı sette MRR düşürmüyorsa
   (PLAN-v0.3 notu: düşürdüyse kapalı kalır).
 
-**B4. Quote verify (G5)**  
-- `dogrula({ metin, paket?, alintilar?: [{kimlik, cumle}] })` — cümle, L1/tam
-  metin penceresinde var mı (deterministik string; LLM yok); `ICERIK_UYUSMUYOR`
-  / `PAKET_DISI` durumları.  
-- Hudson `verify_quote` deseni; tw-legal-rag “bundle içi varlık” sınırı açıkça
-  belgelenir. Whitelist denetimi A4 ile aynı `paket` girdisinden geçer.  
-- **Kapı:** fixture testleri; false-positive oranı ölçülür.
+**B4. Quote verify (G5)** ~ (kod ✅; ölçüm açık)  
+- `dogrula({ metin, paket?, alintilar?: [{kimlik, cumle}] })` — cümle, L0 **veya**
+  L1 / madde metninde (alanlar ayrı) substring; `ICERIK_UYUSMUYOR` / `PAKET_DISI`.  
+- Tarihli madde alıntısı: yalnız güncel metin kontrol + `uyari` disclosure.  
+- **Kapı:** fixture testleri; false-positive oranı ölçülür (henüz ölçülmedi → B4 tam ✅ değil).
 
 ### Faz C — Alan ve kural genişliği (P1)
 
@@ -216,10 +214,10 @@ yönlendirme altın seti + ≥15 kural vakası + bench senaryoları. Araç sayı
 
 | Metrik | Bugün (ÖLÇÜLDÜ) | Büro hedefi |
 | --- | --- | --- |
-| Araç tanımı | 885 token | ≤ 1100 |
-| `hukuk_sor` p50 yanıt | ~814 | vatandaş ≤1500; büro ≤2000 |
-| İlk tur (tanım+yanıt) | ~1699 | ≤ 2800 |
-| p95 gecikme | ~22 ms | < 100 ms yerel; HTTP ayrı ölçülür |
+| Araç tanımı | 1065 token (Faz A+B4 alanları; öncesi 885) | ≤ 1100 |
+| `hukuk_sor` p50 yanıt | ~708 (fixture) / ~814 (tam korpus) | vatandaş ≤1500; büro ≤2000 |
+| İlk tur (tanım+yanıt) | ~1773 (1065+708 fixture) | ≤ 2800 |
+| p95 gecikme | ~5 ms fixture / ~22 ms tam | < 100 ms yerel; HTTP ayrı ölçülür |
 | Çağrı / soru | 1 (`hukuk_sor`) | 1–3 (sor → derinles → dogrula); 47 araçlı rakip modeli yok |
 
 Tasarruf kaldıraçları (referanslardan):

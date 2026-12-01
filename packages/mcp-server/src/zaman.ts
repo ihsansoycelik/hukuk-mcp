@@ -96,10 +96,18 @@ export function asOfUyariSatirlari(corpus: CorpusPort, maddeId: string, asof: st
   const id = kimlikNormalize(maddeId).split("@")[0]!;
   if (!id.startsWith("m:")) return [];
   const notlar = corpus.degisiklikler?.(id) ?? [];
+  // Empty history is unknown — never present current text as date-resolved.
+  if (notlar.length === 0) {
+    return [
+      `AS_OF ${trTarih(asof)} | değişiklik geçmişi belirsiz; güncel metin gösteriliyor — olay tarihindeki metin korpusta yok, resmî kaynaktan teyit edin`,
+    ];
+  }
   const sonrasi = notlar.filter((d) => d.tarih > asof).sort((a, b) => a.tarih.localeCompare(b.tarih));
   const d = sonrasi[0];
   if (!d) {
-    return [`AS_OF ${trTarih(asof)} | bu tarihten sonra değişiklik kaydı yok (korpus notlarına göre)`];
+    return [
+      `AS_OF ${trTarih(asof)} | bu tarihten sonra değişiklik kaydı yok (korpus notlarına göre); yine de korpus yalnız güncel metni taşır`,
+    ];
   }
   return [
     `AS_OF ${trTarih(asof)} | güncel metin gösteriliyor; ${trTarih(d.tarih)} (${kanunEtiketi(d, false)}) sonrası değişti — olay tarihindeki metin korpusta yok, resmî kaynaktan teyit edin`,
