@@ -181,7 +181,7 @@ ADR: ADR-003 güncelle (büro bölüm önceliği); gerekirse ADR-007 “büro pr
   metin penceresinde var mı (deterministik string; LLM yok); `ICERIK_UYUSMUYOR`
   / `PAKET_DISI` durumları.  
 - Hudson `verify_quote` deseni; tw-legal-rag “bundle içi varlık” sınırı açıkça
-  belgelenir. Whitelist denetimi A4 ile aynı `paket` girdısından geçer.  
+  belgelenir. Whitelist denetimi A4 ile aynı `paket` girdisinden geçer.  
 - **Kapı:** fixture testleri; false-positive oranı ölçülür.
 
 ### Faz C — Alan ve kural genişliği (P1)
