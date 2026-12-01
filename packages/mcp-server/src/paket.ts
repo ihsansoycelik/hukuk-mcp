@@ -30,7 +30,9 @@ export function paketBirlestir(
   return {
     okunan,
     aday,
-    as_of: ek?.as_of ?? onceki?.as_of ?? null,
+    // Explicit null from ek (e.g. undated derinles) must clear a prior as_of;
+    // only omit means "keep previous".
+    as_of: ek && "as_of" in ek ? (ek.as_of ?? null) : (onceki?.as_of ?? null),
     aktif_surum: ek?.aktif_surum ?? onceki?.aktif_surum ?? aktif_surum,
   };
 }
