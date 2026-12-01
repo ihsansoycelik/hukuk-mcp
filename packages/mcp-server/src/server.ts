@@ -23,6 +23,7 @@ import {
 import { dugumBul, tumDugumler, surum as ontolojiSurum } from "@hukuk/ontology";
 import { paketle, tokenSay, butceyeSikistir } from "./budget.ts";
 import { atifOzeti, atifRaporu, atiflariCikar, bozulmaUyarisi, maddeYokAciklama, type Atif } from "./atif.ts";
+import { alintilariDogrula } from "./alinti.ts";
 import { paketBirlestir, paketDisiIsle } from "./paket.ts";
 import { degisiklikSatirlari, olayTarihiBul, olaySonrasiUyarilari } from "./zaman.ts";
 import { hukukSor, yeniOturum, type Oturum } from "./hukukSor.ts";
@@ -35,7 +36,7 @@ export const SURUM = typeof __HUKUK_VERSION__ === "string" ? __HUKUK_VERSION__ :
 const TALIMAT =
   "Türk hukuku asistanı (tüketici + sosyal güvenlik). Önce hukuk_sor çağır; yanıt yetmezse derinles ile kimlik aç; " +
   "konu eşleşmezse ara ile içtihat tara. Yanıtı kullanıcıya sade Türkçeyle aktar, kimlikleri koru. " +
-  "Büro için hukuk_sor mod=buro; atıf whitelist istemci paket round-trip ile dogrula.";
+  "Büro için hukuk_sor mod=buro; dogrula paket + alintilar ile atıf/alıntı denetimi.";
 
 function metin(t: string) {
   return { content: [{ type: "text" as const, text: t }] };
@@ -116,8 +117,9 @@ export function olusturSunucu(corpus: CorpusPort, kural: KuralPort): McpServer {
       const input = DerinlesInput.parse(args);
       const butce = input.butce ?? 900;
       const yayin = corpus.yayinSurumu();
-      // "m:6502/12@2026-01-01" is a dated resolution request, not a different id
-      const [kimlik, asof] = input.id.split("@");
+      // "m:6502/12@2026-01-01" is a dated resolution request; as_of param wins if both set
+      const [kimlik, asofId] = input.id.split("@");
+      const asof = input.as_of ?? asofId;
       const tur = idTuru(kimlik ?? input.id);
       const withPaket = (govde: string, okunanId: string) => {
         const paket = paketBirlestir(paketCoz(input.paket_onceki), { okunan: [okunanId], as_of: asof ?? null, aktif_surum: yayin }, yayin);
@@ -127,13 +129,22 @@ export function olusturSunucu(corpus: CorpusPort, kural: KuralPort): McpServer {
       if (tur === "madde") {
         const m = corpus.maddeGetir(kimlik ?? input.id, asof);
         if (!m) return metin(hataMetni({ kod: "KIMLIK_COZULEMEDI", mesaj: `madde bulunamadı: ${input.id}`, sonraki_adim: "kimliği dogrula ile kontrol edin" }));
-        const dg = degisiklikSatirlari(corpus.degisiklikler?.(m.id) ?? []);
+        const degisiklikler = corpus.degisiklikler?.(m.id) ?? [];
+        const dg = degisiklikSatirlari(degisiklikler);
         const dayanan = corpus.maddeyeDayananKararlar?.(m.id, 3) ?? [];
         const dayananSatiri = dayanan.length
           ? `DAYANAN KARARLAR ${corpus.maddeyeDayananSayisi?.(m.id) ?? dayanan.length} karar | ${dayanan.join(" | ")}`
           : "";
+        // Corpus holds current text only; never invent historical wording (PLAN-BURO A1).
+        const asofNot =
+          asof && degisiklikler.some((d) => d.tarih > asof)
+            ? `DİKKAT as_of=${asof}: olay tarihindeki metin korpusta yok; aşağıdaki güncel metindir, resmî kaynaktan teyit edin.`
+            : !asof && degisiklikler.length > 0
+              ? "DİKKAT as_of yok; gösterilen metin güncel sürüm. Olay tarihini as_of veya id@YYYY-MM-DD ile verin."
+              : "";
         const govde = [
-          `MADDE ${m.id} | ${m.baslik ?? ""}`.trim(),
+          `MADDE ${m.id}${asof ? `@${asof}` : ""} | ${m.baslik ?? ""}`.trim(),
+          asofNot,
           ...dg,
           dayananSatiri,
           m.metin,
@@ -310,7 +321,7 @@ export function olusturSunucu(corpus: CorpusPort, kural: KuralPort): McpServer {
     "dogrula",
     {
       title: "Atıf denetimi",
-      description: "Atıf denetimi (id, künye veya metin).",
+      description: "Atıf/alıntı denetimi (id, künye, metin, alintilar).",
       inputSchema: DogrulaInput.shape,
       annotations: SALT_OKUNUR,
     },
@@ -319,13 +330,19 @@ export function olusturSunucu(corpus: CorpusPort, kural: KuralPort): McpServer {
       const paket = paketCoz(input.paket);
       const tek = (t: string, a: Atif) => yapili(t, { atiflar: [a], ozet: atifOzeti([a]) });
       const KAPSAM_ACIKLAMA = "korpusta yok; gerçek olabilir ama doğrulanamadı, resmî arama ile teyit edin";
-      if (input.metin) {
-        const ham = atiflariCikar(input.metin, corpus);
+      if (input.metin || (input.alintilar && input.alintilar.length > 0)) {
+        const ham = [
+          ...(input.metin ? atiflariCikar(input.metin, corpus) : []),
+          ...(input.alintilar?.length ? alintilariDogrula(input.alintilar, corpus) : []),
+        ];
         const atiflar = paketDisiIsle(ham, paket?.okunan);
-        return yapili(butceyeSikistir(atifRaporu(atiflar, Boolean(paket)), 1200), {
-          atiflar,
-          ozet: atifOzeti(atiflar),
-        });
+        return yapili(
+          butceyeSikistir(
+            atifRaporu(atiflar, { whitelistVar: Boolean(paket), alintiVar: Boolean(input.alintilar?.length) }),
+            1200,
+          ),
+          { atiflar, ozet: atifOzeti(atiflar) },
+        );
       }
       if (input.id) {
         const [kimlik, asof] = input.id.split("@");
