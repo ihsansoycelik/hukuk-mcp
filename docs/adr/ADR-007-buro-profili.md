@@ -26,16 +26,17 @@ kimlik listesi ister (PLAN-BURO). HTTP taşıma her POST’ta yeni süreç açar
    ödenmesin diye; çıktı `structuredContent.paket` nesne kalır.
 4. **`dogrula`:** `paket.okunan` verilirse korpusta var ama listede yok → `PAKET_DISI`.
    Paket yoksa yalnız korpus denetimi + “whitelist yok” notu.
-5. **Etiketler:** `MOD buro`, `PAKET …` satırları ADR-003 sözlüğüne eklenir.
-6. **Alıntı (B4):** `dogrula.alintilar[{kimlik,cumle}]` madde metni / karar L0–L1
-   penceresinde deterministik substring arar; uyuşmazsa `ICERIK_UYUSMUYOR`.
-   Whitelist yine `paket.okunan` üzerinden yalnız `DOGRU`’yu `PAKET_DISI` yapar.
-7. **`derinles.as_of`:** isteğe bağlı ISO tarih; `id@tarih` ile aynı. Eski metin
-   korpusta yoksa güncel metin + açık `DİKKAT` (uydurma yok).
+5. **Etiketler:** `MOD buro`, `PAKET …`, `AS_OF …` satırları ADR-003 sözlüğüne eklenir.
+6. **`derinles.as_of`:** ayrı ISO alanı; `id@tarih` ekinin üstüne yazar. Değişiklikli
+   maddede `as_of` yoksa cevap verilmez (`PARAMETRE_GUNCEL_DEGIL`). Korpus yalnız
+   güncel metni taşır — `AS_OF` satırı eski metni uydurmaz (PLAN-BURO A1).
+7. **`dogrula.alintilar`:** deterministik alt dize eşleşmesi (L0 ve L1 ayrı);
+   yoksa `ICERIK_UYUSMUYOR` (PLAN-BURO B4). Whitelist aynı `paket` ile uygulanır.
 
 ## Sonuçlar
 
 - Büro token’ı aynı bütçede vatandaştan kısa veya eşit (ölçülür).
 - Whitelist istemci LLM talimatına bırakılmaz; sunucu `PAKET_DISI` üretir.
-- Alıntı doğrulama paraphrase kabul etmez; yanlış negatif paraphrase’te beklenir.
+- Alıntı doğrulama paraphrase kabul etmez; L0/L1 / madde metni penceresiyle
+  sınırlıdır; L2/L3 yoksa bunu söyler.
 - Stateful HTTP / OAuth ayrı karar (PLAN-BURO Faz D); bu ADR zorunlu kılmaz.

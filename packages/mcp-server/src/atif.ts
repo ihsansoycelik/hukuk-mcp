@@ -341,7 +341,7 @@ export function atifRaporu(atiflar: Atif[], opts: { whitelistVar?: boolean; alin
   const o = atifOzeti(atiflar);
   const satirlar = atiflar.map((a) => `${ISARET[a.durum]} ${a.kimlik ?? "-"} | "${a.ham}" | ${a.aciklama}`);
   const paketNot = o.paket_disi > 0 ? `, ${o.paket_disi} paket dışı` : "";
-  const icerikNot = o.icerik_uyusmuyor > 0 ? `, ${o.icerik_uyusmuyor} içerik uyuşmaz` : "";
+  const icerikNot = o.icerik_uyusmuyor > 0 ? `, ${o.icerik_uyusmuyor} içerik uyuşmuyor` : "";
   const whitelistNot = opts.whitelistVar
     ? " Whitelist: yalnız paket.okunan kimlikleri otorite sayılır."
     : " Whitelist yok — paket verilmedi; denetim tavsiye niteliğindedir.";

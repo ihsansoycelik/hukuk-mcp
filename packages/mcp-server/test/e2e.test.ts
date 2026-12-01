@@ -149,7 +149,7 @@ test("derinles resolves a statute article", async () => {
   const r = await c.callTool({ name: "derinles", arguments: { id: "m:6502/11", as_of: "2020-01-01", butce: 500 } });
   const t = textOf(r as never);
   assert.match(t, /m:6502\/11/);
-  assert.match(t, /DİKKAT as_of=/);
+  assert.match(t, /AS_OF 01\.01\.2020/);
   assert.match(t, /Malın ayıplı olduğu|Ayıplı mal/);
   // unchanged article still opens without as_of
   const ok = await c.callTool({ name: "derinles", arguments: { id: "m:6502/12", butce: 500 } });

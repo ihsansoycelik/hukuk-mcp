@@ -69,8 +69,8 @@ export type HukukSorInput = z.infer<typeof HukukSorInput>;
 export const DerinlesInput = z.object({
   id: z.string(),
   seviye: z.enum(["L0", "L1", "L2", "L3"]).default("L1"),
-  /** olay / uygulama tarihi (ISO); yoksa id içindeki @YYYY-MM-DD de kabul */
-  as_of: z.string().optional(),
+  /** olay / inceleme tarihi (ISO); id@tarih ekinin üstüne yazar (PLAN-BURO A1) */
+  as_of: z.string().regex(/^\d{4}-\d{2}-\d{2}/).optional(),
   paket_onceki: ArastirmaPaketiJson,
   butce: z.number().int().min(200).max(4000).default(900),
 });
@@ -105,7 +105,7 @@ export const DogrulaInput = z.object({
   id: z.string().optional(),
   /** JSON string of ArastirmaPaketi */
   paket: ArastirmaPaketiJson,
-  /** kimlik + alıntı cümlesi; L0/L1 veya madde metninde substring denetimi (PLAN-BURO B4) */
+  /** dilekçe/memo cümleleri; L0/L1 veya madde metninde substring (PLAN-BURO B4) */
   alintilar: z.array(AlintiGirdi).max(20).optional(),
 });
 export type DogrulaInput = z.infer<typeof DogrulaInput>;
