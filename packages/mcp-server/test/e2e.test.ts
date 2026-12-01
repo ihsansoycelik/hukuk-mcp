@@ -150,9 +150,12 @@ test("derinles resolves a statute article", async () => {
   const t = textOf(r as never);
   assert.match(t, /m:6502\/11/);
   assert.match(t, /DİKKAT as_of=/);
+  assert.match(t, /Malın ayıplı olduğu|Ayıplı mal/);
   // unchanged article still opens without as_of
   const ok = await c.callTool({ name: "derinles", arguments: { id: "m:6502/12", butce: 500 } });
-  assert.match(textOf(ok as never), /m:6502\/12/);
+  const okT = textOf(ok as never);
+  assert.match(okT, /m:6502\/12/);
+  assert.match(okT, /Satıcı ayıplı maldan sorumludur/);
   await c.close();
 });
 

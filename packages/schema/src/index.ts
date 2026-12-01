@@ -95,7 +95,7 @@ export const HesaplaInput = z.object({
 export type HesaplaInput = z.infer<typeof HesaplaInput>;
 
 export const AlintiGirdi = z.object({
-  kimlik: z.string().min(1),
+  kimlik: z.string().trim().min(1),
   cumle: z.string().trim().min(1).max(2000),
 });
 

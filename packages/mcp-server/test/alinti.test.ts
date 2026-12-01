@@ -86,6 +86,37 @@ test("L0/L1 birleşim sınırından dikilmiş alıntı DOGRU olmaz", () => {
   assert.equal(a[0]?.durum, "ICERIK_UYUSMUYOR");
 });
 
+test("L0/L1 boş karar: kimlik var ama alıntı doğrulanamaz", () => {
+  const bos = {
+    ...corpus,
+    kararGetir: (id: string) =>
+      id === "k:ygt-1hd-2020-1-2020-2"
+        ? {
+            karar_id: id,
+            skor: 1,
+            l0: "",
+            l1: "   ",
+            tarih: "2020-01-01",
+            daire: "1. HD",
+            mahkeme: "yargitay",
+            sonuc: "kabul",
+            kesinlesme: "kesin",
+            agirlik: 70,
+            temsilci_uygun: true,
+            kaynak_url: "https://x",
+          }
+        : null,
+  } as unknown as CorpusPort;
+  const a = alintilariDogrula([{ kimlik: "k:ygt-1hd-2020-1-2020-2", cumle: "herhangi bir alıntı cümlesi" }], bos);
+  assert.equal(a[0]?.durum, "ICERIK_UYUSMUYOR");
+  assert.equal(a[0]?.kimlik, "k:ygt-1hd-2020-1-2020-2");
+  assert.match(a[0]?.aciklama ?? "", /L0\/L1 metni yok/);
+});
+
+test("şema: boş kimlik reddedilir", () => {
+  assert.throws(() => AlintiGirdi.parse({ kimlik: "  ", cumle: "ayıplı mal" }));
+});
+
 test("tarihli madde alıntısı güncel metne bakar ve uyari taşır", () => {
   const a = alintilariDogrula(
     [{ kimlik: "m:6502/11@2019-01-01", cumle: "Malın ayıplı olduğu hallerde tüketici" }],

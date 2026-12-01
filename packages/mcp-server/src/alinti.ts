@@ -50,8 +50,8 @@ export function alintiPenceresi(corpus: CorpusPort, kimlikHam: string): AlintiPe
   if (tur === "karar") {
     const k = corpus.kararGetir(id);
     if (!k) return null;
+    // Empty L0/L1 still means the decision exists; quote is unverifiable, not missing.
     const pencereler = [k.l1, k.l0].filter((s): s is string => Boolean(s && s.trim()));
-    if (pencereler.length === 0) return null;
     return { kimlik: k.karar_id, tur: "karar", pencereler };
   }
   return null;
@@ -86,6 +86,17 @@ export function alintilariDogrula(alintilar: AlintiGirdi[], corpus: CorpusPort):
     const asofUyari = pencere.asof
       ? `as_of=${pencere.asof}: eski metin korpusta yok; yalnız güncel metin kontrol edildi`
       : undefined;
+    if (pencere.pencereler.length === 0) {
+      out.push({
+        ham,
+        tur: pencere.tur,
+        kimlik: pencere.kimlik,
+        durum: "ICERIK_UYUSMUYOR",
+        aciklama: "kimlik korpusta var ama L0/L1 metni yok; alıntı doğrulanamadı",
+        ...(asofUyari ? { uyari: asofUyari } : {}),
+      });
+      continue;
+    }
     if (hedef.length < 8) {
       out.push({
         ham,
