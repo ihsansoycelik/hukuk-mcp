@@ -100,7 +100,8 @@ Profil **yeni araç açmaz**; render ve paketleyici davranışı değişir (ADR-
    *bizde zaten 5 araç var*; yeni yetenekler mevcut araçlara alan olarak girer
    (`hukuk_sor.mod`, `dogrula.metin` + `quote`, `derinles.as_of`).
 3. **Okunan ≠ listelenen:** `ara` adayları; `derinles` ile açılanlar
-   `allowed_citations`’a girer (tw-legal-rag).
+   `allowed_citations`’a girer (tw-legal-rag). Paket istemci round-trip’tir;
+   HTTP’de sunucu oturumu yoktur (A4).
 4. **As-of zorunluluğu:** değişiklik görmüş maddede tarih yoksa cevap
    `PARAMETRE_GUNCEL_DEGIL` / “hangi sürüm?” (AGENTS.md §1.5) — büro modunda
    daha sert: sessiz “güncel metin” yok.
@@ -123,8 +124,9 @@ Profil **yeni araç açmaz**; render ve paketleyici davranışı değişir (ADR-
 
 **A2. Atıf / mülga / durum zenginleştirme (kısmen var)**  
 - `dogrula`: mülga kanun, mülga madde, bozulmuş BAM (zincir hazır olunca), kapsam dışı.  
-- korean-law tarzı durum kodları: `DOGURU` / `YOK` / `MULGA` / `MULGA_KANUN` /
-  `ICERIK_UYUSMUYOR` (quote için Faz B).  
+- Durum kodları mevcut sözleşmeyle uyumlu kalır (`packages/mcp-server/src/atif.ts`):
+  `DOGRU` / `YOK` / `MULGA` / `MULGA_KANUN` / `KAPSAM`; quote için Faz B’de
+  `ICERIK_UYUSMUYOR` eklenir.  
 - **Kapı:** atıf çözümlenebilirliği bench N/N.
 
 **A3. Büro render profili (G4 dil katmanı)**  
@@ -133,12 +135,24 @@ Profil **yeni araç açmaz**; render ve paketleyici davranışı değişir (ADR-
   vatandaş yol metni kısaltılır veya `derinles`’e bırakılır.  
 - **Kapı:** aynı senaryoda büro yanıtı ≤ bütçe; araç tanımı token artışı ≤ %10.
 
-**A4. Oturum içi araştırma paketi (G4)**  
-- `hukuk_sor` / `ara` / `derinles` çıktısına isteğe bağlı
-  `paket: { okunan[], aday[], as_of, aktif_surum }`.  
-- İstemciye “yalnız `okunan` kimlikleri otorite say” talimatı (metin +
-  structuredContent). Sunucu LLM çağırmaz.  
-- **Kapı:** e2e — `okunan` dışındaki kimlik `allowed` listesinde değil.
+**A4. İstemci turunda araştırma paketi (G4)**  
+- HTTP taşıma **stateless** (`cli.ts`: her POST yeni sunucu; `sessionIdGenerator`
+  yok). Sunucu oturum belleğinde `okunan` biriktirmez.  
+- Sözleşme: istemci `paket`’i **girdi ve çıktıda round-trip** eder.
+  `hukuk_sor` / `ara` / `derinles` girdi: isteğe bağlı `paket_onceki`;
+  çıktı: birleşmiş
+  `paket: { okunan[], aday[], as_of, aktif_surum }` (`derinles` → `okunan`,
+  `ara` → `aday`). Stdio tek süreçte aynı kural geçer; isteğe bağlı bellek
+  hızlandırıcı olabilir ama kaynak doğruluk istemci paketindedir.  
+- İstemciye “yalnız `okunan` = `allowed_citations` otorite say” talimatı metin +
+  structuredContent ile gider; **talimat tek başına zorunlu değildir**.  
+- Zorunlu denetim: `dogrula({ metin, paket? })` taslak atıflarını (1) korpus
+  varlığı **ve** (2) `paket.okunan` whitelist’i ile karşılaştırır. Korpusta var
+  ama pakette yoksa durum `PAKET_DISI` (yeni; `DOGRU` değildir). `paket`
+  verilmezse yalnız korpus denetimi yapılır ve yanıtta “whitelist yok —
+  tavsiye niteliğinde” notu düşülür.  
+- **Kapı:** e2e — `paket.okunan` dışındaki kimlik `allowed` listesinde değil;
+  `dogrula` aynı kimliği `PAKET_DISI` işaretler.
 
 ADR: ADR-003 güncelle (büro bölüm önceliği); gerekirse ADR-007 “büro profili”.
 
@@ -163,10 +177,11 @@ ADR: ADR-003 güncelle (büro bölüm önceliği); gerekirse ADR-007 “büro pr
   (PLAN-v0.3 notu: düşürdüyse kapalı kalır).
 
 **B4. Quote verify (G5)**  
-- `dogrula({ metin, alintilar?: [{kimlik, cumle}] })` — cümle, L1/tam metin
-  penceresinde var mı (deterministik string; LLM yok).  
+- `dogrula({ metin, paket?, alintilar?: [{kimlik, cumle}] })` — cümle, L1/tam
+  metin penceresinde var mı (deterministik string; LLM yok); `ICERIK_UYUSMUYOR`
+  / `PAKET_DISI` durumları.  
 - Hudson `verify_quote` deseni; tw-legal-rag “bundle içi varlık” sınırı açıkça
-  belgelenir.  
+  belgelenir. Whitelist denetimi A4 ile aynı `paket` girdısından geçer.  
 - **Kapı:** fixture testleri; false-positive oranı ölçülür.
 
 ### Faz C — Alan ve kural genişliği (P1)
@@ -245,7 +260,7 @@ Aşağıdakilerin hepsi olmadan “büro üretimi” iddiası yok:
 2. Eval: yönlendirme top-1 ≥ %85; Recall@5 ≥ %70 (ara) / %85 (hedef).  
 3. As-of: değişiklikli maddede tarihsiz cevap yok.  
 4. En az bir temyiz-bozma senaryosu `dogrula`/`ara`da bayraklanıyor.  
-5. `mod=buro` ile paket + `allowed_citations` e2e testi yeşil.  
+5. `mod=buro` ile istemci round-trip `paket` + `dogrula` `PAKET_DISI` e2e yeşil.  
 6. Değişmez grep’leri 0 satır (AGENTS.md §3).  
 7. Yeni davranış için ADR (en az ADR-003 güncellemesi veya ADR-007).
 
