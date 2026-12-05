@@ -17,19 +17,29 @@ ise yanlış BAM veya mülga madde sessizce “doğru” görünebilir.
 ## Karar
 
 1. **Bağlayıcılık sert kuraldır.** `karar.agirlik` (İBK 95 … ilk derece 30) skor
-   çarpanıdır; Yargıtay’da bozulmuş BAM `temsilci_uygun=false` ve ek ceza alır
-   (`ust_inceleme.ust_sonuc ~ bozma`).
+   çarpanıdır; Yargıtay’da bozulmuş BAM `temsilci_uygun=false` ve ek ceza alır.
+   Tetikleyici `ust_inceleme.ust_sonuc` alanıdır; bu alan Yargıtay metninden
+   **sezgisel** çıkarılır (`/bozma/i`, `scripts/build-graph.ts`) — resmî künye
+   kaydı değildir; yanlış negatif/pozitif riski vardır.
 2. **Yürürlük fail-closed kalır.** Değişiklikli maddede `as_of` yoksa metin
-   dönülmez; mülga kanun `MULGA_KANUN` ile yerini alan kanuna işaret eder
-   (madde eşlemesi uydurulmaz).
+   dönülmez; mülga kanun durum kodu `MULGA_KANUN`, eşleme tablosu `MULGA_KANUNLAR`
+   ile yerini alan kanuna işaret eder (madde eşlemesi uydurulmaz).
 3. **Alan filtresi zorunlu.** Toplama ve etiketleme tüketici + SGK kavram/daire
    ailesiyle sınırlıdır; ceza daireleri ve alan dışı kararlar korpusa girmez /
-   yaprağa bağlanmaz.
-4. **Hukuki ilgililik etiketi.** Altın sette “ilgili” = aynı uyuşmazlık tipi +
-   ilgili madde ailesi (`m:6502/11` vb.); kök örtüşmesi yalnız aday üretimi içindir.
-5. **Embedding kapısı.** ADR-004 arayüzü korunur; vektör ancak TR holdout’ta
-   Recall@10 ≥ +5 puan, bozulmuş/yanlış-daire oranı artmaz, p95 &lt; 50 ms,
-   paket &lt; 25 MB ise açılır.
+   yaprağa bağlanmaz. Bedesten varsayılanı `ALAN_FILTRE=1`.
+4. **Hukuki ilgililik etiketi.** Yeni/gelecek altın etiketlerde “ilgili” = aynı
+   uyuşmazlık tipi + ilgili madde ailesi (`m:6502/11` vb.); kök örtüşmesi yalnız
+   aday üretimidir. Mevcut lay holdout etiketleri `eval/README.md` sözleşmesini
+   korur (bkz. `eval/golden/README.md`).
+5. **Embedding kapısı (tek kaynak).** Vektör yolu yalnız şu kapıların hepsi
+   geçilirse açılır; ayrıntı ve arayüz ADR-004’te, ölçütler burada tekrarlanır
+   ki drift olmasın:
+   - TR holdout’ta Recall@10 ≥ **+5 puan** (TAHMİN) — **yalın FTS + halk dili
+     köprüsüne** göre;
+   - bozulmuş BAM / yanlış daire oranı artmaz;
+   - sorgu p95 ek maliyet **&lt; 50 ms** (TAHMİN);
+   - paket **&lt; 25 MB** sıkıştırılmış (TAHMİN);
+   - ölçüm `eval/` holdout’ta (geliştirme setinde “kazanılmış” sayılmaz).
 
 ## Sonuçlar
 

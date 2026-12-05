@@ -92,14 +92,16 @@ Kural fonksiyonları saftır, `bugun` çağırandan gelir, `Date.now()`/`new Dat
 
 ## Karar 5 — 5 araç sabit
 
-Yeni alan için **araç eklenmedi**. Tek şema değişikliği `HukukSorInput`'a opsiyonel
-`prim_gun_sayisi` alanıdır:
+Yeni alan için **araç eklenmedi**. `HukukSorInput` opsiyonel alanları:
 
-- Gerekçe: 10+90 gün ek süresi, 30 gün müstehaklık şartı ve işsizlik ödeneği aynı olguyu
-  (son bir yıldaki / son üç yıldaki prim günü) kullanır.
+- `prim_gun_sayisi` (2026-10-22): 10+90 gün, müstehaklık, işsizlik ödeneği.
+- `odeme_suresi_son` (2026-12-05, PLAN-TR P0-D): GSS prim zamanaşımı son günü;
+  verilmezse kural dürüstçe eksik olgu döner (`olay_tarihi` ile sessiz eşlenmez).
+
 - Alan verilmezse kurallar **dürüstçe "eksik olgu"** döner; tahmin etmez.
 - `kuralGirdileri`: `olay_tarihi` → `isten_cikis_tarihi`, `kaza_tarihi`, `odeme_tarihi`;
-  `prim_gun_sayisi` → `son_bir_yil_prim_gun`, `prim_gun_sayisi`. Tüketici alanları değişmez;
+  `prim_gun_sayisi` → `son_bir_yil_prim_gun`, `prim_gun_sayisi`;
+  `odeme_suresi_son` → `odeme_suresi_son`. Tüketici alanları değişmez;
   Zod bilinmeyen anahtarları eler.
 - `derinles` id şeması `t/` **veya** `s/`; `ontoloji://tuketici` yanına `ontoloji://sgk` kaynağı.
 - Kapsam dışı listesinden SGK çıkarıldı. Kalan kapsam dışı: iş hukuku (kıdem/ihbar), kira,

@@ -59,7 +59,7 @@ export const HukukSorInput = z.object({
    * GSS prim zamanaşımı (5510): prim ödemesinin son günü.
    * Verilmezse `gss_prim_zamanasimi` dürüstçe eksik olgu döner (PLAN-TR P0-D).
    */
-  odeme_suresi_son: z.string().regex(/^\d{4}-\d{2}-\d{2}/).optional(),
+  odeme_suresi_son: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
   kullanici_rolu: KullaniciRolu.optional(),
   karsi_taraf: KarsiTaraf.optional(),
   urun_hizmet: z.string().optional(),

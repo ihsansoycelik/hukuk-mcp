@@ -608,7 +608,8 @@ export class Corpus {
       sonuc: r["sonuc"] == null ? null : metin(r["sonuc"]),
       kesinlesme: metin(r["kesinlesme"]),
       agirlik: sayi(r["agirlik"], 50),
-      temsilci_uygun: !ARAMA_AYARLARI.temsilciOlmayanSonuclar.includes(metin(r["sonuc"])),
+      temsilci_uygun:
+        !ARAMA_AYARLARI.temsilciOlmayanSonuclar.includes(metin(r["sonuc"])) && !this.bozulmusMu(id),
       kaynak_url: metin(r["kaynak_url"]),
     };
   }

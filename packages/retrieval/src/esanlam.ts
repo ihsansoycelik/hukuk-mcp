@@ -64,16 +64,16 @@ const TABLO: Satir[] = [
   { halk: ["sanziman", "sanzuman", "vites kutusu", "vites kutusu arizasi"], hukuk: "araç ayıp şanzıman" },
   { halk: ["parami iade", "ucretimi geri", "parayi geri al"], hukuk: "bedel iadesi sözleşmeden dönme" },
   { halk: ["cayma hakkim", "caymak istiyorum", "vazgecme suresi"], hukuk: "cayma hakkı mesafeli" },
-  { halk: ["isten cikinca", "cikis sonrasi", "90 gun saglik", "10 gun 90"], hukuk: "işten ayrılma sonrası sağlık hakkı" },
+  { halk: ["isten cikinca", "isten cikis sonrasi", "90 gun saglik", "10 gun 90"], hukuk: "işten ayrılma sonrası sağlık hakkı" },
   { halk: ["prim gunum yetmiyor", "issizlik icin prim"], hukuk: "işsizlik ödeneği prim gün" },
   { halk: ["isveren bildirmedi kaza", "kazayi sakladi"], hukuk: "iş kazası bildirimi" },
   { halk: ["eski 4077", "eski tuketici kanunu"], hukuk: "tüketicinin korunması 6502" },
   { halk: ["eski bk", "818 sayili"], hukuk: "borçlar kanunu 6098" },
-  // statute abbreviations
+  // statute abbreviations (ssk* covers SSK'da / SSK'lı after fold; 506 = mülga SSK)
   { halk: ["tkhk"], hukuk: "tüketicinin korunması" },
   { halk: ["tbk"], hukuk: "borçlar kanunu" },
   { halk: ["hmk"], hukuk: "hukuk muhakemeleri" },
-  { halk: ["ssk"], hukuk: "sosyal sigortalar 5510" },
+  { halk: ["ssk", "ssk'da", "ssk'li", "ssk'lı", "sskda", "sskli", "506 sayili"], hukuk: "sosyal sigortalar 5510 506" },
 ];
 
 const HAZIR = TABLO.map((s) => ({ halk: s.halk.map((h) => foldNormalized(h)), hukuk: s.hukuk }));

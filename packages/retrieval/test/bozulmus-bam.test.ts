@@ -1,7 +1,7 @@
 /**
  * Overturned BAM decisions must not be citizen representatives (PLAN-TR P0-B).
  */
-import { test, after } from "node:test";
+import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -10,13 +10,15 @@ import { DatabaseSync } from "node:sqlite";
 import { Corpus, ARAMA_AYARLARI } from "../src/index.ts";
 import { analyze } from "@hukuk/tr-text";
 
-const dir = mkdtempSync(join(tmpdir(), "hukuk-boz-"));
-const DB = join(dir, "t.db");
 const BAM = "k:bam-ist-bam-12hd-2022-1-2022-2";
 const OK = "k:bam-ist-bam-12hd-2022-3-2022-4";
 
-function seed(): void {
-  const db = new DatabaseSync(DB);
+let dir: string;
+let DB: string;
+let c: Corpus;
+
+function seed(path: string): void {
+  const db = new DatabaseSync(path);
   db.exec(`
     CREATE TABLE meta (k TEXT PRIMARY KEY, v TEXT NOT NULL);
     INSERT INTO meta VALUES ('surum', 'v20261205.test');
@@ -73,11 +75,16 @@ function seed(): void {
   db.close();
 }
 
-seed();
-const c = new Corpus(DB);
+before(() => {
+  dir = mkdtempSync(join(tmpdir(), "hukuk-boz-"));
+  DB = join(dir, "t.db");
+  seed(DB);
+  c = new Corpus(DB);
+});
+
 after(() => {
-  c.close();
-  rmSync(dir, { recursive: true, force: true });
+  c?.close();
+  if (dir) rmSync(dir, { recursive: true, force: true });
 });
 
 test("bozulmusBamCarpani ayarı tanımlı ve 1'den küçük", () => {
@@ -94,4 +101,9 @@ test("Yargıtay'da bozulan BAM temsilci olamaz ve skoru düşer", () => {
   assert.equal(boz!.temsilci_uygun, false);
   assert.equal(sag!.temsilci_uygun, true);
   assert.ok(boz!.skor < sag!.skor, `bozulmuş skor ${boz!.skor} < sağlam ${sag!.skor}`);
+});
+
+test("kararGetir bozulmuş BAM için de temsilci_uygun=false", () => {
+  assert.equal(c.kararGetir(BAM)?.temsilci_uygun, false);
+  assert.equal(c.kararGetir(OK)?.temsilci_uygun, true);
 });

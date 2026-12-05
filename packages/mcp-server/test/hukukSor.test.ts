@@ -245,7 +245,7 @@ test("odeme_suresi_son hukuk_sor girdisinden gss_prim_zamanasimi'na taşınır",
     yeniOturum(),
   );
   assert.notEqual(r.hata, "DUGUM_BULUNAMADI");
-  assert.ok(yakalanan.length >= 1, "kural çalışmalı");
+  assert.equal(yakalanan.length, 1, "kural tam bir kez çalışmalı");
   assert.equal(yakalanan[0]!.odeme_suresi_son, "2020-06-01");
 });
 

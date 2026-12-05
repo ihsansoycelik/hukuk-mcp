@@ -28,23 +28,26 @@
 
 ## Türk hukuku bağlamsal ilgililik (ADR-008 / PLAN-TR)
 
+**Scope:** checklist for **new / future** expert or sample labels. Existing lay
+holdout sets (`search-lay*.jsonl`) keep the contract in `eval/README.md`
+(relevant = collected for the phrase and contains it). Do not re-score those
+sets against this checklist without regenerating labels.
+
 Mechanical stem overlap is **candidate generation only**. A decision counts as
-**hukuken ilgili** for a holdout label only when all of the following hold:
+**hukuken ilgili** under the new checklist when all of the following hold:
 
 1. **Aynı uyuşmazlık tipi** — ontology leaf family matches (`t/ayipli-mal/…`,
    `s/gss/…`); a rent or criminal chamber hit is not relevant to consumer/SGK.
 2. **Madde ailesi** — the decision cites (or is labelled against) the same
    statute family the query targets (e.g. `m:6502/11`–`12` for ayıplı mal;
    `m:5510/67` for post-exit health cover).
-3. **Otorite durumu** — a BAM overturned by Yargıtay (`ust_inceleme` + bozma)
-   may appear in results but must have `temsilci_uygun=false`; it must not be
-   the sole “positive” exemplar for a citizen answer.
+3. **Otorite durumu** — a BAM overturned by Yargıtay (`ust_inceleme` + bozma
+   heuristic) may appear in results but must have `temsilci_uygun=false`; it
+   must not be the sole “positive” exemplar for a citizen answer.
 4. **Alan filtresi** — ceza daireleri and out-of-scope phrases are excluded at
-   collect time (`pipeline/collect/bedesten.py`).
+   collect time (`pipeline/collect/bedesten.py`, `ALAN_FILTRE` default on).
 
 Fixture `search.jsonl` Recall@5 is **not** Turkish-law quality evidence.
-Real-corpus labels should move from pure stem rules toward this checklist
-(sample + expert); until then report mechanical scores as **aday** only.
 
 ## Commands
 

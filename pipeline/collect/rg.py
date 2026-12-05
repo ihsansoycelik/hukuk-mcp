@@ -2,14 +2,14 @@
 """Resmî Gazete change watcher skeleton (PLAN-TR P2 / ADR-001).
 
 Lists daily RG issue metadata and records which of our tracked statute numbers
-appear in the issue title/summary text. Does **not** scrape full PDFs or bypass
+appear in issue titles/summaries. Does **not** scrape full PDFs or bypass
 robots; 1 request/second, identifying UA, exponential backoff on 429.
 
 Tracked statutes (consumer + SGK core): 6502, 6098, 6100, 5510, 4447, 6325,
 3095, 2004, 7201.
 
 Usage:
-    python3 pipeline/collect/rg.py                  # today (UTC+3 calendar day approx)
+    python3 pipeline/collect/rg.py                  # today (UTC+3 calendar day)
     RG_TARIH=2026-12-01 python3 pipeline/collect/rg.py
     python3 pipeline/collect/rg.py --dry-run        # print without writing
 
@@ -26,6 +26,7 @@ import re
 import sys
 import time
 from datetime import date, datetime, timedelta, timezone
+from html.parser import HTMLParser
 from pathlib import Path
 from urllib import request as urlrequest
 from urllib.error import HTTPError, URLError
@@ -34,12 +35,35 @@ ROOT = Path(__file__).resolve().parents[2]
 OUT_DIR = Path(os.environ.get("HUKUK_RG_DIR", ROOT / "data" / "raw" / "rg"))
 UA = "hukuk-mcp/0.2 (open-source legal research corpus; +https://github.com/ihsansoycelik/hukuk-mcp)"
 MIN_INTERVAL = float(os.environ.get("MIN_INTERVAL", "1.0"))
-# Official RG site; issue listing by date is HTML. We only fetch the day index.
 RG_GUN = "https://www.resmigazete.gov.tr/fihrist?tarih={tarih}"
 
 IZLENEN = ("6502", "6098", "6100", "5510", "4447", "6325", "3095", "2004", "7201")
 
 _last = 0.0
+
+
+class _MetinCikarici(HTMLParser):
+    """Collect visible text from title-like tags; skip script/style."""
+
+    def __init__(self) -> None:
+        super().__init__()
+        self._skip = 0
+        self.parcalar: list[str] = []
+
+    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        if tag in ("script", "style", "noscript"):
+            self._skip += 1
+
+    def handle_endtag(self, tag: str) -> None:
+        if tag in ("script", "style", "noscript") and self._skip:
+            self._skip -= 1
+
+    def handle_data(self, data: str) -> None:
+        if self._skip:
+            return
+        t = data.strip()
+        if t:
+            self.parcalar.append(t)
 
 
 def _get(url: str, timeout: int = 40) -> str:
@@ -58,10 +82,12 @@ def _get(url: str, timeout: int = 40) -> str:
             last = exc
             if exc.code in (403, 404):
                 raise
-            time.sleep((45 if exc.code == 429 else 2) * (attempt + 1))
-        except (URLError, TimeoutError) as exc:
+            if attempt < 3:
+                time.sleep((45 if exc.code == 429 else 2) * (2 ** attempt))
+        except (URLError, TimeoutError, ConnectionError) as exc:
             last = exc
-            time.sleep(2 * (2 ** attempt))
+            if attempt < 3:
+                time.sleep(2 * (2 ** attempt))
     raise RuntimeError(f"GET {url}: {last}")
 
 
@@ -71,15 +97,26 @@ def _tarih_arg(s: str | None) -> str:
     env = os.environ.get("RG_TARIH")
     if env:
         return env
-    # Turkey is UTC+3; use that calendar day for "today".
     tr = datetime.now(timezone(timedelta(hours=3))).date()
     return tr.isoformat()
 
 
+def fihrist_metni(html: str) -> str:
+    """Visible text only (titles/summaries), not raw markup attributes."""
+    p = _MetinCikarici()
+    try:
+        p.feed(html)
+        p.close()
+    except Exception:
+        return re.sub(r"<[^>]+>", " ", html)
+    return " ".join(p.parcalar)
+
+
 def eslesen_kanunlar(html: str) -> list[str]:
+    metin = fihrist_metni(html)
     hit: list[str] = []
     for no in IZLENEN:
-        if re.search(rf"\b{re.escape(no)}\b", html):
+        if re.search(rf"\b{re.escape(no)}\b", metin):
             hit.append(no)
     return hit
 
@@ -113,7 +150,7 @@ def main(argv: list[str] | None = None) -> int:
         "url": url,
         "kanunlar": kanunlar,
         "html_bayt": len(html.encode("utf-8")),
-        "fetched_at": time.strftime("%Y-%m-%dT%H:%M:%S"),
+        "fetched_at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "not": "iskelet: tam değişiklik yayılımı ayrı build aşaması",
     }
     print(f"[rg] {tarih} izlenen eşleşme: {kanunlar or 'yok'}", flush=True)

@@ -60,14 +60,13 @@ MIN_INTERVAL = float(os.environ.get("MIN_INTERVAL", "1.0"))
 PER_KEYWORD = int(os.environ.get("PER_KEYWORD", "40"))
 PAGE_SIZE = 20
 MODE = os.environ.get("MODE", "anahtar").strip().lower()
-ALAN_FILTRE = os.environ.get("ALAN_FILTRE", "0") == "1"
+# ADR-008: domain filter on by default; ALAN_FILTRE=0 disables for rare full crawls.
+ALAN_FILTRE = os.environ.get("ALAN_FILTRE", "1") != "0"
 
-# Turkish consumer + SGK statute / concept markers (folded lowercase checks).
+# Turkish consumer + SGK statute / concept markers (ASCII-folded lowercase checks).
 _ALAN_ISARETLERI = (
     "6502",
-    "tüketici",
     "tuketici",
-    "ayıplı",
     "ayipli",
     "cayma",
     "mesafeli",
@@ -75,9 +74,7 @@ _ALAN_ISARETLERI = (
     "4447",
     "sgk",
     "gss",
-    "işsizlik",
     "issizlik",
-    "iş kazası",
     "is kazasi",
     "hizmet tespiti",
 )
@@ -191,18 +188,34 @@ def seen_ids() -> set[str]:
     return ids
 
 
+def _tr_fold(s: str) -> str:
+    """Lowercase + strip Turkish İ combining mark so İŞSİZLİK matches issizlik."""
+    return s.casefold().replace("\u0307", "")
+
+
 def alan_uygun(metin: str) -> bool:
     """True when text looks like consumer or SGK Turkish law (ADR-008)."""
     if not ALAN_FILTRE:
         return True
-    low = metin.casefold()
+    low = _tr_fold(metin)
     return any(m in low for m in _ALAN_ISARETLERI)
+
+
+def _num_eslesir(hedef: str, aday: str) -> bool:
+    """Match '2022/1723' against metadata that may omit spaces or use E./K. forms."""
+    h = re.sub(r"\s+", "", hedef)
+    a = re.sub(r"\s+", "", aday)
+    if not h or not a:
+        return False
+    return h == a or h in a or a in h
 
 
 def _yaz(fh, seen: set[str], row: dict, text: str, phrase: str, item_type: str) -> bool:
     rid = str(row.get("documentId") or "")
-    if not rid or rid in seen:
+    if not rid:
         return False
+    if rid in seen:
+        return True  # already on disk: success for callers that match by id
     if "ceza" in (row.get("birimAdi") or "").lower():
         return False
     if len(text) < 200 or not alan_uygun(text):
@@ -217,7 +230,7 @@ def _yaz(fh, seen: set[str], row: dict, text: str, phrase: str, item_type: str) 
         "durum": row.get("kesinlesmeDurumu") or "",
         "metin": text,
         "sorgu": phrase,
-        "fetched_at": time.strftime("%Y-%m-%dT%H:%M:%S"),
+        "fetched_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
     }
     fh.write(json.dumps(rec, ensure_ascii=False) + "\n")
     fh.flush()
@@ -281,6 +294,9 @@ def collect_bam_hedefli(fh, seen: set[str]) -> tuple[int, int]:
         except ValueError:
             err += 1
             continue
+        if not isinstance(hedef, dict):
+            err += 1
+            continue
         esas = str(hedef.get("esas") or "").strip()
         karar = str(hedef.get("karar") or "").strip()
         if not esas or not karar:
@@ -296,17 +312,23 @@ def collect_bam_hedefli(fh, seen: set[str]) -> tuple[int, int]:
         matched = False
         for row in rows[:5]:
             rid = str(row.get("documentId") or "")
-            if not rid or rid in seen:
+            if not rid:
                 continue
+            esas_no = str(row.get("esasNo") or "")
+            karar_no = str(row.get("kararNo") or "")
+            # Require both esas and karar against row metadata (not free text).
+            if not (_num_eslesir(esas, esas_no) and _num_eslesir(karar, karar_no)):
+                continue
+            if rid in seen:
+                ok += 1
+                matched = True
+                print(f"[bedesten] bam zaten var {esas} / {karar} -> {rid}", flush=True)
+                break
             try:
                 text = html_to_text(detail(rid))
             except RuntimeError as exc:
                 err += 1
                 print(f"[bedesten] bam detail fail {rid}: {exc}", flush=True)
-                continue
-            # Prefer rows whose esas/karar strings appear in metadata or text.
-            meta = f"{row.get('esasNo') or ''} {row.get('kararNo') or ''} {text[:800]}"
-            if esas.split("/")[-1] not in meta and esas not in meta:
                 continue
             if _yaz(fh, seen, row, text, f"bam_hedefli:{phrase}", "ISTINAFHUKUK"):
                 ok += 1
@@ -323,11 +345,15 @@ def main() -> int:
     OUT.parent.mkdir(parents=True, exist_ok=True)
     seen = seen_ids()
     print(f"[bedesten] mode={MODE} seen={len(seen)} alan_filtre={ALAN_FILTRE}", flush=True)
+    if MODE in ("bam_hedefli", "bam", "hedefli"):
+        collector = collect_bam_hedefli
+    elif MODE in ("anahtar", "keyword", "keywords"):
+        collector = collect_keywords
+    else:
+        print(f"[bedesten] bilinmeyen MODE={MODE!r}; beklenen: anahtar | bam_hedefli", file=sys.stderr)
+        return 2
     with OUT.open("a", encoding="utf-8") as fh:
-        if MODE in ("bam_hedefli", "bam", "hedefli"):
-            ok, err = collect_bam_hedefli(fh, seen)
-        else:
-            ok, err = collect_keywords(fh, seen)
+        ok, err = collector(fh, seen)
     print(f"[bedesten] DONE ok={ok} err={err} -> {OUT}", flush=True)
     return 0
 
