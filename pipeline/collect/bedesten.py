@@ -201,13 +201,18 @@ def alan_uygun(metin: str) -> bool:
     return any(m in low for m in _ALAN_ISARETLERI)
 
 
+def _num_normalize(s: str) -> str:
+    """Strip spaces and trailing E./K. labels; keep year/number intact."""
+    t = re.sub(r"\s+", "", s).strip()
+    t = re.sub(r"(?i)(?:esas|karar|\be\.?|\bk\.?)$", "", t)
+    return t.strip("./")
+
+
 def _num_eslesir(hedef: str, aday: str) -> bool:
-    """Match '2022/1723' against metadata that may omit spaces or use E./K. forms."""
-    h = re.sub(r"\s+", "", hedef)
-    a = re.sub(r"\s+", "", aday)
-    if not h or not a:
-        return False
-    return h == a or h in a or a in h
+    """Exact match after normalize — no substring (2022/1 must not hit 2022/1723)."""
+    h = _num_normalize(hedef)
+    a = _num_normalize(aday)
+    return bool(h) and bool(a) and h == a
 
 
 def _yaz(fh, seen: set[str], row: dict, text: str, phrase: str, item_type: str) -> bool:
