@@ -4,6 +4,8 @@
 > Uygulama durumu ve ölçümler için `README.md`, kararlar için `docs/adr/`.
 > Profesyonel büro akışı katmanı (P0 boşluklar, referans MCP dersleri, fazlar):
 > [`docs/PLAN-BURO.md`](PLAN-BURO.md). Profil sözleşmesi: [ADR-007](adr/ADR-007-buro-profili.md).
+> Türk hukuku bağlamsal doğruluk kapısı: [`docs/PLAN-TR.md`](PLAN-TR.md) ·
+> [ADR-008](adr/ADR-008-tr-baglam-kapisi.md).
 
 ## 1. Amaç, ilkeler ve başarı ölçütleri
 

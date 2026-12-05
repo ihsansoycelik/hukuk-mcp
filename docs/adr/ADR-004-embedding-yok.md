@@ -133,10 +133,20 @@ Bağlama kuralları:
   yanıt "bilmiyorum" moduna düşer. Bu, yanlış cevaptan iyidir ama kullanıcı deneyimi açısından
   kayıptır.
 
+## Embedding açma kapısı (ADR-008 / PLAN-TR)
+
+Vektör yolu yalnız şu kapıların **hepsi** geçilirse açılır (aksi hâlde ADR-004
+yürürlükte kalır):
+
+1. Türk holdout’ta Recall@10 ≥ **+5 puan** (yalın FTS+köprüye göre).
+2. Bozulmuş BAM / yanlış daire oranı **artmaz** (bağlamsal regresyon yok).
+3. Sorgu p95 ek maliyet **&lt; 50 ms**.
+4. Paket boyutu **&lt; 25 MB** sıkıştırılmış.
+5. Ölçüm `eval/` holdout’ta; geliştirme setinde bakılarak “kazanılmış” sayılmaz.
+
 ## Açık kalanlar
 
-1. **Yönlendirme isabeti ölçülmedi.** `eval/` altındaki altın set ile top-1/top-3 doğruluk
-   ölçülecek; eşikler (tetikleyici ağırlığı, n-gram boyu, kabul eşiği) o ölçümle kalibre edilecek.
+1. Embedding kapısı henüz ölçülmedi — v1’de kapalı. Yönlendirme top-1/top-3 ayrı ölçülür.
 2. **Tetikleyici sözlüğünün bakımı** kimin işi, hangi gözden geçirme standardıyla — tanımsız.
 3. **n-gram parametreleri** (3–5, ağırlıklar) ampirik değil; ölçümle seçilmeli.
 4. **Vectorize uygunluğu:** 384 boyut, korpus boyutu, ücretsiz kota ve gecikme test edilmedi.

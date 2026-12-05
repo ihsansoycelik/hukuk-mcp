@@ -68,10 +68,8 @@ bu kapıya bağımlı değildir: yönlendirme + kart + kural üçlüsü kendi ka
   diye sayıyor, çözülemeyen kimlik üretmiyor.
 - **`karar.dugum_id` bir yönlendirme sezgiseli**, hukuki tespit değil. Yanlış etiketlenmiş
   kararlar `KARARLAR`/`ara` sonuçlarına sızabilir; düzeltmesi triage aşamasında olur.
-- **SGK'da GSS prim borcu zamanaşımı girdisi eksik.** `gss_prim_zamanasimi` kuralı
-  `odeme_suresi_son` ister; `HukukSorInput` yalnızca `olay_tarihi` taşıdığı ve sunucu onu
-  `odeme_tarihi`ne eşlediği için `gss-prim-borcu` senaryosunda kural dürüstçe
-  **"eksik: prim ödemesinin son günü"** döner. Yanıt boş kalmaz (kart + `EKSİK OLGULAR`), ama
-  zamanaşımı tarihi hesaplanmaz. Ayrıntı ve gerekçe: ADR-005 "Bilinen açıklar".
+- **GSS `odeme_suresi_son` (kapandı, PLAN-TR P0-D).** `HukukSorInput.odeme_suresi_son`
+  isteğe bağlı; verilirse zamanaşımı hesaplanır. Verilmezse kural dürüstçe eksik olgu
+  döner (`olay_tarihi` ile sessiz eşlenmez).
 - **Emeklilik yaşı/aylık hesabı v1 kapsamı dışıdır** (5510 m.28); "emekli maaşım eksik" sorusu
   yalnızca itiraz yolu (`s/usul/kurum-karari-itiraz`) bakımından yanıtlanır.

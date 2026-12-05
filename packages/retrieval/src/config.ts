@@ -55,6 +55,11 @@ export interface AramaAyarlari {
   yedekOr: boolean;
   /** Include bozma (overturned) decisions when the caller did not ask for them. */
   bozmaVarsayilanDahil: boolean;
+  /**
+   * Extra multiplier when a BAM/ilk-derece decision was overturned by a Yargıtay
+   * review present in `ust_inceleme` (Turkish appeal chain; PLAN-TR P0-B / ADR-008).
+   */
+  bozulmusBamCarpani: number;
   /** Default result count when AraInput.limit is absent. */
   varsayilanLimit: number;
 }
@@ -72,6 +77,7 @@ export const ARAMA_AYARLARI: AramaAyarlari = {
   dalUyumCarpani: 1.1,
   sonucCarpanlari: { ret: 0.6, bozma: 0.95 },
   temsilciOlmayanSonuclar: ["bozma", "ret"],
+  bozulmusBamCarpani: 0.35,
   adayLimiti: 200,
   nadirTokenLimiti: 5,
   altKumeBoyutlari: [3, 2],

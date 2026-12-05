@@ -25,6 +25,13 @@ Output records match what ``pipeline/parse/karar.py::normalize`` expects:
 Usage:
     python3 pipeline/collect/bedesten.py                  # defaults
     PER_KEYWORD=60 python3 pipeline/collect/bedesten.py   # more per keyword
+    MODE=bam_hedefli python3 pipeline/collect/bedesten.py # BAM ids from pending file
+
+Pending BAM targets (MODE=bam_hedefli), one JSON object per line:
+    {"esas": "2022/1723", "karar": "2025/1864", "daire": "İstanbul … 12. Hukuk Dairesi"}
+Default path: data/raw/bam_hedefli.jsonl (or HUKUK_BAM_HEDEFLI).
+Turkish-law domain filter (ADR-008): criminal chambers skipped; optional
+ALAN_FILTRE=1 keeps only texts that mention consumer/SGK statute families.
 """
 from __future__ import annotations
 
@@ -46,11 +53,34 @@ if str(ROOT) not in sys.path:
 from pipeline.collect.decisions import html_to_text  # noqa: E402
 
 OUT = Path(os.environ.get("HUKUK_DECISIONS", ROOT / "data" / "raw" / "decisions.jsonl"))
+BAM_HEDEFLI = Path(os.environ.get("HUKUK_BAM_HEDEFLI", ROOT / "data" / "raw" / "bam_hedefli.jsonl"))
 BASE = "https://bedesten.adalet.gov.tr/emsal-karar"
 UA = "hukuk-mcp/0.2 (open-source legal research corpus; +https://github.com/ihsansoycelik/hukuk-mcp)"
 MIN_INTERVAL = float(os.environ.get("MIN_INTERVAL", "1.0"))
 PER_KEYWORD = int(os.environ.get("PER_KEYWORD", "40"))
 PAGE_SIZE = 20
+MODE = os.environ.get("MODE", "anahtar").strip().lower()
+ALAN_FILTRE = os.environ.get("ALAN_FILTRE", "0") == "1"
+
+# Turkish consumer + SGK statute / concept markers (folded lowercase checks).
+_ALAN_ISARETLERI = (
+    "6502",
+    "tüketici",
+    "tuketici",
+    "ayıplı",
+    "ayipli",
+    "cayma",
+    "mesafeli",
+    "5510",
+    "4447",
+    "sgk",
+    "gss",
+    "işsizlik",
+    "issizlik",
+    "iş kazası",
+    "is kazasi",
+    "hizmet tespiti",
+)
 
 #: (keyword, court types). Consumer law first, then social security.
 KEYWORDS: list[tuple[str, tuple[str, ...]]] = [
@@ -161,64 +191,143 @@ def seen_ids() -> set[str]:
     return ids
 
 
+def alan_uygun(metin: str) -> bool:
+    """True when text looks like consumer or SGK Turkish law (ADR-008)."""
+    if not ALAN_FILTRE:
+        return True
+    low = metin.casefold()
+    return any(m in low for m in _ALAN_ISARETLERI)
+
+
+def _yaz(fh, seen: set[str], row: dict, text: str, phrase: str, item_type: str) -> bool:
+    rid = str(row.get("documentId") or "")
+    if not rid or rid in seen:
+        return False
+    if "ceza" in (row.get("birimAdi") or "").lower():
+        return False
+    if len(text) < 200 or not alan_uygun(text):
+        return False
+    rec = {
+        "src": "yargitay" if item_type == "YARGITAYKARARI" else "emsal",
+        "id": rid,
+        "daire": row.get("birimAdi") or "",
+        "esas": row.get("esasNo") or "",
+        "karar": row.get("kararNo") or "",
+        "tarih": _date(row),
+        "durum": row.get("kesinlesmeDurumu") or "",
+        "metin": text,
+        "sorgu": phrase,
+        "fetched_at": time.strftime("%Y-%m-%dT%H:%M:%S"),
+    }
+    fh.write(json.dumps(rec, ensure_ascii=False) + "\n")
+    fh.flush()
+    seen.add(rid)
+    return True
+
+
+def collect_keywords(fh, seen: set[str]) -> tuple[int, int]:
+    ok = err = 0
+    t0 = time.time()
+    start = os.environ.get("START_AT")
+    keywords = KEYWORDS[[k for k, _ in KEYWORDS].index(start):] if start else KEYWORDS
+    for phrase, types in keywords:
+        for item_type in types:
+            want = PER_KEYWORD if item_type == "YARGITAYKARARI" else max(PER_KEYWORD // 2, 10)
+            got = 0
+            page = 1
+            while got < want:
+                try:
+                    rows = search(phrase, item_type, page)
+                except RuntimeError as exc:
+                    print(f"[bedesten] search fail {phrase!r} {item_type} p{page}: {exc}", flush=True)
+                    break
+                if not rows:
+                    break
+                for row in rows:
+                    if got >= want:
+                        break
+                    rid = str(row.get("documentId") or "")
+                    if not rid or rid in seen:
+                        continue
+                    if "ceza" in (row.get("birimAdi") or "").lower():
+                        continue
+                    try:
+                        text = html_to_text(detail(rid))
+                    except RuntimeError as exc:
+                        err += 1
+                        print(f"[bedesten] detail fail {rid}: {exc}", flush=True)
+                        continue
+                    if _yaz(fh, seen, row, text, phrase, item_type):
+                        got += 1
+                        ok += 1
+                    else:
+                        err += 1
+                page += 1
+            print(f"[bedesten] {phrase!r} {item_type}: +{got} (toplam {ok}, {time.time() - t0:.0f}s)", flush=True)
+    return ok, err
+
+
+def collect_bam_hedefli(fh, seen: set[str]) -> tuple[int, int]:
+    """Fetch ISTINAFHUKUK decisions named in bam_hedefli.jsonl (PLAN-TR P0-B)."""
+    if not BAM_HEDEFLI.exists():
+        print(f"[bedesten] bam_hedefli yok: {BAM_HEDEFLI}", flush=True)
+        return 0, 0
+    ok = err = 0
+    for line in BAM_HEDEFLI.read_text(encoding="utf-8").splitlines():
+        if not line.strip():
+            continue
+        try:
+            hedef = json.loads(line)
+        except ValueError:
+            err += 1
+            continue
+        esas = str(hedef.get("esas") or "").strip()
+        karar = str(hedef.get("karar") or "").strip()
+        if not esas or not karar:
+            err += 1
+            continue
+        phrase = f"{esas} {karar}"
+        try:
+            rows = search(phrase, "ISTINAFHUKUK", 1)
+        except RuntimeError as exc:
+            print(f"[bedesten] bam search fail {phrase!r}: {exc}", flush=True)
+            err += 1
+            continue
+        matched = False
+        for row in rows[:5]:
+            rid = str(row.get("documentId") or "")
+            if not rid or rid in seen:
+                continue
+            try:
+                text = html_to_text(detail(rid))
+            except RuntimeError as exc:
+                err += 1
+                print(f"[bedesten] bam detail fail {rid}: {exc}", flush=True)
+                continue
+            # Prefer rows whose esas/karar strings appear in metadata or text.
+            meta = f"{row.get('esasNo') or ''} {row.get('kararNo') or ''} {text[:800]}"
+            if esas.split("/")[-1] not in meta and esas not in meta:
+                continue
+            if _yaz(fh, seen, row, text, f"bam_hedefli:{phrase}", "ISTINAFHUKUK"):
+                ok += 1
+                matched = True
+                print(f"[bedesten] bam eşleşti {esas} / {karar} -> {rid}", flush=True)
+                break
+        if not matched:
+            err += 1
+            print(f"[bedesten] bam eşleşmedi {esas} / {karar}", flush=True)
+    return ok, err
+
+
 def main() -> int:
     OUT.parent.mkdir(parents=True, exist_ok=True)
     seen = seen_ids()
-    print(f"[bedesten] {len(seen)} decisions already on disk", flush=True)
-    ok = err = 0
-    t0 = time.time()
+    print(f"[bedesten] mode={MODE} seen={len(seen)} alan_filtre={ALAN_FILTRE}", flush=True)
     with OUT.open("a", encoding="utf-8") as fh:
-        start = os.environ.get("START_AT")
-        keywords = KEYWORDS[[k for k, _ in KEYWORDS].index(start):] if start else KEYWORDS
-        for phrase, types in keywords:
-            for item_type in types:
-                want = PER_KEYWORD if item_type == "YARGITAYKARARI" else max(PER_KEYWORD // 2, 10)
-                got = 0
-                page = 1
-                while got < want:
-                    try:
-                        rows = search(phrase, item_type, page)
-                    except RuntimeError as exc:
-                        print(f"[bedesten] search fail {phrase!r} {item_type} p{page}: {exc}", flush=True)
-                        break
-                    if not rows:
-                        break
-                    for row in rows:
-                        if got >= want:
-                            break
-                        rid = str(row.get("documentId") or "")
-                        if not rid or rid in seen:
-                            continue
-                        if "ceza" in (row.get("birimAdi") or "").lower():
-                            continue  # criminal chambers are out of scope
-                        try:
-                            text = html_to_text(detail(rid))
-                        except RuntimeError as exc:
-                            err += 1
-                            print(f"[bedesten] detail fail {rid}: {exc}", flush=True)
-                            continue
-                        if len(text) < 200:
-                            err += 1
-                            continue
-                        rec = {
-                            "src": "yargitay" if item_type == "YARGITAYKARARI" else "emsal",
-                            "id": rid,
-                            "daire": row.get("birimAdi") or "",
-                            "esas": row.get("esasNo") or "",
-                            "karar": row.get("kararNo") or "",
-                            "tarih": _date(row),
-                            "durum": row.get("kesinlesmeDurumu") or "",
-                            "metin": text,
-                            "sorgu": phrase,
-                            "fetched_at": time.strftime("%Y-%m-%dT%H:%M:%S"),
-                        }
-                        fh.write(json.dumps(rec, ensure_ascii=False) + "\n")
-                        fh.flush()
-                        seen.add(rid)
-                        got += 1
-                        ok += 1
-                    page += 1
-                print(f"[bedesten] {phrase!r} {item_type}: +{got} (toplam {ok}, {time.time() - t0:.0f}s)", flush=True)
+        if MODE in ("bam_hedefli", "bam", "hedefli"):
+            ok, err = collect_bam_hedefli(fh, seen)
+        else:
+            ok, err = collect_keywords(fh, seen)
     print(f"[bedesten] DONE ok={ok} err={err} -> {OUT}", flush=True)
     return 0
 

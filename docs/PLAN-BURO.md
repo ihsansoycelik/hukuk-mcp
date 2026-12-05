@@ -323,3 +323,7 @@ olarak ilerleyebilir.
 
 **Kalan en yüksek getirili işler (sıra):** B1 korpus+etiket → B2 hedefli BAM çekimi →
 tarihli madde metni (global-law deseni, ayrı ADR) → C iş hukuku → D ofis HTTP.
+
+Türk hukuku bağlamsal kapı ve uygulama dilimleri: [`PLAN-TR.md`](PLAN-TR.md) ·
+[ADR-008](adr/ADR-008-tr-baglam-kapisi.md). 2026-12-05: bozma cezası +
+`odeme_suresi_son` + bedesten `MODE=bam_hedefli` + RG iskeleti bu PR’da.

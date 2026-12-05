@@ -196,9 +196,57 @@ test("SGK facts are mapped into deterministic rule inputs", () => {
   // tek yeni olgu iki prim-günü anahtarını besler
   assert.equal(g.son_bir_yil_prim_gun, 120);
   assert.equal(g.prim_gun_sayisi, 120);
-  // odeme_suresi_son bilinçli olarak eşlenmez: hukuk_sor'da eksik olgu kalır,
-  // tam girdiyle hesapla aracından çalışır
+  // odeme_suresi_son verilmezse eşlenmez (eksik olgu kalır)
   assert.equal(g.odeme_suresi_son, undefined);
+});
+
+test("odeme_suresi_son hukuk_sor girdisinden gss_prim_zamanasimi'na taşınır", () => {
+  const yakalanan: Record<string, unknown>[] = [];
+  const gssKart: Kart = {
+    dugum_id: "s/gss/prim-borcu",
+    surum: 1,
+    durum: "taslak",
+    girdi_hash: "h",
+    token: 30,
+    kaynaklar: ["m:5510/67"],
+    bolumler: [
+      { etiket: "ÖZET", metin: "GSS prim borcu [m:5510/67].", token: 10, oncelik: 10 },
+      { etiket: "YOL", metin: "1) SGK [m:5510/67]", token: 8, oncelik: 40 },
+    ],
+  };
+  const kural: KuralPort = {
+    varMi: (id) => id === "gss_prim_zamanasimi",
+    calistir: (_id, g): KuralSonucu => {
+      yakalanan.push({ ...g });
+      return {
+        sonuc: { tarih: "2030-06-01" },
+        kisa: "zamanaşımı",
+        dayanak: ["m:5510/93"],
+        varsayimlar: [],
+        eksik_girdiler: [],
+        uyarilar: [],
+        parametre_surumu: "t",
+        onay_durumu: "teyit_bekliyor",
+      };
+    },
+  };
+  const r = hukukSor(
+    {
+      ozet: "GSS prim borcum var zamanaşımı ne zaman",
+      olay_tarihi: "2024-01-15",
+      odeme_suresi_son: "2020-06-01",
+      butce: 800,
+    } as never,
+    sahteCorpus({
+      adaylar: [{ id: "s/gss/prim-borcu", ad: "GSS prim", skor: 0.7, aciklama: "a" }],
+      kartGetir: () => gssKart,
+    }),
+    kural,
+    yeniOturum(),
+  );
+  assert.notEqual(r.hata, "DUGUM_BULUNAMADI");
+  assert.ok(yakalanan.length >= 1, "kural çalışmalı");
+  assert.equal(yakalanan[0]!.odeme_suresi_son, "2020-06-01");
 });
 
 test("out-of-domain question is refused as a scope limit, not as fake options", () => {

@@ -181,11 +181,11 @@ bir açıktır (KALITE.md). SGK korpusu karar sayısını artırmadı; sayı de�
 
 ## Bilinen açıklar
 
-1. **GSS prim borcunda zamanaşımı girdisi.** `gss_prim_zamanasimi` kuralı
-   `odeme_suresi_son` ister; `HukukSorInput` yalnızca `olay_tarihi` taşır ve sunucu onu
-   `odeme_tarihi`ne eşler. Bu yüzden `gss-prim-borcu` bench senaryosunda kural dürüstçe
-   **"eksik: prim ödemesinin son günü"** döner. Yeni alan eklemek 5 araç/şema sözleşmesini
-   büyütür; v1'de bilinçli olarak açık bırakıldı, `EKSİK OLGULAR` bunu kullanıcıya söyler.
+1. **GSS prim borcunda zamanaşımı girdisi.** ~~`odeme_suresi_son` şemada yoktu.~~
+   **Kapandı (2026-12-05, PLAN-TR P0-D):** `HukukSorInput.odeme_suresi_son` isteğe bağlı
+   alan olarak eklendi; verilirse `gss_prim_zamanasimi`'na taşınır. Verilmezse kural
+   dürüstçe **"eksik: prim ödemesinin son günü"** döner (`olay_tarihi` ile sessiz
+   eşlenmez).
 2. **Emeklilik hesabı yok.** m.28 kademeli yaş tablosu ve geçiş hükümleri kapsam dışıdır.
 3. **Uzman onayı tamamlanmadı.** Değerlerin bir kısmı `teyit_bekliyor`; hukuki yayın öncesi
    avukat onayı gerekir.
@@ -214,6 +214,5 @@ bir açıktır (KALITE.md). SGK korpusu karar sayısını artırmadı; sayı de�
 ## Açık kalanlar
 
 1. SGK kararlarından oluşan bağımsız bir içtihat altın seti yok; `ara` bu alanda ölçülmedi.
-2. `odeme_suresi_son` benzeri SGK olgularının şemaya alınıp alınmayacağı ürün kararı.
-3. Uzman onay takvimi ve onaylayan avukatın kim olacağı (`PLAN.md` açık sorusu).
-4. Emeklilik hesabı (m.28) ayrı ADR + ayrı parametre tablosu gerektirir.
+2. Uzman onay takvimi ve onaylayan avukatın kim olacağı (`PLAN.md` açık sorusu).
+3. Emeklilik hesabı (m.28) ayrı ADR + ayrı parametre tablosu gerektirir.

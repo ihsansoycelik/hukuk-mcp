@@ -150,3 +150,28 @@ CREATE TABLE IF NOT EXISTS madde_degisiklik (
   ham          TEXT NOT NULL              -- notun özgün metni
 );
 CREATE INDEX IF NOT EXISTS idx_madde_degisiklik_madde ON madde_degisiklik (madde_id);
+
+-- ------------------------------ citation + appeal graph ------------------------------
+-- Populated by `scripts/build-graph.ts` after the Python build (PLAN-TR P0-B).
+
+CREATE TABLE IF NOT EXISTS karar_atif (
+  karar_id TEXT NOT NULL,             -- karar.id
+  madde_id TEXT NOT NULL,             -- madde.id (article level, no fıkra)
+  adet     INTEGER NOT NULL,
+  mulga    INTEGER NOT NULL DEFAULT 0, -- 1 when the cited article itself is repealed
+  PRIMARY KEY (karar_id, madde_id)
+);
+CREATE INDEX IF NOT EXISTS idx_karar_atif_madde ON karar_atif (madde_id);
+
+CREATE TABLE IF NOT EXISTS ust_inceleme (
+  ust_karar_id TEXT NOT NULL,         -- Yargıtay (or higher) decision id
+  seviye       TEXT NOT NULL,         -- bam | ilkderece
+  alt_daire    TEXT,
+  alt_esas     TEXT,
+  alt_karar    TEXT,
+  alt_karar_id TEXT,                  -- set only when that decision exists in karar
+  ust_sonuc    TEXT,                  -- heuristic outcome of the upper decision
+  kaynak       TEXT
+);
+CREATE INDEX IF NOT EXISTS idx_ust_inceleme_ust ON ust_inceleme (ust_karar_id);
+CREATE INDEX IF NOT EXISTS idx_ust_inceleme_alt ON ust_inceleme (alt_karar_id);

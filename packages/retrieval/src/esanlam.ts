@@ -57,10 +57,23 @@ const TABLO: Satir[] = [
   { halk: ["valizim", "bavulum", "kayboldu"], hukuk: "bagaj kaybı" },
   { halk: ["fazla para", "fazla odedi", "geri istiyor"], hukuk: "yersiz ödeme" },
   { halk: ["karara karsi", "kararina itiraz", "kurumun karari", "sgk karari"], hukuk: "kurum işleminin iptali" },
+  // Türk hukuku usul / merci (PLAN-TR P1)
+  { halk: ["hakeme basvur", "tuketici hakemi", "ilce hakem", "il hakem"], hukuk: "tüketici hakem heyeti" },
+  { halk: ["arabulucuya git", "arabulucu zorunlu", "dava sarti arabulucu"], hukuk: "arabuluculuk dava şartı" },
+  { halk: ["tuketici mahkemesi", "nereye dava"], hukuk: "tüketici mahkemesi görev" },
+  { halk: ["sanziman", "sanzuman", "vites kutusu", "vites kutusu arizasi"], hukuk: "araç ayıp şanzıman" },
+  { halk: ["parami iade", "ucretimi geri", "parayi geri al"], hukuk: "bedel iadesi sözleşmeden dönme" },
+  { halk: ["cayma hakkim", "caymak istiyorum", "vazgecme suresi"], hukuk: "cayma hakkı mesafeli" },
+  { halk: ["isten cikinca", "cikis sonrasi", "90 gun saglik", "10 gun 90"], hukuk: "işten ayrılma sonrası sağlık hakkı" },
+  { halk: ["prim gunum yetmiyor", "issizlik icin prim"], hukuk: "işsizlik ödeneği prim gün" },
+  { halk: ["isveren bildirmedi kaza", "kazayi sakladi"], hukuk: "iş kazası bildirimi" },
+  { halk: ["eski 4077", "eski tuketici kanunu"], hukuk: "tüketicinin korunması 6502" },
+  { halk: ["eski bk", "818 sayili"], hukuk: "borçlar kanunu 6098" },
   // statute abbreviations
   { halk: ["tkhk"], hukuk: "tüketicinin korunması" },
   { halk: ["tbk"], hukuk: "borçlar kanunu" },
   { halk: ["hmk"], hukuk: "hukuk muhakemeleri" },
+  { halk: ["ssk"], hukuk: "sosyal sigortalar 5510" },
 ];
 
 const HAZIR = TABLO.map((s) => ({ halk: s.halk.map((h) => foldNormalized(h)), hukuk: s.hukuk }));

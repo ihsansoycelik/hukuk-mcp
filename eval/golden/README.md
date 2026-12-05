@@ -26,6 +26,26 @@
 - Citation integrity checks every returned id and every judged id resolves via
   `Corpus.kararGetir`; bozma/OR hits must never be marked `temsilci_uygun`.
 
+## Türk hukuku bağlamsal ilgililik (ADR-008 / PLAN-TR)
+
+Mechanical stem overlap is **candidate generation only**. A decision counts as
+**hukuken ilgili** for a holdout label only when all of the following hold:
+
+1. **Aynı uyuşmazlık tipi** — ontology leaf family matches (`t/ayipli-mal/…`,
+   `s/gss/…`); a rent or criminal chamber hit is not relevant to consumer/SGK.
+2. **Madde ailesi** — the decision cites (or is labelled against) the same
+   statute family the query targets (e.g. `m:6502/11`–`12` for ayıplı mal;
+   `m:5510/67` for post-exit health cover).
+3. **Otorite durumu** — a BAM overturned by Yargıtay (`ust_inceleme` + bozma)
+   may appear in results but must have `temsilci_uygun=false`; it must not be
+   the sole “positive” exemplar for a citizen answer.
+4. **Alan filtresi** — ceza daireleri and out-of-scope phrases are excluded at
+   collect time (`pipeline/collect/bedesten.py`).
+
+Fixture `search.jsonl` Recall@5 is **not** Turkish-law quality evidence.
+Real-corpus labels should move from pure stem rules toward this checklist
+(sample + expert); until then report mechanical scores as **aday** only.
+
 ## Commands
 
 ```bash

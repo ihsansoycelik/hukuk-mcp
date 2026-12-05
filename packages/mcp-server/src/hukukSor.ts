@@ -179,6 +179,8 @@ function kuralGirdileri(input: HukukSorInput, dugumId: string): Record<string, u
     isten_cikis_tarihi: input.olay_tarihi ?? undefined,
     kaza_tarihi: input.olay_tarihi ?? undefined,
     odeme_tarihi: input.olay_tarihi ?? undefined,
+    // gss_prim_zamanasimi — ayrı olgu; olay_tarihi ile sessiz eşlenmez (PLAN-TR P0-D)
+    odeme_suresi_son: input.odeme_suresi_son ?? undefined,
     // sgk_saglik_hakki_kosullari / issizlik_odenegi
     son_bir_yil_prim_gun: input.prim_gun_sayisi ?? undefined,
     prim_gun_sayisi: input.prim_gun_sayisi ?? undefined,

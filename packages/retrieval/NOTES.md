@@ -53,6 +53,10 @@ packages/retrieval/src/
      `temsilciOlmayanSonuclar = ["bozma","ret"]` and all OR-only hits get
      `temsilci_uygun=false`. Bozma decisions are still returned (with the flag)
      so the server can cite them when useful; they are never representative.
+  - **Overturned BAM (PLAN-TR / ADR-008):** if `ust_inceleme` links a lower-court
+     id with `ust_sonuc` containing `bozma`, that id gets
+     `bozulmusBamCarpani` (0.35) and `temsilci_uygun=false` even when its own
+     `sonuc` is `kabul`. Missing table → no-op.
    - **Hard floor** `ARAMA_ESIKLERI.minSkor = 0.30` plus
      `minLexKapsam = 0.34`. Below that the result is dropped: an empty list is
      better than a confident wrong answer.

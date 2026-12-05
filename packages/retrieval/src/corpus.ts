@@ -96,6 +96,11 @@ export class Corpus {
   /** karar_atif exists (checked lazily); false makes the citation signal a no-op */
   private atifVar: boolean | null = null;
   private atifKumeCache = new Map<string, Set<string>>();
+  /**
+   * BAM/ilk-derece ids overturned by a Yargıtay review in `ust_inceleme`
+   * (null = table missing / not yet loaded). PLAN-TR P0-B / ADR-008.
+   */
+  private bozulmusAlt: Set<string> | null = null;
   /** Reference year for recency scoring, derived once from corpus metadata for determinism. */
   private referansYil: number | null = null;
 
@@ -289,9 +294,13 @@ export class Corpus {
           : gevsekTuru === "altkume"
             ? ARAMA_AYARLARI.gevsekCarpan
             : 1;
+      const bozulmus = this.bozulmusMu(s.id);
       const temsilci =
-        !ARAMA_AYARLARI.temsilciOlmayanSonuclar.includes(s.sonuc ?? "") && gevsekTuru !== "or";
+        !ARAMA_AYARLARI.temsilciOlmayanSonuclar.includes(s.sonuc ?? "") &&
+        gevsekTuru !== "or" &&
+        !bozulmus;
       const sonucCarpan = ARAMA_AYARLARI.sonucCarpanlari[s.sonuc ?? ""] ?? 1;
+      const bozulmusCarpan = bozulmus ? ARAMA_AYARLARI.bozulmusBamCarpani : 1;
       let dugumCarpan = 1;
       if (hedefDugum && s.dugum_id) {
         if (s.dugum_id === hedefDugum) dugumCarpan = ARAMA_AYARLARI.dugumUyumCarpani;
@@ -303,6 +312,7 @@ export class Corpus {
           atifCarpan *
           gevsekCarpan *
           sonucCarpan *
+          bozulmusCarpan *
           dugumCarpan *
           (1 + ARAMA_AYARLARI.baglilikEtkisi * (agirlik / 100)) *
           (1 + ARAMA_AYARLARI.tazelikEtkisi * tazelik),
@@ -362,6 +372,30 @@ export class Corpus {
     }
     this.atifKumeCache.set(dugumId, kume);
     return kume.size ? kume : null;
+  }
+
+  /** True when a lower-court decision was overturned by a linked Yargıtay review. */
+  private bozulmusMu(kararId: string): boolean {
+    if (this.bozulmusAlt === null) {
+      this.bozulmusAlt = new Set();
+      try {
+        const varMi = this.db
+          .prepare("SELECT 1 AS v FROM sqlite_master WHERE name = 'ust_inceleme' LIMIT 1")
+          .get();
+        if (varMi) {
+          const rows = this.db
+            .prepare(
+              `SELECT DISTINCT alt_karar_id AS id FROM ust_inceleme
+               WHERE alt_karar_id IS NOT NULL AND ust_sonuc LIKE '%bozma%'`,
+            )
+            .all() as unknown as { id: string }[];
+          for (const r of rows) if (r.id) this.bozulmusAlt.add(r.id);
+        }
+      } catch {
+        /* missing table / query_only edge: treat as empty */
+      }
+    }
+    return this.bozulmusAlt.has(kararId);
   }
 
   private adaylar(match: string, input: AraSorgusu): AdaySatiri[] {
