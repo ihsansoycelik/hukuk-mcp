@@ -202,9 +202,10 @@ def alan_uygun(metin: str) -> bool:
 
 
 def _num_normalize(s: str) -> str:
-    """Strip spaces and trailing E./K. labels; keep year/number intact."""
+    """Strip spaces and trailing E./K./Esas/Karar labels; keep year/number intact."""
     t = re.sub(r"\s+", "", s).strip()
-    t = re.sub(r"(?i)(?:esas|karar|\be\.?|\bk\.?)$", "", t)
+    # no \b: digit→letter is not a word boundary in Python
+    t = re.sub(r"(?i)(?:esas|karar|[ek]\.?)$", "", t)
     return t.strip("./")
 
 
