@@ -78,7 +78,9 @@ test("eksikHukukiSayilar + alintiDogrula durumları", () => {
 
 test("atifSonrasiCumle ve yinelenen ham", () => {
   const metin = "TKHK m.12 süre 2 yıldır. Sonra TKHK m.12 ile %90 uzama.";
-  assert.doesNotMatch(atifSonrasiCumle(metin, metin.indexOf("TKHK m.12") + "TKHK m.12".length), /90/);
+  const sonrasi = atifSonrasiCumle(metin, metin.indexOf("TKHK m.12") + "TKHK m.12".length);
+  assert.match(sonrasi, /2 yıl/);
+  assert.doesNotMatch(sonrasi, /90/);
   const ham = [
     { ham: "TKHK m.12", tur: "madde" as const, kimlik: "m:6502/12", durum: "DOGRU" as const, aciklama: "a" },
     { ham: "TKHK m.12", tur: "madde" as const, kimlik: "m:6502/12", durum: "DOGRU" as const, aciklama: "b" },
@@ -104,5 +106,7 @@ test("metinDogrula: boş paket → PAKET_DISI (SAYI değil); şema + rapor", () 
     ozet: { dogru: 0, mulga: 0, yok: 0, kapsam: 0, mulga_kanun: 0, sayi_uyusmuyor: 1 },
   });
   assert.equal(atifOzeti(parsed.atiflar).sayi_uyusmuyor, 1);
-  assert.match(alintiRaporu(alintiDogrula(c, [{ kimlik: "m:6502/12", cumle: "99 yıldır iddia" }])), /99 yıl/);
+  const rapor = alintiRaporu(alintiDogrula(c, [{ kimlik: "m:6502/12", cumle: "99 yıldır iddia" }]));
+  assert.match(rapor, /SAYI UYUŞMUYOR/);
+  assert.match(rapor, /99 yıl/);
 });

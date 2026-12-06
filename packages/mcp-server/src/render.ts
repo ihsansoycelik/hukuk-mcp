@@ -139,10 +139,6 @@ export function ustEki(corpus: { ustInceleme?(id: string): { ust_sonuc: string |
   return u?.ust_sonuc ? ` · üst: ${u.ust_sonuc}` : "";
 }
 
-/**
- * Honest authority line for derinles(karar): mahkeme + corpus weight + kesinleşme.
- * Does not invent İBK/HGK labels from weight alone (weight is a ranking signal).
- */
 const MAHKEME_ETIKET: Record<string, string> = {
   yargitay: "Yargıtay",
   bam: "BAM (istinaf)",

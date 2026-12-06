@@ -40,7 +40,7 @@ function birimKok(s: string): string | null {
   if (s.startsWith("yil")) return "yil";
   if (s.startsWith("gun")) return "gun";
   if (s.startsWith("hafta")) return "hafta";
-  if (s.startsWith("ay") && s.length <= 5) return "ay"; // aylik ok; ayni değil
+  if (s === "ay" || s === "aylik") return "ay";
   return null;
 }
 
