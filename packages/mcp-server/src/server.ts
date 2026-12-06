@@ -22,10 +22,10 @@ import {
 } from "@hukuk/schema";
 import { dugumBul, tumDugumler, surum as ontolojiSurum } from "@hukuk/ontology";
 import { paketle, tokenSay, butceyeSikistir } from "./budget.ts";
-import { atifOzeti, atifRaporu, atiflariCikar, bozulmaUyarisi, maddeYokAciklama, type Atif } from "./atif.ts";
+import { atifOzeti, atifRaporu, bozulmaUyarisi, maddeYokAciklama, type Atif } from "./atif.ts";
 import { paketBirlestir, paketDisiIsle } from "./paket.ts";
 import { asOfCoz, asOfUyariSatirlari, degisiklikSatirlari, olayTarihiBul, olaySonrasiUyarilari } from "./zaman.ts";
-import { alintiDogrula, alintiRaporu, maddeAtifSayiDenetimi } from "./quote.ts";
+import { alintiDogrula, alintiRaporu, metinDogrula } from "./quote.ts";
 import { hukukSor, yeniOturum, type Oturum } from "./hukukSor.ts";
 import type { CorpusPort, KuralPort } from "./ports.ts";
 import {
@@ -357,9 +357,7 @@ export function olusturSunucu(corpus: CorpusPort, kural: KuralPort): McpServer {
         });
       }
       if (input.metin) {
-        // Whitelist first so PAKET_DISI is not overwritten by SAYI_UYUSMUYOR.
-        const ham = paketDisiIsle(atiflariCikar(input.metin, corpus), paket?.okunan);
-        const atiflar = maddeAtifSayiDenetimi(corpus, input.metin, ham);
+        const atiflar = metinDogrula(corpus, input.metin, paket?.okunan);
         return yapili(butceyeSikistir(atifRaporu(atiflar, { whitelistVar: Boolean(paket) }), 1200), {
           atiflar,
           ozet: atifOzeti(atiflar),

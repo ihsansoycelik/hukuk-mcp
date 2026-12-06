@@ -216,25 +216,27 @@ def _num_eslesir(hedef: str, aday: str) -> bool:
     return bool(h) and bool(a) and h == a
 
 
+def _daire_no(s: str) -> str | None:
+    """Chamber digit from '12. Hukuk' / '12. HD' / '12 HD' forms."""
+    m = re.search(r"(\d+)\s*\.?\s*(?:hukuk|hd)\b", _tr_fold(s))
+    return m.group(1) if m else None
+
+
 def _daire_eslesir(hedef: str, aday: str) -> bool:
-    """True when hedef daire is empty (no filter) or shares chamber digits / tokens with birimAdi."""
-    h = _tr_fold((hedef or "").strip())
+    """Empty hedef → accept; else require same chamber digit (HD ≡ Hukuk)."""
+    h = (hedef or "").strip()
     if not h:
         return True
-    a = _tr_fold((aday or "").strip())
+    a = (aday or "").strip()
     if not a:
         return False
-    # Prefer digit chamber match: "12. Hukuk" ↔ "… 12. Hukuk Dairesi"
-    hm = re.search(r"(\d+)\s*\.?\s*hukuk", h)
-    am = re.search(r"(\d+)\s*\.?\s*hukuk", a)
-    if hm and am:
-        return hm.group(1) == am.group(1)
-    # Fallback: substantial token overlap (city / BAM / daire words)
-    ht = {t for t in re.split(r"[^a-z0-9]+", h) if len(t) >= 3}
-    at = {t for t in re.split(r"[^a-z0-9]+", a) if len(t) >= 3}
-    if not ht:
-        return True
-    return len(ht & at) >= max(1, min(2, len(ht)))
+    hn, an = _daire_no(h), _daire_no(a)
+    if hn is not None:
+        return an == hn
+    # No chamber in hedef: city/BAM token overlap only
+    ht = {t for t in re.split(r"[^a-z0-9]+", _tr_fold(h)) if len(t) >= 3}
+    at = {t for t in re.split(r"[^a-z0-9]+", _tr_fold(a)) if len(t) >= 3}
+    return bool(ht) and len(ht & at) >= min(2, len(ht))
 
 
 def _yaz(fh, seen: set[str], row: dict, text: str, phrase: str, item_type: str) -> bool:
