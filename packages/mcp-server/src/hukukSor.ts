@@ -301,6 +301,19 @@ function belirsizYanit(adaylar: DugumAday[], yayin: string, paket?: HukukSorCikt
   return { metin, token: tokenSay(metin), hata: "BELIRSIZ_DUGUM", yapisal: bosYapisal("belirsiz", yayin, { paket }) };
 }
 
+/** Early exit with package carry-forward (same shape as success path). */
+function hataCikis(h: HukukHatasi, yayin: string, paket?: HukukSorCikti["paket"]): SoruSonucu {
+  const metin = hataMetni(h);
+  return { metin, token: tokenSay(metin), hata: h.kod, yapisal: bosYapisal("hata", yayin, { paket }) };
+}
+
+/** Leaf-only routing: branch nodes have rules but no citizen card. */
+function yaprakMi(id: string): boolean {
+  const d = dugumBul(id);
+  if (d) return d.yaprak;
+  return /^s\/[a-z0-9-]+\/[a-z0-9-]+$/.test(id);
+}
+
 export function hukukSor(input: HukukSorInput, corpus: CorpusPort, kural: KuralPort, oturum: Oturum): SoruSonucu {
   const yayin = corpus.yayinSurumu();
   const mod = input.mod ?? "vatandas";
@@ -315,33 +328,21 @@ export function hukukSor(input: HukukSorInput, corpus: CorpusPort, kural: KuralP
 
   // 1. route
   const sorgu = [input.ozet, input.urun_hizmet ?? "", input.talep ?? ""].join(" ").trim();
-  // Only leaves are answerable: a branch node has a kural set but no card, and
-  // offering "t/abonelik" as a choice to a citizen is not a real option. Until a
-  // space is compiled into the ontology package (e.g. `s/` before the SGK tree
-  // lands), fall back to the id contract: `t/<dal>/<yaprak>` and
-  // `s/<dal>/<yaprak>` are leaves. The card lookup below still guards an answer.
-  const yaprakMi = (id: string): boolean => {
-    const d = dugumBul(id);
-    if (d) return d.yaprak;
-    return /^s\/[a-z0-9-]+\/[a-z0-9-]+$/.test(id);
-  };
   const adaylar = corpus
     .dugumAra(sorgu, undefined, 12)
     .filter((a) => yaprakMi(a.id))
     .slice(0, 5);
   const enIyi = adaylar[0]?.skor ?? 0;
   if (adaylar.length === 0 || enIyi < ANLAMSIZ_ESIK) {
-    const h: HukukHatasi = {
-      kod: "DUGUM_BULUNAMADI",
-      mesaj: "bu anlatım bilinen bir tüketici veya SGK uyuşmazlığına eşlenemedi",
-      sonraki_adim: "ürün/hizmeti ya da SGK işlemini ve talebi belirtin; ya da 'ara' aracıyla içtihatta arayın",
-    };
-    return {
-      metin: hataMetni(h),
-      token: tokenSay(hataMetni(h)),
-      hata: h.kod,
-      yapisal: bosYapisal("hata", yayin, { paket: paketTasi() }),
-    };
+    return hataCikis(
+      {
+        kod: "DUGUM_BULUNAMADI",
+        mesaj: "bu anlatım bilinen bir tüketici veya SGK uyuşmazlığına eşlenemedi",
+        sonraki_adim: "ürün/hizmeti ya da SGK işlemini ve talebi belirtin; ya da 'ara' aracıyla içtihatta arayın",
+      },
+      yayin,
+      paketTasi(),
+    );
   }
 
   const en = adaylar[0]!;
@@ -358,17 +359,15 @@ export function hukukSor(input: HukukSorInput, corpus: CorpusPort, kural: KuralP
   const dugumId = en.id;
   const kart = corpus.kartGetir(dugumId);
   if (!kart) {
-    const h: HukukHatasi = {
-      kod: "DUGUM_BULUNAMADI",
-      mesaj: `düğüm var ama kart yayınlanmamış: ${dugumId}`,
-      sonraki_adim: "genel 'ara' aracını kullanın veya başka bir konu belirtin",
-    };
-    return {
-      metin: hataMetni(h),
-      token: tokenSay(hataMetni(h)),
-      hata: h.kod,
-      yapisal: bosYapisal("hata", yayin, { paket: paketTasi() }),
-    };
+    return hataCikis(
+      {
+        kod: "DUGUM_BULUNAMADI",
+        mesaj: `düğüm var ama kart yayınlanmamış: ${dugumId}`,
+        sonraki_adim: "genel 'ara' aracını kullanın veya başka bir konu belirtin",
+      },
+      yayin,
+      paketTasi(),
+    );
   }
 
   // 2. rules
@@ -532,7 +531,7 @@ export function hukukSor(input: HukukSorInput, corpus: CorpusPort, kural: KuralP
   ];
   // hukuk_sor does not open authorities; they stay in aday until derinles.
   const paket = paketBirlestir(
-    paketCoz(input.paket_onceki),
+    paketOnceki,
     {
       aday: atiflar,
       as_of: input.olay_tarihi ?? null,
