@@ -15,8 +15,12 @@
  * of the holding is right: a real case number with an invented holding still
  * passes. The output says so.
  */
+import type { DogrulaCikti } from "@hukuk/schema";
 import type { CorpusPort, MaddeKaydi } from "./ports.ts";
 import { trTarih } from "./render.ts";
+
+/** Single source: schema `DogrulaCikti.atiflar[].durum` (do not re-list values here). */
+export type AtifDurum = DogrulaCikti["atiflar"][number]["durum"];
 
 /** Statute number -> lower-case aliases people actually write. */
 export const KANUN_TAKMA_ADLARI: Record<string, { ad: string; takma: string[] }> = {
@@ -69,16 +73,6 @@ const MULGA_TAKMA: Array<{ no: string; desen: string }> = [
   { no: "6762", desen: "(?:6762\\s*(?:sayılı\\s*)?|eski\\s+)(?:ttk|(?:türk\\s+)?ticaret\\s+kanun\\w*)" },
   { no: "765", desen: "(?:765\\s*(?:sayılı\\s*)?|eski\\s+)(?:tck|(?:türk\\s+)?ceza\\s+kanun\\w*)" },
 ];
-
-export type AtifDurum =
-  | "DOGRU"
-  | "MULGA"
-  | "YOK"
-  | "KAPSAM"
-  | "MULGA_KANUN"
-  | "PAKET_DISI"
-  | "ICERIK_UYUSMUYOR"
-  | "SAYI_UYUSMUYOR";
 
 export interface Atif {
   ham: string;
@@ -352,7 +346,7 @@ export function atifRaporu(atiflar: Atif[], opts: { whitelistVar?: boolean; alin
     : " Whitelist yok — paket verilmedi; denetim tavsiye niteliğindedir.";
   const icerikKapsam = opts.alintiVar
     ? " Alıntı denetimi yalnız verilen cümleleri L0/L1 veya madde metninde substring olarak arar (paraphrase kabul edilmez); diğer atıflar yalnız varlık denetimidir."
-    : " Varlık denetimidir: maddenin/kararın içeriğinin doğru aktarıldığını kontrol etmez. İçerik için alintilar veya derinles kullanın. Atıf sonrası uydurma süre/oran/tutar SAYI UYUŞMUYOR olur.";
+    : " Varlık denetimidir: maddenin/kararın içeriğinin doğru aktarıldığını kontrol etmez. İçerik için alintilar veya derinles kullanın. Madde atfının hemen ardındaki süre/oran/tutar madde metninde yoksa SAYI UYUŞMUYOR olur.";
   return [
     `ATIF DENETİMİ ${atiflar.length} atıf: ${o.dogru} doğru, ${o.mulga} mülga, ${o.yok} yok, ${o.kapsam} kapsam dışı, ${o.mulga_kanun} mülga kanun${paketNot}${icerikNot}${sayiNot}`,
     ...satirlar,

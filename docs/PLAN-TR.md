@@ -37,8 +37,8 @@ kapsamında kalınır; sorgu yolunda LLM yok.
 
 | Peer (BELGE) | Güçlü sinyal | Bizim uyarlama |
 | --- | --- | --- |
-| [`chrisryugj/korean-law-mcp`](https://github.com/chrisryugj/korean-law-mcp) (~2.9k★, 2026) | `verify_citations` → NUMBER_MISMATCH / CONTENT_MISMATCH / as-of | `dogrula` + `SAYI_UYUSMUYOR`; as-of fail-closed zaten |
-| Lexifina / Global Law MCP (~1.9k★ sınıfı) | tarih + atıf kimliği zorunlu | `as_of`, çözümlenebilir `[m:]`/`[k:]`, bütçe |
+| [`chrisryugj/korean-law-mcp`](https://github.com/chrisryugj/korean-law-mcp) | `verify_citations` → NUMBER_MISMATCH / CONTENT_MISMATCH / as-of (README/CHANGELOG) | `dogrula` + `SAYI_UYUSMUYOR`; as-of fail-closed zaten |
+| [`lexifina/global-law`](https://github.com/lexifina/global-law) (yıldız: `docs/PLAN-BURO.md` ile aynı kaynak; anlık sayı `doğrulanamadı`) | tarih + atıf kimliği zorunlu (BELGE: PLAN-BURO) | `as_of`, çözümlenebilir `[m:]`/`[k:]`, bütçe |
 | TR rakipler (`docs/RAKIPLER.md`) | canlı fetch, çok araç | bilinçli tersi: offline SQLite, 5 araç, kural motoru |
 
 ## 2. Ölçüm (Türk bağlamı)

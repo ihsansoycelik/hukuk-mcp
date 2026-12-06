@@ -149,13 +149,12 @@ hukuki kural hesabı vaat etmiyor (BELGE).
 ## Uluslararası peer’ler (Türk rakipler değil; ders listesi)
 
 > 2026-12-06. Bunlar **Türk hukuku sunucusu değil**; kalite kalıpları için okundu.
-> Hiçbir kod kopyalanmadı. Yıldız sayıları GitHub UI anlık görüntüsü (BELGE/TAHMİN
-> karışımı — haftalık değişir; kesin sayı için API).
+> Hiçbir kod kopyalanmadı. Kullanım/yıldız iddiası yoksa hücrede `doğrulanamadı`.
 
 | Peer | Neden bakıldı | TR MCP’ye alınan ders |
 | --- | --- | --- |
-| [`chrisryugj/korean-law-mcp`](https://github.com/chrisryugj/korean-law-mcp) | Yüksek kullanım + pozitif doğrulama UX; `verify_citations` NUMBER_MISMATCH | `SAYI_UYUSMUYOR` (süre/oran/TL); as-of / mülga zaten ADR-008 |
-| Global Law / Lexifina sınıfı MCP’ler | Tarih + citation-first yanıt | `as_of` fail-closed; her iddia kimlikli; token bütçesi |
+| [`chrisryugj/korean-law-mcp`](https://github.com/chrisryugj/korean-law-mcp) | Pozitif doğrulama UX (kullanım sayısı `doğrulanamadı`); README `verify_citations` NUMBER_MISMATCH (BELGE) | `SAYI_UYUSMUYOR` (süre/oran/TL); as-of / mülga zaten ADR-008 |
+| [`lexifina/global-law`](https://github.com/lexifina/global-law) | Tarih + citation-first yanıt (BELGE: `docs/PLAN-BURO.md`) | `as_of` fail-closed; her iddia kimlikli; token bütçesi |
 
 Kapsam kilidi: peer’deki çok ülkeli mevzuat / canlı API / onlarca araç modeli **alınmaz**.
 

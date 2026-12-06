@@ -357,8 +357,9 @@ export function olusturSunucu(corpus: CorpusPort, kural: KuralPort): McpServer {
         });
       }
       if (input.metin) {
-        const ham = maddeAtifSayiDenetimi(corpus, input.metin, atiflariCikar(input.metin, corpus));
-        const atiflar = paketDisiIsle(ham, paket?.okunan);
+        // Whitelist first so PAKET_DISI is not overwritten by SAYI_UYUSMUYOR.
+        const ham = paketDisiIsle(atiflariCikar(input.metin, corpus), paket?.okunan);
+        const atiflar = maddeAtifSayiDenetimi(corpus, input.metin, ham);
         return yapili(butceyeSikistir(atifRaporu(atiflar, { whitelistVar: Boolean(paket) }), 1200), {
           atiflar,
           ozet: atifOzeti(atiflar),

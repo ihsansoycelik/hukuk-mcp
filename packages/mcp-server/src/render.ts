@@ -153,7 +153,7 @@ export function otoriteSatiri(k: Pick<KararOzet, "mahkeme" | "agirlik" | "kesinl
           ? "ilk derece"
           : k.mahkeme;
   const temsil = k.temsilci_uygun === false ? " | temsilci değil" : "";
-  return `OTORITE ${mah} | ağırlık ${k.agirlik} | ${k.kesinlesme}${temsil}`;
+  return `OTORİTE ${mah} | ağırlık ${k.agirlik} | ${k.kesinlesme}${temsil}`;
 }
 
 export function kararSatiri(k: KararOzet, oncedenGonderildi = false, ek = ""): string {

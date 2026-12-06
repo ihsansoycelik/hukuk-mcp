@@ -216,6 +216,27 @@ def _num_eslesir(hedef: str, aday: str) -> bool:
     return bool(h) and bool(a) and h == a
 
 
+def _daire_eslesir(hedef: str, aday: str) -> bool:
+    """True when hedef daire is empty (no filter) or shares chamber digits / tokens with birimAdi."""
+    h = _tr_fold((hedef or "").strip())
+    if not h:
+        return True
+    a = _tr_fold((aday or "").strip())
+    if not a:
+        return False
+    # Prefer digit chamber match: "12. Hukuk" ↔ "… 12. Hukuk Dairesi"
+    hm = re.search(r"(\d+)\s*\.?\s*hukuk", h)
+    am = re.search(r"(\d+)\s*\.?\s*hukuk", a)
+    if hm and am:
+        return hm.group(1) == am.group(1)
+    # Fallback: substantial token overlap (city / BAM / daire words)
+    ht = {t for t in re.split(r"[^a-z0-9]+", h) if len(t) >= 3}
+    at = {t for t in re.split(r"[^a-z0-9]+", a) if len(t) >= 3}
+    if not ht:
+        return True
+    return len(ht & at) >= max(1, min(2, len(ht)))
+
+
 def _yaz(fh, seen: set[str], row: dict, text: str, phrase: str, item_type: str) -> bool:
     rid = str(row.get("documentId") or "")
     if not rid:
@@ -305,6 +326,7 @@ def collect_bam_hedefli(fh, seen: set[str]) -> tuple[int, int]:
             continue
         esas = str(hedef.get("esas") or "").strip()
         karar = str(hedef.get("karar") or "").strip()
+        daire = str(hedef.get("daire") or "").strip()
         if not esas or not karar:
             err += 1
             continue
@@ -322,8 +344,11 @@ def collect_bam_hedefli(fh, seen: set[str]) -> tuple[int, int]:
                 continue
             esas_no = str(row.get("esasNo") or "")
             karar_no = str(row.get("kararNo") or "")
-            # Require both esas and karar against row metadata (not free text).
+            birim = str(row.get("birimAdi") or "")
+            # Require esas+karar against metadata; when daire is set, reject wrong chamber.
             if not (_num_eslesir(esas, esas_no) and _num_eslesir(karar, karar_no)):
+                continue
+            if not _daire_eslesir(daire, birim):
                 continue
             if rid in seen:
                 ok += 1

@@ -11,14 +11,21 @@
  * that do not appear in the source window are flagged separately from generic
  * content mismatch — so a fabricated "5 yıl" against a "2 yıl" article is visible.
  */
-import { foldNormalized } from "@hukuk/tr-text";
+import { foldNormalized, trFold, trLower } from "@hukuk/tr-text";
 import type { Atif, AtifDurum } from "./atif.ts";
 import type { CorpusPort } from "./ports.ts";
 import { kimlikNormalize } from "./render.ts";
 
-/** foldNormalized strips `%`; map it to "yuzde" first so percentages survive. */
+/**
+ * Quantity-extraction fold: keep `%`, `.`, `,` (unlike foldNormalized) so
+ * "10%", "2,5 yıl", "1.000 TL" survive; map both `%10` and `10%` to `yuzde N`.
+ */
 function foldSayi(metin: string): string {
-  return foldNormalized(metin.replace(/%\s*(?=\d)/g, "yuzde "));
+  let s = trFold(trLower(metin.normalize("NFKC")));
+  s = s.replace(/%\s*(?=\d)/g, "yuzde ");
+  s = s.replace(/(\d+(?:[.,]\d+)?)\s*%/g, "yuzde $1");
+  s = s.replace(/[^\p{L}\p{N}'%\s.,]/gu, " ");
+  return s.replace(/\s+/g, " ").trim();
 }
 
 export interface AlintiGirdi {
@@ -81,6 +88,11 @@ function sayiNormalize(ham: string): string {
   return t.replace(",", ".");
 }
 
+function takvimYiliMi(n: string): boolean {
+  const tam = n.split(".")[0]!;
+  return /^(1[0-9]{3}|20[0-9]{2})$/.test(tam);
+}
+
 /**
  * Legal quantities that hallucinations invent: duration, percent, TL amount.
  * Bare article numbers ("m.11") are deliberately excluded.
@@ -93,6 +105,9 @@ export function hukukiSayilar(metin: string): string[] {
   }
   for (const m of f.matchAll(/(\d+(?:[.,]\d+)?)\s*(yil\w*|gun\w*|ay\w*|hafta\w*)\b/g)) {
     const hamBirim = m[2]!;
+    const n = sayiNormalize(m[1]!);
+    // "2023 yılında" / "2023 yılın" — calendar, not a duration claim
+    if (takvimYiliMi(n) && /^yil(inda|in|i)$/.test(hamBirim)) continue;
     const birim = hamBirim.startsWith("yil")
       ? "yil"
       : hamBirim.startsWith("gun")
@@ -104,7 +119,7 @@ export function hukukiSayilar(metin: string): string[] {
             : hamBirim;
     // "aylik" ok; avoid matching "ayni" (same) after a digit — rare; require ay length ≤ 5
     if (birim === "ay" && hamBirim.length > 5) continue;
-    out.add(`dur:${sayiNormalize(m[1]!)}:${birim}`);
+    out.add(`dur:${n}:${birim}`);
   }
   for (const m of f.matchAll(
     /(\d{1,3}(?:[.\s]\d{3})*(?:,\d+)?|\d+(?:[.,]\d+)?)\s*(?:tl|try|lira)\b/g,
@@ -196,19 +211,33 @@ export function alintiDogrula(corpus: CorpusPort, alintilar: AlintiGirdi[]): Ati
   });
 }
 
+/** Claim window = same sentence after the citation (stop at . ! ? or newline). */
+export function atifSonrasiCumle(metin: string, atifSonu: number): string {
+  const tail = metin.slice(atifSonu);
+  const m = /^[\s,;:]*(.*?)(?=[.!?\n]|$)/s.exec(tail);
+  const cumle = (m?.[1] ?? "").trim();
+  return cumle.length > 200 ? cumle.slice(0, 200) : cumle;
+}
+
 /**
  * After existence-only citation extract: if the sentence after a DOGRU madde
  * citation invents a duration/amount/% absent from the article, flag it.
+ * Repeated identical `ham` strings advance through the source so each keeps
+ * its own claim window.
  */
 export function maddeAtifSayiDenetimi(corpus: CorpusPort, metin: string, atiflar: Atif[]): Atif[] {
+  let aramaBas = 0;
   return atiflar.map((a) => {
     if (a.durum !== "DOGRU" || a.tur !== "madde" || !a.kimlik) return a;
     const id = a.kimlik.split("@")[0]!;
     const m = corpus.maddeGetir(id);
     if (!m?.metin?.trim()) return a;
-    const i = metin.indexOf(a.ham);
+    let i = metin.indexOf(a.ham, aramaBas);
+    if (i < 0) i = metin.indexOf(a.ham);
     if (i < 0) return a;
-    const pencereMetin = metin.slice(i + a.ham.length, i + a.ham.length + 160);
+    aramaBas = i + a.ham.length;
+    const pencereMetin = atifSonrasiCumle(metin, aramaBas);
+    if (!pencereMetin) return a;
     const eksik = eksikHukukiSayilar(pencereMetin, m.metin);
     if (eksik.length === 0) return a;
     return {
