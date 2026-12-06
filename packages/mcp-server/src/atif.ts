@@ -319,17 +319,45 @@ export interface AtifOzeti {
 }
 
 export function atifOzeti(atiflar: Atif[]): AtifOzeti {
-  const say = (d: AtifDurum) => atiflar.filter((a) => a.durum === d).length;
-  return {
-    dogru: say("DOGRU"),
-    mulga: say("MULGA"),
-    yok: say("YOK"),
-    kapsam: say("KAPSAM"),
-    mulga_kanun: say("MULGA_KANUN"),
-    paket_disi: say("PAKET_DISI"),
-    icerik_uyusmuyor: say("ICERIK_UYUSMUYOR"),
-    sayi_uyusmuyor: say("SAYI_UYUSMUYOR"),
+  const o: AtifOzeti = {
+    dogru: 0,
+    mulga: 0,
+    yok: 0,
+    kapsam: 0,
+    mulga_kanun: 0,
+    paket_disi: 0,
+    icerik_uyusmuyor: 0,
+    sayi_uyusmuyor: 0,
   };
+  for (const a of atiflar) {
+    switch (a.durum) {
+      case "DOGRU":
+        o.dogru++;
+        break;
+      case "MULGA":
+        o.mulga++;
+        break;
+      case "YOK":
+        o.yok++;
+        break;
+      case "KAPSAM":
+        o.kapsam++;
+        break;
+      case "MULGA_KANUN":
+        o.mulga_kanun++;
+        break;
+      case "PAKET_DISI":
+        o.paket_disi++;
+        break;
+      case "ICERIK_UYUSMUYOR":
+        o.icerik_uyusmuyor++;
+        break;
+      case "SAYI_UYUSMUYOR":
+        o.sayi_uyusmuyor++;
+        break;
+    }
+  }
+  return o;
 }
 
 export function atifRaporu(atiflar: Atif[], opts: { whitelistVar?: boolean; alintiVar?: boolean } = {}): string {

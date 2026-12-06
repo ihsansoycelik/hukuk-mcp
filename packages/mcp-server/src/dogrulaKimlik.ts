@@ -11,6 +11,21 @@ import { trTarih } from "./render.ts";
 const KAPSAM_ACIKLAMA =
   "korpusta yok; gerçek olabilir ama doğrulanamadı, resmî arama ile teyit edin";
 
+/** Free-text künye → candidate corpus ids (best-effort, non-authoritative). */
+export function kunyeToId(kunye: string): string[] {
+  const s = kunye.replace(/\s+/g, " ").trim();
+  const daire = /(\d+)\.\s*(hukuk|ceza)\s*dairesi/i.exec(s);
+  const hgk = /hukuk\s*genel\s*kurulu/i.test(s);
+  const esas = /(\d{4})\s*\/\s*(\d+)\s*e\.?/i.exec(s);
+  const karar = /(\d{4})\s*\/\s*(\d+)\s*k\.?/i.exec(s);
+  if (!esas) return [];
+  const slug = hgk ? "hgk" : daire ? `${daire[1]}hd` : null;
+  if (!slug) return [];
+  const orta = `${slug}-${esas[1]}-${esas[2]}`;
+  if (karar) return [`k:ygt-${orta}-${karar[1]}-${karar[2]}`, `k:emsal-${orta}-${karar[1]}-${karar[2]}`];
+  return [`k:ygt-${orta}`, `k:emsal-${orta}`];
+}
+
 function kararAciklama(
   corpus: CorpusPort,
   k: { karar_id: string; daire: string | null; mahkeme: string; tarih: string; kesinlesme: string; kaynak_url: string },

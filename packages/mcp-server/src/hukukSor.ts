@@ -6,7 +6,7 @@
  */
 import { olaySonrasiUyarilari } from "./zaman.ts";
 import { paketCoz, type HukukSorCikti, type HukukSorInput, type KuralSonucu } from "@hukuk/schema";
-import { dugumBul, ustZinciri, yapraklar } from "@hukuk/ontology";
+import { dugumBul, yapraklar } from "@hukuk/ontology";
 import { analyze } from "@hukuk/tr-text";
 import { paketle, tokenSay, butceyeSikistir, type Bolum } from "./budget.ts";
 import { paketBirlestir } from "./paket.ts";
@@ -21,9 +21,11 @@ import {
   ustEki,
   kuralSatiri,
   sonucDegeri,
-  trTarih,
   type HukukHatasi,
 } from "./render.ts";
+import { YONLENDIRME } from "./yonlendirme.ts";
+
+export { YONLENDIRME };
 
 /** Büro: dayanak/kurallar önde; vatandaş yolu sona (PLAN-BURO A3). */
 const ONCELIK_BURO = {
@@ -80,21 +82,6 @@ export function tetikleyiciVar(sorgu: string): boolean {
   }
   return false;
 }
-
-export const YONLENDIRME = {
-  /** runner-up within this score gap is named in a DİĞER OLASILIK line */
-  yakinFark: 0.06,
-  /**
-   * Calibrated against the retrieval team's 138-row routing golden set:
-   * positive top-1 scores p10=0.334 / p50=0.582; out-of-domain traps median
-   * 0.121, p90 0.220. 0.30 keeps 28/28 traps ambiguous at a 9.4% false-ambiguous
-   * cost on positives.
-   */
-  esik: 0.3,
-  /** minimum gap between #1 and #2 before we ask the user to choose */
-  marj: 0.02,
-  maxAday: 3,
-};
 
 /** Section priorities: lower wins when the budget is tight. */
 export const ONCELIK = {
@@ -376,17 +363,26 @@ export function hukukSor(input: HukukSorInput, corpus: CorpusPort, kural: KuralP
   // 3. card sections
   const bolum = (etiket: string): string =>
     kart.bolumler.find((b) => b.etiket === etiket)?.metin ?? "";
-
   const bolumler: Bolum[] = [];
-  const ozet = bolum("ÖZET");
-  if (ozet) {
+
+  /** Push a card section; `buroMetin` rewrites from the first line when mod=buro. */
+  const ekleKart = (
+    etiket: string,
+    ham: string,
+    oncelikNo: number,
+    kisaltma: string,
+    buroMetin?: (ilk: string) => string,
+  ) => {
+    if (!ham) return;
     bolumler.push({
-      etiket: "ÖZET",
-      metin: buro ? ilkSatir(ozet) : ozet,
-      oncelik: oncelik.ozet,
-      kisaltma: "ayrıntı için derinleş: " + dugumId,
+      etiket,
+      metin: buro && buroMetin ? buroMetin(ilkSatir(ham)) : ham,
+      oncelik: oncelikNo,
+      kisaltma,
     });
-  }
+  };
+
+  ekleKart("ÖZET", bolum("ÖZET"), oncelik.ozet, "ayrıntı için derinleş: " + dugumId, (i) => i);
 
   if (kuralSonuc.satirlar.length) {
     bolumler.push({
@@ -397,25 +393,20 @@ export function hukukSor(input: HukukSorInput, corpus: CorpusPort, kural: KuralP
     });
   }
 
-  const haklar = bolum("HAKLAR");
-  if (haklar) {
-    bolumler.push({
-      etiket: "HAKLAR",
-      metin: buro ? `${ilkSatir(haklar)} (tam liste: derinles ${dugumId})` : haklar,
-      oncelik: oncelik.haklar,
-      kisaltma: "seçimlik haklar: " + (kart.kaynaklar[0] ?? ""),
-    });
-  }
-
-  const yol = bolum("YOL");
-  if (yol) {
-    bolumler.push({
-      etiket: "YOL",
-      metin: buro ? `${ilkSatir(yol)} (tam yol: derinles ${dugumId})` : yol,
-      oncelik: oncelik.yol,
-      kisaltma: "yol haritası kısaltıldı",
-    });
-  }
+  ekleKart(
+    "HAKLAR",
+    bolum("HAKLAR"),
+    oncelik.haklar,
+    "seçimlik haklar: " + (kart.kaynaklar[0] ?? ""),
+    (i) => `${i} (tam liste: derinles ${dugumId})`,
+  );
+  ekleKart(
+    "YOL",
+    bolum("YOL"),
+    oncelik.yol,
+    "yol haritası kısaltıldı",
+    (i) => `${i} (tam yol: derinles ${dugumId})`,
+  );
 
   const eksikler = [...new Set([...(kuralSonuc.eksik ?? []), ...extraEksik(kart)])].map(eksikEtiket);
   if (eksikler.length) {
@@ -484,13 +475,15 @@ export function hukukSor(input: HukukSorInput, corpus: CorpusPort, kural: KuralP
 
   // Close runner-up (but still above the ambiguity margin): name it, so the
   // model can switch with one derinles call instead of re-asking the user.
-  if (ikinci && en.skor - ikinci.skor < YONLENDIRME.yakinFark) {
-    const ad = dugumBul(ikinci.id)?.ad ?? ikinci.id;
+  const yakinIkinci =
+    ikinci && en.skor - ikinci.skor < YONLENDIRME.yakinFark ? ikinci : undefined;
+  if (yakinIkinci) {
+    const ad = dugumBul(yakinIkinci.id)?.ad ?? yakinIkinci.id;
     bolumler.push({
       etiket: "DİĞER OLASILIK",
-      metin: `${ikinci.id} — ${ad} (güven ${guven(ikinci.skor)}). Olay buna uyuyorsa derinles(id="${ikinci.id}").`,
+      metin: `${yakinIkinci.id} — ${ad} (güven ${guven(yakinIkinci.skor)}). Olay buna uyuyorsa derinles(id="${yakinIkinci.id}").`,
       oncelik: oncelik.eksik + 5,
-      kisaltma: ikinci.id,
+      kisaltma: yakinIkinci.id,
     });
   }
 
@@ -522,7 +515,6 @@ export function hukukSor(input: HukukSorInput, corpus: CorpusPort, kural: KuralP
   }
   if (tokenSay(metin) > butce) metin = butceyeSikistir(metin, butce);
 
-  const digerOlasilik = ikinci && en.skor - ikinci.skor < YONLENDIRME.yakinFark ? ikinci.id : undefined;
   const atiflar = [
     ...new Set([
       ...derinlesIdleri,
@@ -543,14 +535,17 @@ export function hukukSor(input: HukukSorInput, corpus: CorpusPort, kural: KuralP
     durum: "yanit",
     dugum: dugumId,
     guven: Math.round(en.skor * 100) / 100,
-    ...(digerOlasilik ? { diger_olasilik: digerOlasilik } : {}),
-    kurallar: kuralSonuc.kayitlar.map(({ kural: kuralId, s }) => ({
-      kural: kuralId,
-      sonuc: sonucDegeri(s) === null ? null : String(sonucDegeri(s)),
-      ozet: s.kisa,
-      dayanak: dayanakKimlikleri(s.dayanak),
-      eksik: s.eksik_girdiler,
-    })),
+    ...(yakinIkinci ? { diger_olasilik: yakinIkinci.id } : {}),
+    kurallar: kuralSonuc.kayitlar.map(({ kural: kuralId, s }) => {
+      const deger = sonucDegeri(s);
+      return {
+        kural: kuralId,
+        sonuc: deger === null ? null : String(deger),
+        ozet: s.kisa,
+        dayanak: dayanakKimlikleri(s.dayanak),
+        eksik: s.eksik_girdiler,
+      };
+    }),
     eksik_olgular: eksikler,
     atiflar,
     korpus: yayin,
@@ -569,12 +564,3 @@ function extraEksik(kart: { bolumler: { etiket: string; metin: string }[] }): st
     .map((s) => s.trim())
     .filter(Boolean);
 }
-
-/** Branch breadcrumb for the ambiguous/answer header, used by derinles. */
-export function zincirMetni(dugumId: string): string {
-  return ustZinciri(dugumId)
-    .map((d) => d.ad)
-    .join(" › ");
-}
-
-export { trTarih };

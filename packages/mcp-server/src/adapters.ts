@@ -9,10 +9,12 @@
 import { DatabaseSync, type StatementSync } from "node:sqlite";
 import { Corpus, hukukTerimleri } from "@hukuk/retrieval";
 import type { AraInput } from "@hukuk/schema";
-import { YONLENDIRME } from "./hukukSor.ts";
 import { kartMaddeleri, nadirKokSec, nadirSorgulari, rrfIdBirlestir, sorguKokleri } from "./maddeSecim.ts";
 import type { AltIncelemeSatiri, ArgumanSatiri, CorpusPort, UstIncelemeKaydi, DegisiklikKaydi, DugumAday, KararOzet, KuralPort, MaddeKaydi } from "./ports.ts";
 import type { KuralSonucu } from "@hukuk/schema";
+import { YONLENDIRME } from "./yonlendirme.ts";
+
+const ARGUMAN_SUTUNLARI = "id, taraf, iddia, kabul, ret, belirleyici";
 
 const BOS_SONUC: KuralSonucu = {
   sonuc: "belirsiz",
@@ -147,7 +149,7 @@ class CorpusAdaptor implements CorpusPort {
   /** Articles of the routed topic card, in card order; empty unless the router is confident. */
   private kartMaddeIdleri(sorgu: string): string[] {
     const en = this.c.dugumAra(sorgu, undefined, 1)[0];
-    // threshold = YONLENDIRME.esik, the server's ambiguity threshold (hukukSor.ts)
+    // Same ambiguity floor as hukuk_sor (yonlendirme.ts → YONLENDIRME_ESIKLERI).
     if (!en || en.skor < YONLENDIRME.esik) return [];
     const k = this.c.kartGetir(en.id);
     if (!k) return [];
@@ -230,7 +232,7 @@ class CorpusAdaptor implements CorpusPort {
   argumanlar(dugumId: string): ArgumanSatiri[] {
     try {
       return this.stmt(
-        "SELECT id, taraf, iddia, kabul, ret, belirleyici FROM arguman WHERE dugum_id = ? ORDER BY (kabul + ret) DESC",
+        `SELECT ${ARGUMAN_SUTUNLARI} FROM arguman WHERE dugum_id = ? ORDER BY (kabul + ret) DESC`,
       ).all(dugumId) as unknown as ArgumanSatiri[];
     } catch {
       return [];
@@ -238,9 +240,7 @@ class CorpusAdaptor implements CorpusPort {
   }
   argumanGetir(id: string): ArgumanSatiri | null {
     try {
-      const row = this.stmt(
-        "SELECT id, taraf, iddia, kabul, ret, belirleyici FROM arguman WHERE id = ?",
-      ).get(id);
+      const row = this.stmt(`SELECT ${ARGUMAN_SUTUNLARI} FROM arguman WHERE id = ?`).get(id);
       return (row as unknown as ArgumanSatiri) ?? null;
     } catch {
       return null;

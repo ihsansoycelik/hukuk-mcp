@@ -139,10 +139,13 @@ test("packer never exceeds budget even with a huge unrelated section", () => {
   assert.ok(p.token <= 200, `token ${p.token}`);
 });
 
-test("thresholds are exported and sane", () => {
+test("thresholds are exported and sane", async () => {
   assert.ok(YONLENDIRME.esik > 0 && YONLENDIRME.esik < 1);
   assert.ok(YONLENDIRME.marj > 0);
   assert.ok(tokenSay("merhaba") > 0);
+  const { YONLENDIRME_ESIKLERI } = await import("@hukuk/retrieval");
+  assert.equal(YONLENDIRME.esik, YONLENDIRME_ESIKLERI.minSkor);
+  assert.equal(YONLENDIRME.marj, YONLENDIRME_ESIKLERI.minFark);
 });
 
 test("an SGK candidate is routed, not refused as out of scope", () => {

@@ -23,7 +23,9 @@ import {
 import { dugumBul, tumDugumler, surum as ontolojiSurum } from "@hukuk/ontology";
 import { paketle, tokenSay, butceyeSikistir } from "./budget.ts";
 import { atifOzeti, atifRaporu, bozulmaUyarisi, type Atif } from "./atif.ts";
-import { dogrulaId, dogrulaKunye } from "./dogrulaKimlik.ts";
+import { dogrulaId, dogrulaKunye, kunyeToId } from "./dogrulaKimlik.ts";
+
+export { kunyeToId };
 import { paketBirlestir, paketDisiIsle } from "./paket.ts";
 import { asOfCoz, asOfUyariSatirlari, degisiklikSatirlari, olayTarihiBul, olaySonrasiUyarilari } from "./zaman.ts";
 import { alintiDogrula, alintiRaporu, metinDogrula } from "./quote.ts";
@@ -77,21 +79,6 @@ function yapili<T extends Record<string, unknown>>(t: string, yapisal: T) {
 /** Error text: no structured twin, so flag it as an error. */
 function hata(t: string) {
   return { content: [{ type: "text" as const, text: t }], isError: true as const };
-}
-
-/** Free-text künye -> candidate id, best effort and explicitly non-authoritative. */
-export function kunyeToId(kunye: string): string[] {
-  const s = kunye.replace(/\s+/g, " ").trim();
-  const daire = /(\d+)\.\s*(hukuk|ceza)\s*dairesi/i.exec(s);
-  const hgk = /hukuk\s*genel\s*kurulu/i.test(s);
-  const esas = /(\d{4})\s*\/\s*(\d+)\s*e\.?/i.exec(s);
-  const karar = /(\d{4})\s*\/\s*(\d+)\s*k\.?/i.exec(s);
-  if (!esas) return [];
-  const slug = hgk ? "hgk" : daire ? `${daire[1]}hd` : null;
-  if (!slug) return [];
-  const orta = `${slug}-${esas[1]}-${esas[2]}`;
-  if (karar) return [`k:ygt-${orta}-${karar[1]}-${karar[2]}`, `k:emsal-${orta}-${karar[1]}-${karar[2]}`];
-  return [`k:ygt-${orta}`, `k:emsal-${orta}`];
 }
 
 export function olusturSunucu(corpus: CorpusPort, kural: KuralPort): McpServer {
