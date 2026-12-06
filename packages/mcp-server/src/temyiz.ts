@@ -79,3 +79,47 @@ export function bamKararId(s: UstBaslikSatiri): string | null {
   if (s.seviye !== "bam" || !s.esas || !s.karar) return null;
   return kararAdaylari(`${s.daire} ${s.esas} E. ${s.karar} K.`)[0] ?? null;
 }
+
+/**
+ * Court slug for first-instance ids — mirrors `pipeline/parse/karar.py::court_slug`
+ * named-court branch (city / chamber number dropped; reviewable list).
+ */
+const ILK_SLUG: Array<{ needle: string; slug: string }> = [
+  { needle: "tüketici mahkemesi", slug: "tuketici" },
+  { needle: "tüketici hakem heyeti", slug: "thh" },
+  { needle: "asliye ticaret mahkemesi", slug: "asliye-ticaret" },
+  { needle: "asliye hukuk mahkemesi", slug: "asliye-hukuk" },
+  { needle: "sulh hukuk mahkemesi", slug: "sulh-hukuk" },
+  { needle: "icra hukuk mahkemesi", slug: "icra-hukuk" },
+  { needle: "iş mahkemesi", slug: "is" },
+  { needle: "aile mahkemesi", slug: "aile" },
+  { needle: "idare mahkemesi", slug: "idare" },
+  { needle: "vergi mahkemesi", slug: "vergi" },
+];
+
+function tl(s: string): string {
+  return s.replace(/I/g, "ı").replace(/İ/g, "i").toLowerCase();
+}
+
+function ilkdereceSlug(daire: string): string | null {
+  const low = tl(daire);
+  for (const { needle, slug } of ILK_SLUG) {
+    if (low.includes(needle)) return slug;
+  }
+  return null;
+}
+
+/**
+ * Candidate corpus id of a first-instance decision (`k:ilk-…`).
+ * Only returned when esas/karar are complete and the court name is a known type;
+ * build-graph still requires `kararGetir` before writing alt_karar_id.
+ */
+export function ilkdereceKararId(s: UstBaslikSatiri): string | null {
+  if (s.seviye !== "ilkderece" || !s.esas || !s.karar) return null;
+  const slug = ilkdereceSlug(s.daire);
+  if (!slug) return null;
+  const [ey, en] = s.esas.split("/");
+  const [ky, kn] = s.karar.split("/");
+  if (!ey || !en || !ky || !kn) return null;
+  return `k:ilk-${slug}-${ey}-${en}-${ky}-${kn}`;
+}

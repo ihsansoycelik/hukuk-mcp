@@ -166,6 +166,9 @@ db.exec(`
 const BAM = "k:bam-ist-bam-12hd-2021-77-2022-88";
 insKarar.run(BAM, "bam", "İstanbul Bölge Adliye Mahkemesi 12. Hukuk Dairesi", "", "", "2022-04-05", "bilinmiyor", 50, `https://example.invalid/${BAM}`,
   "Ayıplı mal nedeniyle bedel iadesi kabul edilmiştir.", "Ayıplı mal nedeniyle bedel iadesi kabul edilmiştir.", 9, 9, null, "kabul", BAM);
+const ILK = "k:ilk-asliye-ticaret-2019-10-2020-20";
+insKarar.run(ILK, "ilkderece", "İstanbul 1. Asliye Ticaret Mahkemesi", "2019/10", "2020/20", "2020-11-01", "kesin", 30, `https://example.invalid/${ILK}`,
+  "Ayıplı mal davası kısmen kabul edilmiştir.", "Ayıplı mal davası kısmen kabul edilmiştir.", 8, 8, "t/ayipli-mal/arac", "kismen", ILK);
 const UST = "k:ygt-3hd-2024-100-2024-200";
 insKarar.run(UST, "yargitay", "3. Hukuk Dairesi", "", "", "2024-05-02", "kesin", 70, `https://example.invalid/${UST}`,
   "Bölge adliye kararı bozulmuştur.", "Bölge adliye kararı bozulmuştur.", 8, 8, null, "bozma", UST);
@@ -178,7 +181,14 @@ const insUst = db.prepare(
   "INSERT INTO ust_inceleme (ust_karar_id, seviye, alt_daire, alt_esas, alt_karar, alt_karar_id, ust_sonuc, kaynak) VALUES (?,?,?,?,?,?,?,?)",
 );
 insUst.run(UST, "bam", "İstanbul Bölge Adliye Mahkemesi 12. Hukuk Dairesi", "2021/77", "2022/88", BAM, "bozma", "metin-baslik");
-insUst.run(UST, "ilkderece", "İstanbul 1. Asliye Ticaret Mahkemesi", "2019/10", "2020/20", null, "bozma", "metin-baslik");
+insUst.run(UST, "ilkderece", "İstanbul 1. Asliye Ticaret Mahkemesi", "2019/10", "2020/20", ILK, "bozma", "metin-baslik");
+
+// Argument rows so hukuk_sor ARGÜMANLAR and dogrula(argüman) paths are exercised.
+const insArg = db.prepare(
+  "INSERT INTO arguman (id, dugum_id, taraf, iddia, kabul, ret, belirleyici) VALUES (?,?,?,?,?,?,?)",
+);
+insArg.run("a:t-arac-kullanici-hatasi", "t/ayipli-mal/arac", "satici", "Kullanıcı hatası / aşınma", 14, 61, "bilirkişi raporu");
+insArg.run("a:t-arac-gizli-ayip", "t/ayipli-mal/arac", "tuketici", "Gizli ayıp — bedel iadesi", 58, 12, "m:6502/11");
 
 db.close();
 console.log(`fixture written: ${out}`);

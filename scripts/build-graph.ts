@@ -15,7 +15,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { corpusPort } from "../packages/mcp-server/src/adapters.ts";
 import { atiflariCikar } from "../packages/mcp-server/src/atif.ts";
-import { bamKararId, ustBaslikCoz } from "../packages/mcp-server/src/temyiz.ts";
+import { bamKararId, ilkdereceKararId, ustBaslikCoz } from "../packages/mcp-server/src/temyiz.ts";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const DB = process.env["HUKUK_DB"] ?? join(ROOT, "data", "build", "hukuk.db");
@@ -80,10 +80,9 @@ for (const r of ham) {
   if (k.mahkeme === "yargitay") {
     for (const s of ustBaslikCoz(metin)) {
       let altId: string | null = null;
-      if (s.seviye === "bam") {
-        const aday = bamKararId(s);
-        if (aday && port.kararGetir(aday)) altId = aday;
-      }
+      const aday = s.seviye === "bam" ? bamKararId(s) : s.seviye === "ilkderece" ? ilkdereceKararId(s) : null;
+      // Only link when the lower decision is already in the corpus (no invented ids).
+      if (aday && port.kararGetir(aday)) altId = aday;
       ustSatirlari.push({
         ust: k.id, daire: s.daire, esas: s.esas ?? "", karar: s.karar ?? "", altId, sonuc: k.sonuc,
         kaynak: "metin-baslik", seviye: s.seviye,

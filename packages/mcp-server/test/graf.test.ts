@@ -12,6 +12,7 @@ import { kararBaglantiSatirlari, ustEki, kararSatiri } from "../src/render.ts";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const BAM = "k:bam-ist-bam-12hd-2021-77-2022-88";
+const ILK = "k:ilk-asliye-ticaret-2019-10-2020-20";
 const UST = "k:ygt-3hd-2024-100-2024-200";
 let db = "";
 let bos = "";
@@ -51,7 +52,10 @@ test("ustInceleme / altInceleme", () => {
     assert.equal(alt.length, 2);
     assert.equal(alt[0]!.seviye, "bam");
     assert.equal(alt[0]!.alt_karar_id, BAM);
-    assert.equal(alt[1]!.alt_karar_id, null);
+    assert.equal(alt[1]!.seviye, "ilkderece");
+    assert.equal(alt[1]!.alt_karar_id, ILK);
+    assert.equal(p.argumanlar("t/ayipli-mal/arac").length, 2);
+    assert.equal(p.argumanGetir!("a:t-arac-gizli-ayip")?.taraf, "tuketici");
   } finally {
     p.close();
   }
@@ -79,7 +83,7 @@ test("karar bağlantı satırları", () => {
     assert.match(bam[1]!, /^ÜST İNCELEME Yargıtay k:ygt-3hd-2024-100-2024-200: bozma \(bağlantılı karar; sonuç metinden sezgisel\)$/);
     const ygt = kararBaglantiSatirlari(p, { karar_id: UST, mahkeme: "yargitay" });
     assert.ok(ygt.some((l) => l === `İNCELEDİĞİ İstanbul Bölge Adliye Mahkemesi 12. Hukuk Dairesi 2021/77 E. 2022/88 K. (${BAM})`));
-    assert.ok(ygt.some((l) => l === "İNCELEDİĞİ İstanbul 1. Asliye Ticaret Mahkemesi 2019/10 E. 2020/20 K."));
+    assert.ok(ygt.some((l) => l === `İNCELEDİĞİ İstanbul 1. Asliye Ticaret Mahkemesi 2019/10 E. 2020/20 K. (${ILK})`));
     const k = p.kararGetir(BAM)!;
     assert.match(kararSatiri(k, false, ustEki(p, k)), / · üst: bozma$/);
   } finally {

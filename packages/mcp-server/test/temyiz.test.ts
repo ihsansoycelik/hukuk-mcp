@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { bamKararId, ustBaslikCoz } from "../src/temyiz.ts";
+import { bamKararId, ilkdereceKararId, ustBaslikCoz } from "../src/temyiz.ts";
 
 test("BAM ve ilk derece satırları E./K. biçiminde ayrışır", () => {
   const t =
@@ -11,6 +11,32 @@ test("BAM ve ilk derece satırları E./K. biçiminde ayrışır", () => {
     { seviye: "ilkderece", daire: "İstanbul 1. Asliye Ticaret Mahkemesi", esas: "2020/506", karar: "2022/460" },
   ]);
   assert.equal(bamKararId(r[0]!), "k:bam-ist-bam-12hd-2022-1723-2025-1864");
+  assert.equal(ilkdereceKararId(r[1]!), "k:ilk-asliye-ticaret-2020-506-2022-460");
+});
+
+test("ilkdereceKararId: tüketici / eksik numara", () => {
+  assert.equal(
+    ilkdereceKararId({
+      seviye: "ilkderece",
+      daire: "Bursa 2. Tüketici Mahkemesi",
+      esas: "2020/1",
+      karar: "2021/2",
+    }),
+    "k:ilk-tuketici-2020-1-2021-2",
+  );
+  assert.equal(
+    ilkdereceKararId({ seviye: "ilkderece", daire: "Tüketici Mahkemesi", esas: null, karar: "2021/2" }),
+    null,
+  );
+  assert.equal(
+    ilkdereceKararId({
+      seviye: "bam",
+      daire: "İstanbul Bölge Adliye Mahkemesi 12. Hukuk Dairesi",
+      esas: "2022/1",
+      karar: "2023/2",
+    }),
+    null,
+  );
 });
 
 test("E., K. biçimi ve ilk derece satırından sonra parantezli ek satır", () => {
