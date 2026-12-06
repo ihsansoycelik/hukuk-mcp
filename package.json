@@ -6,7 +6,8 @@
   "packageManager": "pnpm@12.6.0",
   "scripts": {
     "typecheck": "tsc --noEmit -p tsconfig.json",
-    "test": "node --no-warnings --test --test-concurrency=1 packages/*/test/*.test.ts",
+    "test": "node --no-warnings --test --test-concurrency=1 packages/*/test/*.test.ts scripts/test/*.test.ts",
+    "export:bam": "node --no-warnings scripts/export-bam-hedefli.ts",
     "mcp": "node packages/mcp-server/src/index.ts",
     "build:data": "python3 pipeline/build.py && pnpm build:graph",
     "build:graph": "node --no-warnings scripts/build-graph.ts",

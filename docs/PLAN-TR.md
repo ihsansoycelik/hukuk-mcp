@@ -26,7 +26,20 @@ Hit@5 artıp yanlış daireyi veya bozulmuş emsali öne çıkarmak **regresyon*
 | P0-D GSS `odeme_suresi_son` | bu PR | `HukukSorInput` alanı |
 | P1 Türkçe köprü | bu PR | `esanlam` genişletme; embedding kapısı belgelendi |
 | P2 RG yayılım iskeleti | bu PR | `pipeline/collect/rg.py` (1 req/sn) |
+| P2-B SAYI_UYUSMUYOR | bu PR | Kore NUMBER_MISMATCH → süre/oran/TL; yalnız TR miktarlar |
+| P2-C BAM hedef export | bu PR | `scripts/export-bam-hedefli.ts` → `MODE=bam_hedefli` |
 | P2 alan genişliği (iş/kira/icra) | açık | P0 yeşil olmadan başlanmaz |
+
+## 1b. 2026 uluslararası hukuk MCP dersleri (TR’ye uyarlama)
+
+Kaynaklar README/CHANGELOG düzeyinde **BELGE**; ölçüm değil. Yalnız Türk hukuku
+kapsamında kalınır; sorgu yolunda LLM yok.
+
+| Peer (BELGE) | Güçlü sinyal | Bizim uyarlama |
+| --- | --- | --- |
+| [`chrisryugj/korean-law-mcp`](https://github.com/chrisryugj/korean-law-mcp) (~2.9k★, 2026) | `verify_citations` → NUMBER_MISMATCH / CONTENT_MISMATCH / as-of | `dogrula` + `SAYI_UYUSMUYOR`; as-of fail-closed zaten |
+| Lexifina / Global Law MCP (~1.9k★ sınıfı) | tarih + atıf kimliği zorunlu | `as_of`, çözümlenebilir `[m:]`/`[k:]`, bütçe |
+| TR rakipler (`docs/RAKIPLER.md`) | canlı fetch, çok araç | bilinçli tersi: offline SQLite, 5 araç, kural motoru |
 
 ## 2. Ölçüm (Türk bağlamı)
 

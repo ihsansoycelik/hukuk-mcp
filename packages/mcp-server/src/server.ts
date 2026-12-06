@@ -25,10 +25,21 @@ import { paketle, tokenSay, butceyeSikistir } from "./budget.ts";
 import { atifOzeti, atifRaporu, atiflariCikar, bozulmaUyarisi, maddeYokAciklama, type Atif } from "./atif.ts";
 import { paketBirlestir, paketDisiIsle } from "./paket.ts";
 import { asOfCoz, asOfUyariSatirlari, degisiklikSatirlari, olayTarihiBul, olaySonrasiUyarilari } from "./zaman.ts";
-import { alintiDogrula, alintiRaporu } from "./quote.ts";
+import { alintiDogrula, alintiRaporu, maddeAtifSayiDenetimi } from "./quote.ts";
 import { hukukSor, yeniOturum, type Oturum } from "./hukukSor.ts";
 import type { CorpusPort, KuralPort } from "./ports.ts";
-import { bugunISO, dayanakKimlikleri, kararBaglantiSatirlari, dayanakMetni, hataMetni, kararSatiri, sonucDegeri, trTarih, ustEki } from "./render.ts";
+import {
+  bugunISO,
+  dayanakKimlikleri,
+  kararBaglantiSatirlari,
+  dayanakMetni,
+  hataMetni,
+  kararSatiri,
+  otoriteSatiri,
+  sonucDegeri,
+  trTarih,
+  ustEki,
+} from "./render.ts";
 
 declare const __HUKUK_VERSION__: string | undefined;
 export const SURUM = typeof __HUKUK_VERSION__ === "string" ? __HUKUK_VERSION__ : "0.2.0";
@@ -170,8 +181,11 @@ export function olusturSunucu(corpus: CorpusPort, kural: KuralPort): McpServer {
           seviye === "L2" || seviye === "L3"
             ? `NOT Bu sürümde ${seviye} katmanı yayınlanmadı (yalnızca L0/L1); aşağıdaki L1 özetidir.`
             : "";
+        const bozUyari = bozulmaUyarisi(corpus, k.karar_id, k.mahkeme);
         const govde = [
           `KARAR ${k.karar_id} | ${k.daire || k.mahkeme} | ${trTarih(k.tarih)} | ${k.kesinlesme}`,
+          otoriteSatiri(k),
+          bozUyari ?? "",
           seviye === "L0" ? (k.l0 ?? "") : (k.l1 || k.l0 || ""),
           seviyeNotu,
           ...kararBaglantiSatirlari(corpus, k),
@@ -343,7 +357,7 @@ export function olusturSunucu(corpus: CorpusPort, kural: KuralPort): McpServer {
         });
       }
       if (input.metin) {
-        const ham = atiflariCikar(input.metin, corpus);
+        const ham = maddeAtifSayiDenetimi(corpus, input.metin, atiflariCikar(input.metin, corpus));
         const atiflar = paketDisiIsle(ham, paket?.okunan);
         return yapili(butceyeSikistir(atifRaporu(atiflar, { whitelistVar: Boolean(paket) }), 1200), {
           atiflar,

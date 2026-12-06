@@ -127,5 +127,6 @@ test("rapor: ⚠ MÜLGA KANUN satırı ve özette 'N mülga kanun'", () => {
     mulga_kanun: 0,
     paket_disi: 0,
     icerik_uyusmuyor: 0,
+    sayi_uyusmuyor: 0,
   });
 });

@@ -77,7 +77,8 @@ export type AtifDurum =
   | "KAPSAM"
   | "MULGA_KANUN"
   | "PAKET_DISI"
-  | "ICERIK_UYUSMUYOR";
+  | "ICERIK_UYUSMUYOR"
+  | "SAYI_UYUSMUYOR";
 
 export interface Atif {
   ham: string;
@@ -309,6 +310,7 @@ const ISARET: Record<AtifDurum, string> = {
   MULGA_KANUN: "⚠ MÜLGA KANUN",
   PAKET_DISI: "⚠ PAKET DIŞI",
   ICERIK_UYUSMUYOR: "✗ İÇERİK UYUŞMUYOR",
+  SAYI_UYUSMUYOR: "✗ SAYI UYUŞMUYOR",
 };
 
 export interface AtifOzeti {
@@ -319,6 +321,7 @@ export interface AtifOzeti {
   mulga_kanun: number;
   paket_disi: number;
   icerik_uyusmuyor: number;
+  sayi_uyusmuyor: number;
 }
 
 export function atifOzeti(atiflar: Atif[]): AtifOzeti {
@@ -331,6 +334,7 @@ export function atifOzeti(atiflar: Atif[]): AtifOzeti {
     mulga_kanun: say("MULGA_KANUN"),
     paket_disi: say("PAKET_DISI"),
     icerik_uyusmuyor: say("ICERIK_UYUSMUYOR"),
+    sayi_uyusmuyor: say("SAYI_UYUSMUYOR"),
   };
 }
 
@@ -342,14 +346,15 @@ export function atifRaporu(atiflar: Atif[], opts: { whitelistVar?: boolean; alin
   const satirlar = atiflar.map((a) => `${ISARET[a.durum]} ${a.kimlik ?? "-"} | "${a.ham}" | ${a.aciklama}`);
   const paketNot = o.paket_disi > 0 ? `, ${o.paket_disi} paket dışı` : "";
   const icerikNot = o.icerik_uyusmuyor > 0 ? `, ${o.icerik_uyusmuyor} içerik uyuşmuyor` : "";
+  const sayiNot = o.sayi_uyusmuyor > 0 ? `, ${o.sayi_uyusmuyor} sayı uyuşmuyor` : "";
   const whitelistNot = opts.whitelistVar
     ? " Whitelist: yalnız paket.okunan kimlikleri otorite sayılır."
     : " Whitelist yok — paket verilmedi; denetim tavsiye niteliğindedir.";
   const icerikKapsam = opts.alintiVar
     ? " Alıntı denetimi yalnız verilen cümleleri L0/L1 veya madde metninde substring olarak arar (paraphrase kabul edilmez); diğer atıflar yalnız varlık denetimidir."
-    : " Varlık denetimidir: maddenin/kararın içeriğinin doğru aktarıldığını kontrol etmez. İçerik için alintilar veya derinles kullanın.";
+    : " Varlık denetimidir: maddenin/kararın içeriğinin doğru aktarıldığını kontrol etmez. İçerik için alintilar veya derinles kullanın. Atıf sonrası uydurma süre/oran/tutar SAYI UYUŞMUYOR olur.";
   return [
-    `ATIF DENETİMİ ${atiflar.length} atıf: ${o.dogru} doğru, ${o.mulga} mülga, ${o.yok} yok, ${o.kapsam} kapsam dışı, ${o.mulga_kanun} mülga kanun${paketNot}${icerikNot}`,
+    `ATIF DENETİMİ ${atiflar.length} atıf: ${o.dogru} doğru, ${o.mulga} mülga, ${o.yok} yok, ${o.kapsam} kapsam dışı, ${o.mulga_kanun} mülga kanun${paketNot}${icerikNot}${sayiNot}`,
     ...satirlar,
     `NOT ${icerikKapsam}${whitelistNot}`,
   ].join("\n");

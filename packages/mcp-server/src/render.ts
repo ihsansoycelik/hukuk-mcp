@@ -139,6 +139,23 @@ export function ustEki(corpus: { ustInceleme?(id: string): { ust_sonuc: string |
   return u?.ust_sonuc ? ` · üst: ${u.ust_sonuc}` : "";
 }
 
+/**
+ * Honest authority line for derinles(karar): mahkeme + corpus weight + kesinleşme.
+ * Does not invent İBK/HGK labels from weight alone (weight is a ranking signal).
+ */
+export function otoriteSatiri(k: Pick<KararOzet, "mahkeme" | "agirlik" | "kesinlesme" | "temsilci_uygun">): string {
+  const mah =
+    k.mahkeme === "yargitay"
+      ? "Yargıtay"
+      : k.mahkeme === "bam"
+        ? "BAM (istinaf)"
+        : k.mahkeme === "ilkderece"
+          ? "ilk derece"
+          : k.mahkeme;
+  const temsil = k.temsilci_uygun === false ? " | temsilci değil" : "";
+  return `OTORITE ${mah} | ağırlık ${k.agirlik} | ${k.kesinlesme}${temsil}`;
+}
+
 export function kararSatiri(k: KararOzet, oncedenGonderildi = false, ek = ""): string {
   const kunye = `${k.daire || k.mahkeme}, ${trTarih(k.tarih)}`;
   if (oncedenGonderildi) return `- ${k.karar_id} (önceden gönderildi)`;

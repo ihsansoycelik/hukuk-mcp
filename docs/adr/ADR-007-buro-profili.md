@@ -5,7 +5,8 @@
 - **Karar:** Aynı 5 araçta `hukuk_sor.mod=buro|vatandas` ile render değişir; araştırma
   paketi HTTP’de sunucu oturumunda birikmez — istemci `paket_onceki` → `paket`
   round-trip eder; `dogrula(paket)` whitelist dışı `DOGRU` atıfları `PAKET_DISI` yapar;
-  `dogrula.alintilar` alıntıyı L0/L1 veya madde metninde doğrular (`ICERIK_UYUSMUYOR`).
+  `dogrula.alintilar` alıntıyı L0/L1 veya madde metninde doğrular (`ICERIK_UYUSMUYOR` /
+  `SAYI_UYUSMUYOR`).
 - **İlgili:** ADR-003, `docs/PLAN-BURO.md`, `packages/schema`, `packages/mcp-server`
 
 ## Bağlam
@@ -31,7 +32,9 @@ kimlik listesi ister (PLAN-BURO). HTTP taşıma her POST’ta yeni süreç açar
    maddede `as_of` yoksa cevap verilmez (`PARAMETRE_GUNCEL_DEGIL`). Korpus yalnız
    güncel metni taşır — `AS_OF` satırı eski metni uydurmaz (PLAN-BURO A1).
 7. **`dogrula.alintilar`:** deterministik alt dize eşleşmesi (L0 ve L1 ayrı);
-   yoksa `ICERIK_UYUSMUYOR` (PLAN-BURO B4). Whitelist aynı `paket` ile uygulanır.
+   yoksa `ICERIK_UYUSMUYOR` (PLAN-BURO B4). Alıntı/atıf sonrası iddiada süre·oran·TL
+   kaynak metinde yoksa `SAYI_UYUSMUYOR` (Kore NUMBER_MISMATCH uyarlaması, TR birimler).
+   Whitelist aynı `paket` ile uygulanır.
 
 ## Sonuçlar
 

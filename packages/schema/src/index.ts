@@ -250,6 +250,8 @@ export const DogrulaCikti = nesne({
         "MULGA_KANUN",
         "PAKET_DISI",
         "ICERIK_UYUSMUYOR",
+        /** Claimed duration/amount/% near a citation is absent from the cited text (Korean NUMBER_MISMATCH pattern, TR-only). */
+        "SAYI_UYUSMUYOR",
       ]),
       aciklama: z.string(),
       uyari: z.string().optional(),
@@ -263,6 +265,7 @@ export const DogrulaCikti = nesne({
     mulga_kanun: z.number(),
     paket_disi: z.number().optional(),
     icerik_uyusmuyor: z.number().optional(),
+    sayi_uyusmuyor: z.number().optional(),
   }),
 });
 export type DogrulaCikti = z.infer<typeof DogrulaCikti>;
