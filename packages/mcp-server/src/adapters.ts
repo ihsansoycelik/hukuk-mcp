@@ -65,11 +65,19 @@ class CorpusAdaptor implements CorpusPort {
   kartGetir(dugumId: string) {
     return this.c.kartGetir(dugumId);
   }
-  ara(input: AraInput): KararOzet[] {
-    return this.c.ara(input) as unknown as KararOzet[];
+  ara(input: AraInput & { dugum_ipucu?: string }): KararOzet[] {
+    const { dugum_ipucu, ...rest } = input;
+    return this.c.ara({
+      ...rest,
+      ...(dugum_ipucu !== undefined ? { _hedef: dugum_ipucu } : {}),
+    }) as unknown as KararOzet[];
   }
-  araDetay(input: AraInput): { hits: KararOzet[]; strateji: string; denenen: string[] } {
-    return this.c.araDetay(input) as unknown as { hits: KararOzet[]; strateji: string; denenen: string[] };
+  araDetay(input: AraInput & { dugum_ipucu?: string }): { hits: KararOzet[]; strateji: string; denenen: string[] } {
+    const { dugum_ipucu, ...rest } = input;
+    return this.c.araDetay({
+      ...rest,
+      ...(dugum_ipucu !== undefined ? { _hedef: dugum_ipucu } : {}),
+    }) as unknown as { hits: KararOzet[]; strateji: string; denenen: string[] };
   }
   kararGetir(id: string): KararOzet | null {
     return this.c.kararGetir(id) as unknown as KararOzet | null;

@@ -32,8 +32,15 @@ export interface AramaDetayi {
 
 export const VARSAYILAN_DB = "data/build/hukuk.db";
 
-/** AraInput plus the defaulted fields; callers may omit butce/limit. */
-export type AraSorgusu = Omit<AraInput, "butce" | "limit"> & { butce?: number; limit?: number };
+/**
+ * AraInput plus defaults. `_hedef`: when set (including null), skip a second
+ * ontology route in scoring — hukuk_sor already knows the leaf.
+ */
+export type AraSorgusu = Omit<AraInput, "butce" | "limit"> & {
+  butce?: number;
+  limit?: number;
+  _hedef?: string | null;
+};
 
 interface AdaySatiri {
   id: string;
@@ -171,15 +178,19 @@ export class Corpus {
    */
   araDetay(input: AraSorgusu): AramaDetayi {
     const limit = clamp(Math.trunc(input.limit ?? ARAMA_AYARLARI.varsayilanLimit), 1, 10);
+    // Resolve topic leaf once: caller hint (hukuk_sor) wins; else route here.
+    const _hedef =
+      input._hedef !== undefined
+        ? input._hedef
+        : (this.dugumAraDetay(input.sorgu, input.alan, 1).adaylar[0]?.id ?? null);
+    const taban = { ...input, _hedef };
     const ek = process.env.HUKUK_ESANLAM === "0" ? "" : hukukTerimleri(input.sorgu);
     if (!ek) {
-      const t = this.araTek(input, limit);
+      const t = this.araTek(taban, limit);
       return { hits: t.hits, strateji: t.hits.length ? t.strateji : "yok", denenen: t.denenen };
     }
-    // route once; both probes share the citizen's topic
-    const _hedef = this.dugumAraDetay(input.sorgu, input.alan, 1).adaylar[0]?.id ?? null;
-    const asil = this.araTek({ ...input, _hedef }, limit * 2);
-    const hukuki = this.araTek({ ...input, sorgu: ek, _hedef, _basit: true }, limit * 2);
+    const asil = this.araTek(taban, limit * 2);
+    const hukuki = this.araTek({ ...taban, sorgu: ek, _basit: true }, limit * 2);
     const hits = rrfBirlestir([asil.hits, hukuki.hits], limit);
     const denenen = [...asil.denenen, "esanlam"];
     if (hits.length === 0) return { hits, strateji: "yok", denenen };

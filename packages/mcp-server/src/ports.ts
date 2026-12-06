@@ -84,9 +84,13 @@ export interface CorpusPort {
   dugumAra(metin: string, alan?: string, limit?: number): DugumAday[];
   dugumGetir(id: string): DugumKaydi | null;
   kartGetir(dugumId: string): Kart | null;
-  ara(input: AraInput): KararOzet[];
+  /**
+   * Case-law search. Optional `dugum_ipucu` skips a second ontology route when
+   * the caller (hukuk_sor) already selected the leaf — not an MCP tool field.
+   */
+  ara(input: AraInput & { dugum_ipucu?: string }): KararOzet[];
   /** Search plus the strategy that produced the hits. Optional for minimal corpora. */
-  araDetay?(input: AraInput): { hits: KararOzet[]; strateji: string; denenen: string[] };
+  araDetay?(input: AraInput & { dugum_ipucu?: string }): { hits: KararOzet[]; strateji: string; denenen: string[] };
   kararGetir(id: string): KararOzet | null;
   maddeGetir(id: string, tarih?: string): MaddeKaydi | null;
   /** Full-text search over the compiled legislation. Optional for minimal corpora. */

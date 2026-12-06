@@ -11,6 +11,8 @@ test("halk dili Türk hukuk terimine köprülenir", () => {
   assert.match(hukukTerimleri("işten çıkınca 90 gün sağlık"), /sağlık hakkı/);
   assert.match(hukukTerimleri("eski 4077 sayılı"), /6502/);
   assert.match(hukukTerimleri("SSK'da primim yok"), /5510|506/);
+  assert.match(hukukTerimleri("aldığım ürün bozuk çıktı"), /ayıplı/);
+  assert.match(hukukTerimleri("işsizlik maaşı için başvurdum"), /işsizlik/);
 });
 
 test("eşleşmeyen sorgu boş ek üretir", () => {

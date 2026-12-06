@@ -17,6 +17,7 @@ import {
   dayanakKimlikleri,
   eksikEtiket,
   hataMetni,
+  kararBaglantiSatirlari,
   kararSatiri,
   ustEki,
   kuralSatiri,
@@ -431,14 +432,24 @@ export function hukukSor(input: HukukSorInput, corpus: CorpusPort, kural: KuralP
   // 4. representative decisions (bindingness-aware, from the same branch)
   const dal = dugumId.split("/").slice(0, 2).join("/");
   const kararlar = corpus
-    .ara({ sorgu: `${input.ozet} ${input.urun_hizmet ?? ""}`.trim(), alan: dal, limit: 4, butce: 400 })
+    .ara({
+      sorgu: `${input.ozet} ${input.urun_hizmet ?? ""}`.trim(),
+      alan: dal,
+      limit: 4,
+      butce: 400,
+      // Already routed above — avoid a second ontology scan in Corpus.ara.
+      dugum_ipucu: dugumId,
+    })
     .filter((k) => k.temsilci_uygun)
     .slice(0, buro ? 2 : 4);
   if (kararlar.length) {
     const satirlar = kararlar.map((k) => {
       const once = oturum.gonderilen.has(k.karar_id);
       oturum.gonderilen.add(k.karar_id);
-      return kararSatiri(k, once, ustEki(corpus, k));
+      const ana = kararSatiri(k, once, ustEki(corpus, k));
+      // Surface karar_atif / ust_inceleme when present (one line; budget-safe).
+      const grafik = kararBaglantiSatirlari(corpus, k).slice(0, 1);
+      return grafik.length ? `${ana}\n  ${grafik[0]}` : ana;
     });
     bolumler.push({
       etiket: "KARARLAR",

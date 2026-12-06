@@ -4,7 +4,7 @@
  */
 import { idTuru } from "@hukuk/schema";
 import { dugumBul } from "@hukuk/ontology";
-import { bozulmaUyarisi, maddeYokAciklama, type Atif } from "./atif.ts";
+import { bozulmaUyarisi, kararAdaylari, maddeYokAciklama, type Atif } from "./atif.ts";
 import type { CorpusPort } from "./ports.ts";
 import { trTarih } from "./render.ts";
 
@@ -13,6 +13,11 @@ const KAPSAM_ACIKLAMA =
 
 /** Free-text künye → candidate corpus ids (best-effort, non-authoritative). */
 export function kunyeToId(kunye: string): string[] {
+  // BAM: same id builder as dogrula(metin) / temyiz (k:bam-…).
+  if (/b[öo]lge\s+adliye/i.test(kunye)) {
+    const bam = kararAdaylari(kunye);
+    if (bam.length) return bam;
+  }
   const s = kunye.replace(/\s+/g, " ").trim();
   const daire = /(\d+)\.\s*(hukuk|ceza)\s*dairesi/i.exec(s);
   const hgk = /hukuk\s*genel\s*kurulu/i.test(s);

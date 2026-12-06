@@ -48,6 +48,11 @@ const TABLO: Satir[] = [
   { halk: ["is kazasi", "iste yaralandim"], hukuk: "iş kazası" },
   { halk: ["sgk geri istiyor", "borc cikardi", "fazla odeme"], hukuk: "yersiz ödeme" },
   { halk: ["hakem heyeti", "nereye basvur", "sikayetimi nereye", "kurula basvur"], hukuk: "tüketici hakem heyeti" },
+  // sık vatandaş anlatımları → mahkeme dili (Recall@5 köprüsü; ADR-004 embedding yok)
+  { halk: ["aldigim urun bozuk", "aldigim mal bozuk", "yeni aldim bozuk"], hukuk: "ayıplı mal" },
+  { halk: ["mesafeli satin", "uzaktan aldim", "telefonla siparis"], hukuk: "mesafeli sözleşme" },
+  { halk: ["saglik kartim", "gss aktif degil", "prim borcum var saglik"], hukuk: "genel sağlık sigortası" },
+  { halk: ["issizlik maasi", "ise giris cikiss", "iskur basvuru"], hukuk: "işsizlik ödeneği" },
   { halk: ["usta", "boyaci", "boyadi", "tadilat", "iscilik", "kurulum", "montaj"], hukuk: "ayıplı hizmet" },
   { halk: ["yenisiyle", "yenisini ver"], hukuk: "ayıpsız misli" },
   { halk: ["kullanim hakki", "yazlik", "devre mulk"], hukuk: "devre tatil" },

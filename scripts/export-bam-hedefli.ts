@@ -7,9 +7,13 @@
  * writes `data/raw/bam_hedefli.jsonl` so `pipeline/collect/bedesten.py` can
  * fetch them under ADR-001 pace (1 req/s).
  *
+ * Targets are ordered by how many distinct Yargıtay decisions cite them, so the
+ * 1 req/s budget fills the most-linked BAM ids first.
+ *
  * Usage:
  *   node scripts/export-bam-hedefli.ts
  *   node scripts/export-bam-hedefli.ts --db data/build/hukuk.db --out data/raw/bam_hedefli.jsonl
+ *   node scripts/export-bam-hedefli.ts --limit 200
  */
 import { existsSync, mkdirSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
@@ -24,6 +28,8 @@ export interface UstBamSatir {
   alt_esas: string | null;
   alt_karar: string | null;
   alt_karar_id: string | null;
+  /** Distinct Yargıtay decisions naming this BAM (optional; sorts descending). */
+  referans_sayisi?: number;
 }
 
 export interface BamHedef {
@@ -32,10 +38,9 @@ export interface BamHedef {
   daire: string;
 }
 
-/** Pure filter+dedupe used by the CLI and unit tests. */
+/** Pure filter+dedupe+priority used by the CLI and unit tests. */
 export function bamHedefSatirlari(rows: UstBamSatir[]): BamHedef[] {
-  const seen = new Set<string>();
-  const out: BamHedef[] = [];
+  const best = new Map<string, { hedef: BamHedef; n: number }>();
   for (const r of rows) {
     if (r.seviye !== "bam") continue;
     if (r.alt_karar_id) continue;
@@ -44,19 +49,24 @@ export function bamHedefSatirlari(rows: UstBamSatir[]): BamHedef[] {
     const daire = (r.alt_daire ?? "").trim();
     if (!esas || !karar || !daire) continue;
     const key = `${esas}|${karar}|${daire}`;
-    if (seen.has(key)) continue;
-    seen.add(key);
-    out.push({ esas, karar, daire });
+    const n = r.referans_sayisi ?? 1;
+    const onceki = best.get(key);
+    if (!onceki) best.set(key, { hedef: { esas, karar, daire }, n });
+    else onceki.n += n;
   }
-  return out;
+  return [...best.values()]
+    .sort((a, b) => b.n - a.n || a.hedef.esas.localeCompare(b.hedef.esas))
+    .map((x) => x.hedef);
 }
 
 function main(): void {
   const args = process.argv.slice(2);
   const dbIx = args.indexOf("--db");
   const outIx = args.indexOf("--out");
+  const limitIx = args.indexOf("--limit");
   const dbPath = dbIx >= 0 ? args[dbIx + 1]! : join(ROOT, "data", "build", "hukuk.db");
   const outPath = outIx >= 0 ? args[outIx + 1]! : join(ROOT, "data", "raw", "bam_hedefli.jsonl");
+  const limit = limitIx >= 0 ? Math.max(1, Number(args[limitIx + 1]) || 0) : 0;
 
   if (!existsSync(dbPath)) {
     process.stderr.write(`bulunamadı: ${dbPath}\nÖnce: python3 pipeline/build.py && pnpm build:graph\n`);
@@ -75,18 +85,22 @@ function main(): void {
 
   const rows = db
     .prepare(
-      `SELECT seviye, alt_daire, alt_esas, alt_karar, alt_karar_id
+      `SELECT seviye, alt_daire, alt_esas, alt_karar, alt_karar_id,
+              COUNT(DISTINCT ust_karar_id) AS referans_sayisi
        FROM ust_inceleme
-       WHERE seviye = 'bam'`,
+       WHERE seviye = 'bam' AND (alt_karar_id IS NULL OR alt_karar_id = '')
+       GROUP BY alt_daire, alt_esas, alt_karar
+       ORDER BY referans_sayisi DESC`,
     )
     .all() as UstBamSatir[];
   db.close();
 
-  const hedefler = bamHedefSatirlari(rows);
+  let hedefler = bamHedefSatirlari(rows);
+  if (limit > 0) hedefler = hedefler.slice(0, limit);
   mkdirSync(dirname(outPath), { recursive: true });
   writeFileSync(outPath, hedefler.map((h) => JSON.stringify(h)).join("\n") + (hedefler.length ? "\n" : ""), "utf8");
   process.stderr.write(
-    `bam_hedefli ${hedefler.length} hedef → ${outPath} (ust_inceleme BAM satır ${rows.length})\n`,
+    `bam_hedefli ${hedefler.length} hedef → ${outPath} (gruplanmış BAM satır ${rows.length}${limit ? `, limit ${limit}` : ""})\n`,
   );
 }
 
