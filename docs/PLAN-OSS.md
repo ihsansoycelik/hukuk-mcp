@@ -22,7 +22,8 @@ Büyüme ekseni “daha çok araç” değil: **ölçülmüş tek doğru cevap +
 | İçtihat Recall@5 ≥ %85 | ❌ | %50,1 — `ara` deneysel (KALITE) |
 | Temyiz zinciri eşleşmesi | ~ | BAM hedefli toplama gerekli |
 | **Korpus bütünlük kapısı (npm/CI)** | bu PR | boş DB yayınını keser |
-| Keşif (EN README, demo GIF) | ~ | README.en.md eklendi; demo ADR-006 |
+| Soğuk başlangıç regresyon kapısı | bu PR | `coldStart.test.ts` (varsayılan 15 s) |
+| Keşif (EN README, PAYLASIM, demo GIF) | ~ | README.en.md + PAYLASIM.md; demo GIF yok |
 
 ## 2. Fazlar
 
@@ -32,7 +33,8 @@ Büyüme ekseni “daha çok araç” değil: **ölçülmüş tek doğru cevap +
 - [x] CLI + `index.ts` açılışta `acilis` (isteğe bağlı `HUKUK_KORPUS_PROFIL=yayin`)
 - [x] `build-npm.ts` → `yayin` tabanı (14 mevzuat / 5k madde / ≥200 karar / graf tabloları)
 - [x] CI: fixture golden kimlikler (`pnpm check:korpus --profil fixture`)
-- [ ] Soğuk başlangıç p95 regresyon kapısı (ölç → sabitle)
+- [x] Soğuk başlangıç regresyon kapısı (`packages/mcp-server/test/coldStart.test.ts`)
+- [x] `docs/PAYLASIM.md` (ADR-006 referansı)
 - [ ] README ölçüm tablosu script üretimi
 
 ### Faz 1 — Bağlamsal doğruluk (PLAN-TR / v0.3 ile örtüşür)
@@ -60,10 +62,14 @@ Yanlış-yanıt issue → altın set; good-first-issue ontoloji; RAKİPLER+bench
 Sorgu LLM’si; araç şişirme; AGPL kopya; ADR-001 üstü kazıma; sqlite-vec; 72 GB yerel
 korpus varsayımı; ölçümsüz rakip gecikme iddiası; fixture skorunu gerçek kalite saymak.
 
-## 4. Sıradaki 5 iş
+## 4. Sıradaki işler
 
 1. ~~Paket / DB bütünlük kapısı~~ (bu PR)
-2. Soğuk başlangıç ölçümü + CI tavanı
+2. ~~Soğuk başlangıç CI tavanı + PAYLASIM.md~~ (bu PR)
 3. BAM hedefli toplama + bozma cezası doğrulama (canlı korpus)
 4. Korpus büyüt + bağımsız Recall etiketi
 5. Demo 30 sn kanıt + README ölçüm otomasyonu
+
+> Boşluk taraması ([Scan OSS plan gaps](bc-c3a6da40-bad6-5972-a804-372109d032a0)): golden-hash /
+> EN README / PAYLASIM / cold-start kapısı bu PR’da kapatıldı. `outputSchema` tools/list’te
+> bilinçli yok (`gate.test.ts`). BAM eşleşme oranı canlı korpus işi.
