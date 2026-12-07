@@ -41,11 +41,11 @@ Amaç: sabit bir deneme adresi. Hâlâ listelenmez; robots/`noindex` durur.
 2. Vekil yalnızca `/<token>/…` yolunu upstream’e iletsin; kökü reddedin veya sabit
    404 verin.
 3. `DEMO_TOKEN` ortam değişkeninde kalsın; repoya ve issue’lara yazılmasın.
-4. IP başına 12 istek/dk sınırı kodda uygulanır ve istemci `CF-Connecting-IP`
-   başlığına güvenir (`packages/demo/src/server.ts`). Vekil, istemcinin gönderdiği
-   `CF-Connecting-IP` / `X-Forwarded-For` değerlerini **silmeli veya üzerine yazmalı**;
-   aksi halde hız sınırı aşılabilir. Dışa açık dağıtımda ek WAF ancak bundan sonra
-   isteğe bağlıdır.
+4. IP başına 12 istek/dk sınırı kodda uygulanır ve yalnız `CF-Connecting-IP`
+   başlığına güvenir (`packages/demo/src/server.ts`; `X-Forwarded-For` okunmaz).
+   Vekil, istemcinin gönderdiği `CF-Connecting-IP` değerini **silmeli veya üzerine
+   yazmalı**; aksi halde hız sınırı aşılabilir. Dışa açık dağıtımda ek WAF ancak
+   bundan sonra isteğe bağlıdır.
 
 Kimlik doğrulama (şifre/OAuth) bu belgenin kapsamı dışındadır — eklenirse yeni ADR.
 
