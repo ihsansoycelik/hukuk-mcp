@@ -19,11 +19,8 @@ if (!["acilis", "fixture", "yayin"].includes(profil)) {
   process.stderr.write(`bilinmeyen profil: ${profil}\n`);
   process.exit(2);
 }
-const yol = args.find((a, idx) => !a.startsWith("--") && !(i >= 0 && idx === i + 1));
-if (!yol) {
-  process.stderr.write("kullanım: node scripts/check-korpus.ts --profil fixture|yayin|acilis <db>\n");
-  process.exit(2);
-}
+const yol =
+  args.find((a, idx) => !a.startsWith("--") && !(i >= 0 && idx === i + 1)) ?? "data/build/hukuk.db";
 
 const r = korpusKontrol(yol, profil);
 if (json) {

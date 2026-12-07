@@ -51,8 +51,14 @@ jobs:
             exit 1
           fi
           # Empty/corrupt corpus must never ship (PLAN-OSS Faz 0).
-          if ! grep -q "korpusKontrol" packages/mcp-server/src/cli.ts; then
-            echo "FAIL: cli.ts must call korpusKontrol before serving"
+          if ! grep -nE 'korpusKontrolVeyaCik\(db,' packages/mcp-server/src/cli.ts >/dev/null; then
+            echo "FAIL: cli.ts must invoke korpusKontrolVeyaCik(db, …) before serving"
+            exit 1
+          fi
+          # Smoke: empty file fails acilis (same gate CLI uses).
+          : > /tmp/hukuk-bos.db
+          if node --no-warnings scripts/check-korpus.ts --profil acilis /tmp/hukuk-bos.db; then
+            echo "FAIL: empty DB passed acilis gate"
             exit 1
           fi
           echo "All invariants passed."

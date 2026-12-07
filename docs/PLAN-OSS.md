@@ -16,10 +16,11 @@ Büyüme ekseni “daha çok araç” değil: **ölçülmüş tek doğru cevap +
 
 | Kapı | Durum | Kanıt |
 | --- | --- | --- |
-| Yönlendirme / kural / atıf / bütçe | ✅ | KALITE.md, bench/report.md |
+| Yönlendirme / kural / atıf / bütçe | ✅ | KALITE.md, bench/report.md (ÖLÇÜLDÜ) |
 | Gecikme p95 ≪ 400 ms | ✅ | ~22 ms (ÖLÇÜLDÜ, stdio) |
-| As-of / mülga / SAYI_UYUSMUYOR / MCP annotations | ✅ / ~ | PLAN-BURO A1–A2, ADR-007/008 |
-| İçtihat Recall@5 ≥ %85 | ❌ | %50,1 — `ara` deneysel (KALITE) |
+| As-of / mülga / SAYI_UYUSMUYOR | ✅ / ~ | PLAN-BURO A1–A2, ADR-007/008 |
+| MCP annotations (`title`, readOnly…) | ✅ | `server.ts`, `gate.test.ts` (BELGE) |
+| İçtihat Recall@5 ≥ %85 | ❌ | %50,1 — `ara` deneysel (KALITE, ÖLÇÜLDÜ) |
 | Temyiz zinciri eşleşmesi | ~ | BAM hedefli toplama gerekli |
 | **Korpus bütünlük kapısı (npm/CI)** | bu PR | boş DB yayınını keser |
 | Soğuk başlangıç regresyon kapısı | bu PR | `coldStart.test.ts` (varsayılan 15 s) |
@@ -31,8 +32,8 @@ Büyüme ekseni “daha çok araç” değil: **ölçülmüş tek doğru cevap +
 
 - [x] `korpusKontrol` (`acilis` / `fixture` / `yayin`) — `packages/mcp-server/src/korpusKontrol.ts`
 - [x] CLI + `index.ts` açılışta `acilis` (isteğe bağlı `HUKUK_KORPUS_PROFIL=yayin`)
-- [x] `build-npm.ts` → `yayin` tabanı (14 mevzuat / 5k madde / ≥200 karar / graf tabloları)
-- [x] CI: fixture golden kimlikler (`pnpm check:korpus --profil fixture`)
+- [x] `build-npm.ts` → `yayin` tabanı (BELGE: `korpusKontrol` `TABAN.yayin` — 14 mevzuat / 5k madde / ≥200 karar / graf ≥1 satır)
+- [x] CI: fixture golden kimlikler + boş DB smoke
 - [x] Soğuk başlangıç regresyon kapısı (`packages/mcp-server/test/coldStart.test.ts`)
 - [x] `docs/PAYLASIM.md` (ADR-006 referansı)
 - [ ] README ölçüm tablosu script üretimi
@@ -44,8 +45,10 @@ doldurma, uzman `teyit` kapanışı, paket &lt;25 MB koruması.
 
 ### Faz 2 — Korpus / Recall
 
-Bağımsız etiketli Recall@5 ≥ %70 ara hedef → ≥ %85; SGK arama altın seti (T-505);
-embedding yalnız +5 Recall@10 kapısıyla (ADR-004).
+Bağımsız etiketli Recall@5 ≥ %70 ara hedef → ≥ %85; SGK arama altın seti (T-505).
+Embedding yalnız ADR-004/008’deki **tüm** kapılarla:
+Recall@10 ≥ +5 puan (yalın FTS+köprü tabanına göre), bozulmuş BAM / yanlış daire oranı
+artmaz, p95 ek maliyet &lt; 50 ms, paket &lt; 25 MB sıkıştırılmış.
 
 ### Faz 3 — Keşif döngüsü
 
@@ -60,7 +63,8 @@ Yanlış-yanıt issue → altın set; good-first-issue ontoloji; RAKİPLER+bench
 ## 3. Bilinçli dışarıda
 
 Sorgu LLM’si; araç şişirme; AGPL kopya; ADR-001 üstü kazıma; sqlite-vec; 72 GB yerel
-korpus varsayımı; ölçümsüz rakip gecikme iddiası; fixture skorunu gerçek kalite saymak.
+korpus varsayımı; ölçümsüz rakip gecikme iddiası; fixture skorunu gerçek kalite saymak;
+`outputSchema` tools/list’te (token şişmesi — `gate.test.ts`).
 
 ## 4. Sıradaki işler
 
@@ -69,7 +73,3 @@ korpus varsayımı; ölçümsüz rakip gecikme iddiası; fixture skorunu gerçek
 3. BAM hedefli toplama + bozma cezası doğrulama (canlı korpus)
 4. Korpus büyüt + bağımsız Recall etiketi
 5. Demo 30 sn kanıt + README ölçüm otomasyonu
-
-> Boşluk taraması ([Scan OSS plan gaps](bc-c3a6da40-bad6-5972-a804-372109d032a0)): golden-hash /
-> EN README / PAYLASIM / cold-start kapısı bu PR’da kapatıldı. `outputSchema` tools/list’te
-> bilinçli yok (`gate.test.ts`). BAM eşleşme oranı canlı korpus işi.

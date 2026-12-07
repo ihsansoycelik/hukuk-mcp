@@ -6,6 +6,7 @@ import { existsSync, mkdirSync, unlinkSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { spawnSync } from "node:child_process";
+import { DatabaseSync } from "node:sqlite";
 import test from "node:test";
 import { FIXTURE_KIMLIKLER, korpusKontrol } from "../src/korpusKontrol.ts";
 
@@ -31,6 +32,21 @@ test("boş dosya acilis profilinde reddedilir", () => {
   assert.equal(r.ok, false);
   assert.ok(r.hatalar.some((h) => /boyut|bayt/i.test(h)));
   unlinkSync(bos);
+});
+
+test("karar tablosu olmayan DB acilis'te reddedilir (Corpus ctor hizası)", () => {
+  mkdirSync(TMP, { recursive: true });
+  const yol = join(TMP, "semasiz.db");
+  if (existsSync(yol)) unlinkSync(yol);
+  const db = new DatabaseSync(yol);
+  db.exec("CREATE TABLE meta (k TEXT PRIMARY KEY, v TEXT NOT NULL); CREATE TABLE dugum (id TEXT PRIMARY KEY);");
+  db.prepare("INSERT INTO meta (k,v) VALUES ('surum','v-test')").run();
+  db.prepare("INSERT INTO dugum (id) VALUES ('t/x')").run();
+  db.close();
+  const r = korpusKontrol(yol, "acilis");
+  assert.equal(r.ok, false);
+  assert.ok(r.hatalar.some((h) => /karar/.test(h)), r.hatalar.join("; "));
+  unlinkSync(yol);
 });
 
 test("olmayan yol reddedilir", () => {

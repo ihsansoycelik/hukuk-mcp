@@ -2,9 +2,9 @@
  * Korpus bütünlük kontrolü — boş/eksik DB ile "çalışıyor gibi" yayınlanmayı keser.
  *
  * Üç profil:
- *   acilis  — sunucu açılışı: dosya açılır mı, sürüm/temel tablolar var mı
- *   fixture — CI fixture.db: küçük ama sözleşmeli satır tabanları
- *   yayin   — npm/mcpb paketi: gerçek korpus tabanları (README ölçeği alt sınırı)
+ *   acilis  — sunucu açılışı: Corpus'un ihtiyaç duyduğu şema + sürüm
+ *   fixture — CI fixture.db: küçük ama sözleşmeli satır tabanları + golden kimlikler
+ *   yayin   — npm/mcpb paketi: gerçek korpus tabanları (BELGE: bu dosyadaki TABAN.yayin)
  *
  * Satır sayıları + meta.surum bir özet üretir; fixture için sabit kimlikler de doğrulanır.
  */
@@ -27,6 +27,8 @@ export interface KorpusSayim {
   madde_degisiklik: number;
   karar_atif: number | null;
   ust_inceleme: number | null;
+  /** Şema varlığı — satır sayısı 0 olsa bile tablo mevcut olabilir. */
+  tablolar: Record<string, boolean>;
 }
 
 export interface KorpusKontrolSonuc {
@@ -46,13 +48,30 @@ interface Taban {
   kart: number;
   kural_parametre: number;
   madde_degisiklik: number;
+  /** Corpus ctor `karar` tablosu yoksa throw eder; açılışta en az bunlar. */
+  zorunluTablolar: string[];
+  /** Graf tabloları zorunluysa en az bu kadar satır (boş tablo = build-graph kaçmış). */
+  grafMinSatir: number;
   karar_atifZorunlu: boolean;
   ust_incelemeZorunlu: boolean;
   surumZorunlu: boolean;
 }
 
+const BOS_TABLOLAR: Record<string, boolean> = {
+  meta: false,
+  mevzuat: false,
+  dugum: false,
+  karar: false,
+  madde: false,
+  kart: false,
+  kural_parametre: false,
+  madde_degisiklik: false,
+  karar_atif: false,
+  ust_inceleme: false,
+};
+
 const TABAN: Record<KorpusProfil, Taban> = {
-  // Açılış: boş dosya / şemasız DB'yi reddet; küçük test DB'lerine izin ver.
+  // Açılış: boş/şemasız DB reddedilir. Corpus `karar` yoksa ctor'da patlar — burada yakala.
   acilis: {
     minBayt: 1,
     mevzuat: 0,
@@ -62,6 +81,8 @@ const TABAN: Record<KorpusProfil, Taban> = {
     kart: 0,
     kural_parametre: 0,
     madde_degisiklik: 0,
+    zorunluTablolar: ["meta", "dugum", "karar"],
+    grafMinSatir: 0,
     karar_atifZorunlu: false,
     ust_incelemeZorunlu: false,
     surumZorunlu: true,
@@ -75,12 +96,14 @@ const TABAN: Record<KorpusProfil, Taban> = {
     kart: 10,
     kural_parametre: 1,
     madde_degisiklik: 1,
+    zorunluTablolar: ["meta", "dugum", "karar", "madde", "karar_atif", "ust_inceleme"],
+    grafMinSatir: 1,
     karar_atifZorunlu: true,
     ust_incelemeZorunlu: true,
     surumZorunlu: true,
   },
-  // Yayın tabanı: ölçülmüş korpus ölçeğinin altına düşmeyi yayın kapısında yakala.
-  // (README: 14 kanun / 5.266 madde / 3.018 karar — burada bilinçli alt sınır.)
+  // Yayın tabanı (BELGE: packages/mcp-server/src/korpusKontrol.ts TABAN.yayin).
+  // README ölçülen sayılar ayrıdır (ÖLÇÜLDÜ); burası yayın kapısı alt sınırı.
   yayin: {
     minBayt: 1_000_000,
     mevzuat: 14,
@@ -90,6 +113,8 @@ const TABAN: Record<KorpusProfil, Taban> = {
     kart: 40,
     kural_parametre: 50,
     madde_degisiklik: 1,
+    zorunluTablolar: ["meta", "dugum", "karar", "madde", "karar_atif", "ust_inceleme"],
+    grafMinSatir: 1,
     karar_atifZorunlu: true,
     ust_incelemeZorunlu: true,
     surumZorunlu: true,
@@ -125,30 +150,35 @@ function metaSurum(db: DatabaseSync): string | null {
   return row?.v ?? null;
 }
 
+function bosSayim(yol: string, boyutBayt: number): KorpusSayim {
+  return {
+    yol,
+    boyutBayt,
+    surum: null,
+    mevzuat: 0,
+    madde: 0,
+    karar: 0,
+    dugum: 0,
+    kart: 0,
+    kural_parametre: 0,
+    madde_degisiklik: 0,
+    karar_atif: null,
+    ust_inceleme: null,
+    tablolar: { ...BOS_TABLOLAR },
+  };
+}
+
 export function korpusSay(yol: string): KorpusSayim {
   if (!existsSync(yol)) {
     throw new Error(`korpus dosyası yok: ${yol}`);
   }
   const boyutBayt = statSync(yol).size;
-  if (boyutBayt === 0) {
-    return {
-      yol,
-      boyutBayt: 0,
-      surum: null,
-      mevzuat: 0,
-      madde: 0,
-      karar: 0,
-      dugum: 0,
-      kart: 0,
-      kural_parametre: 0,
-      madde_degisiklik: 0,
-      karar_atif: null,
-      ust_inceleme: null,
-    };
-  }
+  if (boyutBayt === 0) return bosSayim(yol, 0);
   const db = new DatabaseSync(yol, { readOnly: true });
   try {
-    const sayTablo = (ad: string): number => (tabloVar(db, ad) ? say(db, `SELECT count(*) AS n FROM ${ad}`) : 0);
+    const tablolar: Record<string, boolean> = {};
+    for (const ad of Object.keys(BOS_TABLOLAR)) tablolar[ad] = tabloVar(db, ad);
+    const sayTablo = (ad: string): number => (tablolar[ad] ? say(db, `SELECT count(*) AS n FROM ${ad}`) : 0);
     return {
       yol,
       boyutBayt,
@@ -160,8 +190,9 @@ export function korpusSay(yol: string): KorpusSayim {
       kart: sayTablo("kart"),
       kural_parametre: sayTablo("kural_parametre"),
       madde_degisiklik: sayTablo("madde_degisiklik"),
-      karar_atif: tabloVar(db, "karar_atif") ? say(db, "SELECT count(*) AS n FROM karar_atif") : null,
-      ust_inceleme: tabloVar(db, "ust_inceleme") ? say(db, "SELECT count(*) AS n FROM ust_inceleme") : null,
+      karar_atif: tablolar.karar_atif ? say(db, "SELECT count(*) AS n FROM karar_atif") : null,
+      ust_inceleme: tablolar.ust_inceleme ? say(db, "SELECT count(*) AS n FROM ust_inceleme") : null,
+      tablolar,
     };
   } finally {
     db.close();
@@ -192,13 +223,21 @@ function fixtureKimlikHatalari(yol: string): string[] {
     if (surum !== FIXTURE_KIMLIKLER.surum) {
       hatalar.push(`fixture meta.surum beklenen=${FIXTURE_KIMLIKLER.surum} gelen=${surum ?? "yok"}`);
     }
-    for (const id of FIXTURE_KIMLIKLER.maddeler) {
-      const varMi = db.prepare("SELECT 1 AS v FROM madde WHERE id = ?").get(id) as { v: number } | undefined;
-      if (!varMi) hatalar.push(`fixture madde eksik: ${id}`);
+    if (!tabloVar(db, "madde")) {
+      hatalar.push("fixture madde tablosu yok");
+    } else {
+      for (const id of FIXTURE_KIMLIKLER.maddeler) {
+        const varMi = db.prepare("SELECT 1 AS v FROM madde WHERE id = ?").get(id) as { v: number } | undefined;
+        if (!varMi) hatalar.push(`fixture madde eksik: ${id}`);
+      }
     }
-    for (const id of FIXTURE_KIMLIKLER.kararlar) {
-      const varMi = db.prepare("SELECT 1 AS v FROM karar WHERE id = ?").get(id) as { v: number } | undefined;
-      if (!varMi) hatalar.push(`fixture karar eksik: ${id}`);
+    if (!tabloVar(db, "karar")) {
+      hatalar.push("fixture karar tablosu yok");
+    } else {
+      for (const id of FIXTURE_KIMLIKLER.kararlar) {
+        const varMi = db.prepare("SELECT 1 AS v FROM karar WHERE id = ?").get(id) as { v: number } | undefined;
+        if (!varMi) hatalar.push(`fixture karar eksik: ${id}`);
+      }
     }
   } finally {
     db.close();
@@ -212,20 +251,7 @@ export function korpusKontrol(yol: string, profil: KorpusProfil): KorpusKontrolS
     return {
       ok: false,
       profil,
-      sayim: {
-        yol,
-        boyutBayt: 0,
-        surum: null,
-        mevzuat: 0,
-        madde: 0,
-        karar: 0,
-        dugum: 0,
-        kart: 0,
-        kural_parametre: 0,
-        madde_degisiklik: 0,
-        karar_atif: null,
-        ust_inceleme: null,
-      },
+      sayim: bosSayim(yol, 0),
       ozetHash: "yok",
       hatalar: [`korpus dosyası yok: ${yol}`],
     };
@@ -238,20 +264,7 @@ export function korpusKontrol(yol: string, profil: KorpusProfil): KorpusKontrolS
     return {
       ok: false,
       profil,
-      sayim: {
-        yol,
-        boyutBayt: existsSync(yol) ? statSync(yol).size : 0,
-        surum: null,
-        mevzuat: 0,
-        madde: 0,
-        karar: 0,
-        dugum: 0,
-        kart: 0,
-        kural_parametre: 0,
-        madde_degisiklik: 0,
-        karar_atif: null,
-        ust_inceleme: null,
-      },
+      sayim: bosSayim(yol, existsSync(yol) ? statSync(yol).size : 0),
       ozetHash: "yok",
       hatalar: [`korpus açılamadı: ${err instanceof Error ? err.message : String(err)}`],
     };
@@ -262,6 +275,9 @@ export function korpusKontrol(yol: string, profil: KorpusProfil): KorpusKontrolS
     hatalar.push(`dosya boyutu ${sayim.boyutBayt} < ${t.minBayt} bayt (${profil})`);
   }
   if (t.surumZorunlu && !sayim.surum) hatalar.push("meta.surum yok");
+  for (const ad of t.zorunluTablolar) {
+    if (!sayim.tablolar[ad]) hatalar.push(`zorunlu tablo yok: ${ad} (${profil})`);
+  }
   const alanlar: Array<keyof Taban & keyof KorpusSayim> = [
     "mevzuat",
     "madde",
@@ -278,8 +294,18 @@ export function korpusKontrol(yol: string, profil: KorpusProfil): KorpusKontrolS
       hatalar.push(`${a} ${val} < ${min} (${profil})`);
     }
   }
-  if (t.karar_atifZorunlu && sayim.karar_atif === null) hatalar.push("karar_atif tablosu yok");
-  if (t.ust_incelemeZorunlu && sayim.ust_inceleme === null) hatalar.push("ust_inceleme tablosu yok");
+  if (t.karar_atifZorunlu) {
+    if (sayim.karar_atif === null) hatalar.push("karar_atif tablosu yok");
+    else if (sayim.karar_atif < t.grafMinSatir) {
+      hatalar.push(`karar_atif ${sayim.karar_atif} < ${t.grafMinSatir} (${profil})`);
+    }
+  }
+  if (t.ust_incelemeZorunlu) {
+    if (sayim.ust_inceleme === null) hatalar.push("ust_inceleme tablosu yok");
+    else if (sayim.ust_inceleme < t.grafMinSatir) {
+      hatalar.push(`ust_inceleme ${sayim.ust_inceleme} < ${t.grafMinSatir} (${profil})`);
+    }
+  }
   if (profil === "fixture" && sayim.boyutBayt > 0) {
     hatalar.push(...fixtureKimlikHatalari(yol));
   }

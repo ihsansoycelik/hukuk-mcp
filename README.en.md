@@ -6,9 +6,12 @@ Turkish **consumer law** and **social security (SGK)** as an MCP server. Describ
 situation; get rights, deadlines, competent authority, and cited articles in **one call**.
 
 Runs offline. No generative LLM on the query path. Deadlines and money thresholds come
-from a dated rule engine. Corpus is shipped in the package (14 statutes, 5k+ articles,
-thousands of Yargıtay/BAM decisions — see the Turkish [README](README.md) for measured
-counts).
+from a dated rule engine. The npm package ships a compiled SQLite corpus.
+
+**Publish gate (BELGE:** `packages/mcp-server/src/korpusKontrol.ts` `TABAN.yayin`**):**
+≥14 statutes, ≥5 000 articles, ≥200 decisions, non-empty citation/appeal graph tables.
+**Current measured package contents (ÖLÇÜLDÜ):** see the Turkish [README](README.md)
+(e.g. 14 statutes / 5 266 articles / 3 018 decisions as of 26 Nov 2026).
 
 ```bash
 npx -y hukuk-mcp
@@ -17,16 +20,17 @@ npx -y hukuk-mcp
 ## Why this exists
 
 Most Turkish-law MCP servers fetch live documents and expose many search tools. This one
-**compiles once, answers locally**: five tools, a token budget, and deterministic rules
-(limitation periods, consumer arbitration thresholds, mediation prerequisites, SGK
-timelines). Citations resolve to ids that exist in the database (`m:6502/11`, `k:ygt-…`).
+**compiles once, answers locally**: **5 tools (BELGE:** MCP server surface**)**, a token
+budget, and deterministic rules (limitation periods, consumer arbitration thresholds,
+mediation prerequisites, SGK timelines). Citations resolve to ids that exist in the
+database (`m:6502/11`, `k:ygt-…`).
 
 Measured numbers and competitor notes (Turkish): [docs/RAKIPLER.md](docs/RAKIPLER.md),
 [bench/report.md](bench/report.md). Open-source roadmap: [docs/PLAN-OSS.md](docs/PLAN-OSS.md).
 
 ## Install
 
-Node.js 22.13+.
+Node.js **≥22.13 (BELGE:** `package.json` `engines`)**.
 
 ```bash
 claude mcp add hukuk -- npx -y hukuk-mcp
@@ -42,8 +46,8 @@ Other clients (Cursor, Claude Desktop, VS Code, Windsurf):
 }
 ```
 
-HTTP: `npx -y hukuk-mcp --http 8787` → `http://127.0.0.1:8787/mcp` (POST only). Put TLS
-and access control in front if you expose it.
+HTTP: `npx -y hukuk-mcp --http 8787` → `http://127.0.0.1:8787/mcp` (POST only; default
+port **8787 BELGE:** `cli.ts`). Put TLS and access control in front if you expose it.
 
 ## Tools
 
