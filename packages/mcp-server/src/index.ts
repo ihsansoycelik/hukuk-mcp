@@ -10,11 +10,14 @@
  */
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
 import { corpusPort, kuralPort } from "./adapters.ts";
+import { korpusKontrolVeyaCik } from "./korpusKontrol.ts";
 import { olusturSunucu } from "./server.ts";
 
 const DB = process.env.HUKUK_DB ?? "data/build/hukuk.db";
 
 async function main(): Promise<void> {
+  const profil = process.env.HUKUK_KORPUS_PROFIL === "yayin" ? "yayin" : "acilis";
+  korpusKontrolVeyaCik(DB, profil);
   const corpus = corpusPort(DB);
   const kural = await kuralPort(DB);
   const sunucu = olusturSunucu(corpus, kural);

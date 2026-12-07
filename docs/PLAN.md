@@ -6,6 +6,7 @@
 > [`docs/PLAN-BURO.md`](PLAN-BURO.md). Profil sözleşmesi: [ADR-007](adr/ADR-007-buro-profili.md).
 > Türk hukuku bağlamsal doğruluk kapısı: [`docs/PLAN-TR.md`](PLAN-TR.md) ·
 > [ADR-008](adr/ADR-008-tr-baglam-kapisi.md).
+> Açık kaynak keşif + dağıtım bütünlüğü: [`docs/PLAN-OSS.md`](PLAN-OSS.md).
 
 ## 1. Amaç, ilkeler ve başarı ölçütleri
 

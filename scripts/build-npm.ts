@@ -16,10 +16,10 @@
  *     data/hukuk.db            compiled corpus (read-only SQLite)
  */
 import { build } from "esbuild";
-import { DatabaseSync } from "node:sqlite";
 import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { korpusKontrolVeyaCik } from "../packages/mcp-server/src/korpusKontrol.ts";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const OUT = join(ROOT, "dist-npm");
@@ -31,15 +31,8 @@ if (!existsSync(DB)) {
   process.exit(1);
 }
 
-{
-  const kontrol = new DatabaseSync(DB, { readOnly: true });
-  const var_ = kontrol.prepare("SELECT 1 AS v FROM sqlite_master WHERE name = 'karar_atif'").get();
-  kontrol.close();
-  if (!var_) {
-    process.stderr.write(`karar_atif tablosu yok: ${DB}\nGraf adımı çalışmamış. Önce: node scripts/build-graph.ts (ya da pnpm build:data)\n`);
-    process.exit(1);
-  }
-}
+// Yayın paketine boş/küçük/grafsız korpus girmesin (PLAN-OSS Faz 0).
+korpusKontrolVeyaCik(DB, "yayin");
 
 rmSync(OUT, { recursive: true, force: true });
 mkdirSync(join(OUT, "dist"), { recursive: true });

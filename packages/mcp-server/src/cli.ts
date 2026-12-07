@@ -16,6 +16,7 @@ import { fileURLToPath } from "node:url";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
 import { StreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/streamableHttp.js";
 import { corpusPort, kuralPort } from "./adapters.ts";
+import { korpusKontrolVeyaCik } from "./korpusKontrol.ts";
 import { olusturSunucu } from "./server.ts";
 
 declare const __HUKUK_VERSION__: string | undefined;
@@ -145,6 +146,10 @@ if (args.includes("--help") || args.includes("-h")) {
     process.stderr.write(`[hukuk-mcp] korpus bulunamadı: ${db}\nHUKUK_DB ile yol verin veya npm paketini kullanın (npx -y hukuk-mcp).\n`);
     process.exit(1);
   }
+  // Boş/şemasız DB sessizce kırık sunucu üretmesin (Faz 0 / PLAN-OSS).
+  // HUKUK_KORPUS_PROFIL=yayin ile npm paket tabanları da açılışta zorunlu kılınabilir.
+  const profil = process.env.HUKUK_KORPUS_PROFIL === "yayin" ? "yayin" : "acilis";
+  korpusKontrolVeyaCik(db, profil);
   const i = args.indexOf("--http");
   const sonraki = i >= 0 ? args[i + 1] : undefined;
   const port = Number(sonraki && !sonraki.startsWith("-") ? sonraki : (process.env.PORT ?? 8787));
