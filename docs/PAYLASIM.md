@@ -12,6 +12,7 @@ node --no-warnings packages/mcp-server/test/make-fixture.ts data/build/fixture.d
 export HUKUK_DB=data/build/fixture.db   # / hukuk.db
 export DEMO_TOKEN=$(openssl rand -base64 24 | tr '+/' '-_' | tr -d '=')   # 16–64: [A-Za-z0-9_-]
 export PORT=8099
+export HOST=127.0.0.1   # açıkça loopback; ortamda HOST=0.0.0.0 varsa onu ez
 pnpm demo
 ```
 
@@ -35,12 +36,16 @@ Amaç: bir kişiye telefonundan göstermek. Kalıcı marka / SEO yok.
 
 Amaç: sabit bir deneme adresi. Hâlâ listelenmez; robots/`noindex` durur.
 
-1. TLS’i ters vekilde sonlandırın (Caddy, nginx, Cloudflare). Uygulama HTTP’yi
-   `127.0.0.1` üzerinde dinlemeye devam eder (`HOST=127.0.0.1`).
+1. TLS’i ters vekilde sonlandırın (Caddy, nginx, Cloudflare). Uygulamayı
+   `HOST=127.0.0.1` ile başlatın (önkoşullardaki gibi açıkça set edin).
 2. Vekil yalnızca `/<token>/…` yolunu upstream’e iletsin; kökü reddedin veya sabit
    404 verin.
 3. `DEMO_TOKEN` ortam değişkeninde kalsın; repoya ve issue’lara yazılmasın.
-4. IP başına 12 istek/dk zaten kodda; ek WAF isteğe bağlıdır, ADR değildir.
+4. IP başına 12 istek/dk sınırı kodda uygulanır ve istemci `CF-Connecting-IP`
+   başlığına güvenir (`packages/demo/src/server.ts`). Vekil, istemcinin gönderdiği
+   `CF-Connecting-IP` / `X-Forwarded-For` değerlerini **silmeli veya üzerine yazmalı**;
+   aksi halde hız sınırı aşılabilir. Dışa açık dağıtımda ek WAF ancak bundan sonra
+   isteğe bağlıdır.
 
 Kimlik doğrulama (şifre/OAuth) bu belgenin kapsamı dışındadır — eklenirse yeni ADR.
 

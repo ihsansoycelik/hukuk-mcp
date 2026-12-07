@@ -41,8 +41,10 @@ test(`soğuk başlangıç (spawn→tools/list) ≤ ${TAVAN_MS} ms`, async () => 
   const client = new Client({ name: "cold-start", version: "0" }, { capabilities: {} });
   const t0 = performance.now();
   try {
-    await client.connect(transport, { timeout: TAVAN_MS + 5_000 });
-    const { tools } = await client.listTools();
+    const istekTimeout = TAVAN_MS + 5_000;
+    await client.connect(transport, { timeout: istekTimeout });
+    // connect timeout alone does not bound tools/list — hang after init must still fail.
+    const { tools } = await client.listTools(undefined, { timeout: istekTimeout });
     const ms = performance.now() - t0;
     console.log(`# soğuk başlangıç: ${ms.toFixed(1)} ms (tavan ${TAVAN_MS})`);
     assert.equal(tools.length, 5, "tools/list 5 araç dönmeli");
