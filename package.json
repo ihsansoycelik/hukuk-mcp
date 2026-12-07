@@ -17,6 +17,7 @@
     "kabul": "./scripts/kabul-testi.sh",
     "demo": "node packages/demo/src/index.ts",
     "check": "pnpm typecheck && pnpm test && pnpm kabul",
+    "check:korpus": "node --no-warnings scripts/check-korpus.ts",
     "build:npm": "node scripts/build-npm.ts",
     "collect:kararlar": "python3 pipeline/collect/bedesten.py",
     "eval": "node --no-warnings eval/run.ts --db data/build/hukuk.db && node --no-warnings eval/variants.ts"

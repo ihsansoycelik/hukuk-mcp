@@ -97,7 +97,8 @@ Kira, iş hukuku (kıdem, ihbar), ceza ve aile hukuku kapsam dışıdır. Sunucu
 - Yanıt korpus tarihine kadar geçerlidir.
 
 Ölçümler ve nasıl üretildikleri: [eval/README.md](eval/README.md). Benzer projelerle karşılaştırma:
-[docs/RAKIPLER.md](docs/RAKIPLER.md).
+[docs/RAKIPLER.md](docs/RAKIPLER.md). Açık kaynak yol haritası: [docs/PLAN-OSS.md](docs/PLAN-OSS.md).
+English summary: [README.en.md](README.en.md).
 
 ## Gizlilik
 

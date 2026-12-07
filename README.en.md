@@ -1,0 +1,69 @@
+# hukuk-mcp
+
+[![npm](https://img.shields.io/npm/v/hukuk-mcp)](https://www.npmjs.com/package/hukuk-mcp) [![license](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
+
+Turkish **consumer law** and **social security (SGK)** as an MCP server. Describe a
+situation; get rights, deadlines, competent authority, and cited articles in **one call**.
+
+Runs offline. No generative LLM on the query path. Deadlines and money thresholds come
+from a dated rule engine. Corpus is shipped in the package (14 statutes, 5k+ articles,
+thousands of Yargıtay/BAM decisions — see the Turkish [README](README.md) for measured
+counts).
+
+```bash
+npx -y hukuk-mcp
+```
+
+## Why this exists
+
+Most Turkish-law MCP servers fetch live documents and expose many search tools. This one
+**compiles once, answers locally**: five tools, a token budget, and deterministic rules
+(limitation periods, consumer arbitration thresholds, mediation prerequisites, SGK
+timelines). Citations resolve to ids that exist in the database (`m:6502/11`, `k:ygt-…`).
+
+Measured numbers and competitor notes (Turkish): [docs/RAKIPLER.md](docs/RAKIPLER.md),
+[bench/report.md](bench/report.md). Open-source roadmap: [docs/PLAN-OSS.md](docs/PLAN-OSS.md).
+
+## Install
+
+Node.js 22.13+.
+
+```bash
+claude mcp add hukuk -- npx -y hukuk-mcp
+```
+
+Other clients (Cursor, Claude Desktop, VS Code, Windsurf):
+
+```json
+{
+  "mcpServers": {
+    "hukuk": { "command": "npx", "args": ["-y", "hukuk-mcp"] }
+  }
+}
+```
+
+HTTP: `npx -y hukuk-mcp --http 8787` → `http://127.0.0.1:8787/mcp` (POST only). Put TLS
+and access control in front if you expose it.
+
+## Tools
+
+| Tool | Role |
+| --- | --- |
+| `hukuk_sor` | One-shot card: summary, rules, rights, roadmap, missing facts, sample decisions |
+| `derinles` | Open an id (`m:6502/11`, `k:…`, `t/…`) |
+| `ara` | Search decisions (court/year filters) |
+| `hesapla` | Run one deadline / threshold / venue rule |
+| `dogrula` | Check statute and decision citations against the corpus |
+
+All read-only. Scope is consumer + SGK; rent, labour (severance), crime, family are out of
+scope — the server says so instead of inventing a topic.
+
+## Limits
+
+Not legal advice. Corpus is not the entire case law. Some rule parameters are marked
+`[teyit bekliyor]` until a lawyer reviews them. Full decision texts are not stored; official
+URLs are. Answers are valid as-of the corpus date.
+
+## License
+
+Code: MIT. Corpus: [DATA-LICENSE.md](DATA-LICENSE.md). Contributing: [CONTRIBUTING.md](CONTRIBUTING.md).

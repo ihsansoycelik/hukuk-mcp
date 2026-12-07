@@ -26,6 +26,9 @@ jobs:
       - name: Build test fixture DB
         run: node --no-warnings packages/mcp-server/test/make-fixture.ts data/build/fixture.db
 
+      - name: Corpus integrity (fixture golden)
+        run: node --no-warnings scripts/check-korpus.ts --profil fixture data/build/fixture.db
+
       - name: Typecheck
         run: pnpm typecheck
 
@@ -45,6 +48,11 @@ jobs:
           fi
           if grep -rn "fetch(\|axios" packages/mcp-server/src packages/retrieval/src; then
             echo "FAIL: network call found in query path"
+            exit 1
+          fi
+          # Empty/corrupt corpus must never ship (PLAN-OSS Faz 0).
+          if ! grep -q "korpusKontrol" packages/mcp-server/src/cli.ts; then
+            echo "FAIL: cli.ts must call korpusKontrol before serving"
             exit 1
           fi
           echo "All invariants passed."
