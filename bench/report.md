@@ -2,14 +2,14 @@
 
 > Bu rapor `bench/` altındaki harness tarafından üretilir. Her hücrenin kaynağı **ÖLÇÜLDÜ / BELGE / TAHMİN** olarak işaretlenmiştir. Rakip gecikmesi ölçülmemiştir; modellenen süreler TAHMİN'dir.
 
-- Rapor üretimi: 2026-10-22T19:31:31.387Z
+- Rapor üretimi: 2026-12-07T18:31:02.668Z
 - Tokenizer: `gpt-tokenizer/encode (cl100k_base)` (sunucunun bütçede kullandığı tokenizer'ın aynısı)
-- Tip kontrolü: **yeşil (0 hata)** (`node_modules/.bin/tsc --noEmit -p tsconfig.json`, 2026-10-22T19:29:58.433Z)
-- Sunucu commit: `1667a4f` · Node `v26.10.0`
-- Anlık görüntü: sunucu `index.ts#92e163be70c1b68c`, 7 kaynak dosya hash'lendi, db#14a61ecb1abadda6 (repo'da git yok; bu yüzden commit yerine içerik hash'i kaydediliyor)
-- Ölçüm: hukuk_sor × 20 tekrar, taşıma `stdio (StdioClientTransport)`, sunucu `<repo>/packages/mcp-server/src/index.ts`
-- Ölçülen veritabanı: `<repo>/data/build/hukuk.db` (18.6 MB) · ölçüm anı: 2026-10-22T19:30:46.402Z
-- Korpus sürümü: `v20261022.436046465` · 14 mevzuat · 5266 madde · 239 karar · 65 düğüm · 49 kart · 58 parametre satırı
+- Tip kontrolü: **yeşil (0 hata)** (`node_modules/.bin/tsc --noEmit -p tsconfig.json`, 2026-12-07T18:30:28.420Z)
+- Sunucu commit: `fcd1d3a` · Node `v22.23.4`
+- Anlık görüntü: sunucu `index.ts#c005529bfb1c5037`, 16 kaynak dosya hash'lendi, db#2592900e07275cac (repo'da git yok; bu yüzden commit yerine içerik hash'i kaydediliyor)
+- Ölçüm: hukuk_sor × 20 tekrar, taşıma `stdio (StdioClientTransport)`, sunucu `/home/ubuntu/code/lab/hukuk-mcp/packages/mcp-server/src/index.ts`
+- Ölçülen veritabanı: `/home/ubuntu/code/lab/hukuk-mcp/data/build/hukuk.db` (54.1 MB) · ölçüm anı: 2026-12-07T18:30:00.651Z
+- Korpus sürümü: `v20261126.168861017` · 14 mevzuat · 5266 madde · 3018 karar · 65 düğüm · 49 kart · 58 parametre satırı
 
 ## 1. Her tur ödenen sabit maliyet (araç tanımları)
 
@@ -17,7 +17,7 @@ Araç tanımları modelin her turunda yeniden gönderilir. Aşağıdaki tablo `t
 
 | yüzey | araç | tanım token | kanıt | not |
 | --- | --- | --- | --- | --- |
-| **hukuk-mcp (bu sunucu)** | 5 | **885** | ÖLÇÜLDÜ | gerçek tools/list payload'ı |
+| **hukuk-mcp (bu sunucu)** | 5 | **1125** | ÖLÇÜLDÜ | gerçek tools/list payload'ı |
 | afsozer/dayanak — core profil | 11 | 713 | BELGE | belgelenen parametrelerden kuruldu, açıklama yok |
 | afsozer/dayanak — full profil (47 araç) | 47 | 3053 | KARIŞIK | araç sayısı belgeli, şemalar varsayım |
 | saidsurucu/yargi-mcp (ayna: MCYBA/yargi-mcp) — 28 araç | 28 | 1820 | KARIŞIK | araç sayısı belgeli, şemalar varsayım |
@@ -28,10 +28,10 @@ Araç tanımları modelin her turunda yeniden gönderilir. Aşağıdaki tablo `t
 
 **Dürüst okuma (bu bölüm önemli).** Rakip şemaları **nesir açıklaması olmadan** kuruldu; gerçek payload daha büyüktür, yani o sütun bir **alt sınırdır**. Buna rağmen:
 
-- Bizim 5 aracımız **885 token** (ÖLÇÜLDÜ). dayanak'ın 11 core aracının **açıklamasız** şema alt sınırı **713 token** — yani çıplak şema karşılaştırmasında biz **1.24× daha pahalıyız**. "Az araç = her zaman az token" iddiası **yanlıştır**; araç başına açıklama maliyeti belirleyici.
-- dayanak core için **20.000 karakter** docstring bütçesi belgeliyor → ölçtüğümüz 3.35 karakter/token oranıyla ≈ **5970 token**. Şema + bu açıklama ≈ **6683 token** (TAHMİN); bu durumda biz **7.55× daha ucuzuz**.
-- 47 araçlı full profilin açıklamasız alt sınırı **3053 token** → biz **3.45× daha ucuzuz**; açıklamalar eklenince fark büyür.
-- Sonuç: avantajımız **araç sayısından** çok **tanım başına maliyet** ve **tur başına çağrı** sayısında. Kendi tanımlarımız kısaltıldı (1.200 → 885 token, ölçüldü); en büyük kalem `hukuk_sor` (334 token, toplamın ~%38'ü).
+- Bizim 5 aracımız **1125 token** (ÖLÇÜLDÜ). dayanak'ın 11 core aracının **açıklamasız** şema alt sınırı **713 token** — yani çıplak şema karşılaştırmasında biz **1.58× daha pahalıyız**. "Az araç = her zaman az token" iddiası **yanlıştır**; araç başına açıklama maliyeti belirleyici.
+- dayanak core için **20.000 karakter** docstring bütçesi belgeliyor → ölçtüğümüz 3.38 karakter/token oranıyla ≈ **5917 token**. Şema + bu açıklama ≈ **6630 token** (TAHMİN); bu durumda biz **5.89× daha ucuzuz**.
+- 47 araçlı full profilin açıklamasız alt sınırı **3053 token** → biz **2.71× daha ucuzuz**; açıklamalar eklenince fark büyür.
+- Sonuç: avantajımız **araç sayısından** çok **tanım başına maliyet** ve **tur başına çağrı** sayısında. Kendi tanımlarımız kısaltıldı (1.200 → 1125 token, ölçüldü); en büyük kalem `hukuk_sor` (353 token, toplamın ~%31'ü).
 
 Kaynak (docstring bütçesi): [dayanak MCP_CONTRACTS](https://github.com/afsozer/dayanak/blob/master/docs/MCP_CONTRACTS.md).
 
@@ -39,14 +39,14 @@ Kaynak (docstring bütçesi): [dayanak MCP_CONTRACTS](https://github.com/afsozer
 
 | yüzey | tanım token | tek yanıt token | ilk tur toplam | kanıt |
 | --- | --- | --- | --- | --- |
-| hukuk-mcp | 885 | 814 | **1699** | ÖLÇÜLDÜ |
-| dayanak core (11 araç), 4 çağrı | 713 | 4018 | 4731 | KARIŞIK |
-| dayanak core, iyimser 2 çağrı | 713 | 2009 | 2722 | KARIŞIK |
-| dayanak full (47 araç), 4 çağrı | 3053 | 4018 | 7071 | KARIŞIK |
+| hukuk-mcp | 1125 | 895 | **2020** | ÖLÇÜLDÜ |
+| dayanak core (11 araç), 4 çağrı | 713 | 6278 | 6991 | KARIŞIK |
+| dayanak core, iyimser 2 çağrı | 713 | 3139 | 3852 | KARIŞIK |
+| dayanak full (47 araç), 4 çağrı | 3053 | 6278 | 9331 | KARIŞIK |
 
-Oran (ilk tur toplamı, rakip/biz): core 4 çağrı **2.78×**, core iyimser 2 çağrı **1.60×**, full **4.16×**.
+Oran (ilk tur toplamı, rakip/biz): core 4 çağrı **3.46×**, core iyimser 2 çağrı **1.91×**, full **4.62×**.
 
-Taban yanıt token'ı 4018 (2 arama + 2 tam metin; tam metin medyanı 1074 token, kendi korpusumuzdan ÖLÇÜLDÜ). İyimser model tek arama + tek tam metin varsayar: 2009 token.
+Taban yanıt token'ı 6278 (2 arama + 2 tam metin; tam metin medyanı 2204 token, kendi korpusumuzdan ÖLÇÜLDÜ). İyimser model tek arama + tek tam metin varsayar: 3139 token.
 
 ## 2. Senaryo bazında
 
@@ -54,27 +54,27 @@ Her senaryo gerçekçi bir vatandaş sorusudur (`bench/scenarios.jsonl`). Bizim 
 
 | senaryo | biz çağrı (ÖLÇÜLDÜ) | biz yanıt tok (ÖLÇÜLDÜ) | biz p50 ms (ÖLÇÜLDÜ) | taban çağrı (TAHMİN) | taban tok (KARIŞIK) | taban ms (TAHMİN) | token oranı vs core | token oranı vs full | süre oranı (model/biz) |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| arac-sanziman | 1 | 1194 | 4.62 | 4 | 4018 | 3760 | 2.28× | 3.40× | 813.85× |
-| telefon-kapanma | 1 | 1085 | 5.27 | 4 | 4018 | 3760 | 2.40× | 3.59× | 713.47× |
-| koltuk-cayma | 1 | 1000 | 5.81 | 4 | 4018 | 3760 | 2.51× | 3.75× | 647.16× |
-| tesisat-yarim-is | 1 | 246 | 1.38 | 4 | 4018 | 3760 | 4.18× | 6.25× | 2724.64× |
-| depozito-odemiyor | 1 | 249 | 1.12 | 4 | 4018 | 3760 | 4.17× | 6.24× | 3357.14× |
-| kart-aidat | 1 | 814 | 2.5 | 4 | 4018 | 3760 | 2.78× | 4.16× | 1504.00× |
-| spor-salonu-uyelik | 1 | 495 | 2.98 | 4 | 4018 | 3760 | 3.43× | 5.12× | 1261.74× |
-| otel-iptal | 1 | 879 | 3.06 | 4 | 4018 | 3760 | 2.68× | 4.01× | 1228.76× |
-| ucus-rotar | 1 | 218 | 1.72 | 4 | 4018 | 3760 | 4.29× | 6.41× | 2186.05× |
-| ikinci-el-arac-motor | 1 | 1055 | 6.69 | 4 | 4018 | 3760 | 2.44× | 3.64× | 562.03× |
-| dogalgaz-fatura | 1 | 900 | 3.79 | 4 | 4018 | 3760 | 2.65× | 3.96× | 992.08× |
-| mobilya-gecikme | 1 | 241 | 1.9 | 4 | 4018 | 3760 | 4.20× | 6.28× | 1978.95× |
-| hakem-heyeti-sure | 1 | 888 | 6.31 | 4 | 4018 | 3760 | 2.67× | 3.99× | 595.88× |
-| kidem-tazminat | 1 | 232 | 3.74 | 4 | 4018 | 3760 | 4.24× | 6.33× | 1005.35× |
-| kredi-dosya-masrafi | 1 | 856 | 27.67 | 4 | 4018 | 3760 | 2.72× | 4.06× | 135.89× |
-| internet-hiz | 1 | 489 | 13.99 | 4 | 4018 | 3760 | 3.44× | 5.15× | 268.76× |
-| eticaret-kayip-kargo | 1 | 819 | 6.35 | 4 | 4018 | 3760 | 2.78× | 4.15× | 592.13× |
-| servis-aramizda | 1 | 1167 | 10.28 | 4 | 4018 | 3760 | 2.31× | 3.45× | 365.76× |
-| sgk-10-90-gun | 1 | 720 | 3.84 | 4 | 4018 | 3760 | 2.95× | 4.41× | 979.17× |
-| gss-prim-borcu | 1 | 478 | 3.81 | 4 | 4018 | 3760 | 3.47× | 5.19× | 986.88× |
-| issizlik-odenegi-700 | 1 | 682 | 3.34 | 4 | 4018 | 3760 | 3.02× | 4.51× | 1125.75× |
+| arac-sanziman | 1 | 1239 | 20.37 | 4 | 6278 | 3760 | 2.96× | 3.95× | 184.59× |
+| telefon-kapanma | 1 | 1045 | 15.71 | 4 | 6278 | 3760 | 3.22× | 4.30× | 239.34× |
+| koltuk-cayma | 1 | 1084 | 27.81 | 4 | 6278 | 3760 | 3.16× | 4.22× | 135.20× |
+| tesisat-yarim-is | 1 | 246 | 5.51 | 4 | 6278 | 3760 | 5.10× | 6.81× | 682.40× |
+| depozito-odemiyor | 1 | 249 | 5.28 | 4 | 6278 | 3760 | 5.09× | 6.79× | 712.12× |
+| kart-aidat | 1 | 834 | 14.98 | 4 | 6278 | 3760 | 3.57× | 4.76× | 251.00× |
+| spor-salonu-uyelik | 1 | 595 | 15.64 | 4 | 6278 | 3760 | 4.06× | 5.43× | 240.41× |
+| otel-iptal | 1 | 901 | 15.72 | 4 | 6278 | 3760 | 3.45× | 4.61× | 239.19× |
+| ucus-rotar | 1 | 218 | 7.57 | 4 | 6278 | 3760 | 5.21× | 6.95× | 496.70× |
+| ikinci-el-arac-motor | 1 | 1253 | 36.48 | 4 | 6278 | 3760 | 2.94× | 3.92× | 103.07× |
+| dogalgaz-fatura | 1 | 1023 | 39.51 | 4 | 6278 | 3760 | 3.25× | 4.34× | 95.17× |
+| mobilya-gecikme | 1 | 241 | 5.16 | 4 | 6278 | 3760 | 5.12× | 6.83× | 728.68× |
+| hakem-heyeti-sure | 1 | 911 | 16.85 | 4 | 6278 | 3760 | 3.43× | 4.58× | 223.15× |
+| kidem-tazminat | 1 | 232 | 4.96 | 4 | 6278 | 3760 | 5.15× | 6.88× | 758.06× |
+| kredi-dosya-masrafi | 1 | 947 | 14.75 | 4 | 6278 | 3760 | 3.37× | 4.50× | 254.92× |
+| internet-hiz | 1 | 705 | 31.95 | 4 | 6278 | 3760 | 3.82× | 5.10× | 117.68× |
+| eticaret-kayip-kargo | 1 | 839 | 14.77 | 4 | 6278 | 3760 | 3.56× | 4.75× | 254.57× |
+| servis-aramizda | 1 | 1376 | 31.83 | 4 | 6278 | 3760 | 2.80× | 3.73× | 118.13× |
+| sgk-10-90-gun | 1 | 895 | 19.7 | 4 | 6278 | 3760 | 3.46× | 4.62× | 190.86× |
+| gss-prim-borcu | 1 | 502 | 47.05 | 4 | 6278 | 3760 | 4.30× | 5.74× | 79.91× |
+| issizlik-odenegi-700 | 1 | 931 | 24.76 | 4 | 6278 | 3760 | 3.40× | 4.54× | 151.86× |
 
 **Gecikme oranı nasıl okunmalı.** Son sütun, modellenen canlı yolun (4 çağrı × 940 ms) bizim ölçülen p50'mize oranıdır. Oranı büyüten şey **ağ varsayımıdır**, ölçülmüş bir rakip değildir; bu yüzden sütun bir yarış iddiası değil, **mimari fark** göstergesidir (sorgu yolunda ağ yok).
 
@@ -82,18 +82,18 @@ Her senaryo gerçekçi bir vatandaş sorusudur (`bench/scenarios.jsonl`). Bizim 
 
 | araç | tanım token | pay |
 | --- | --- | --- |
-| `hukuk_sor` | 334 | %37.7 |
-| `derinles` | 145 | %16.4 |
-| `ara` | 198 | %22.4 |
-| `hesapla` | 116 | %13.1 |
-| `dogrula` | 90 | %10.2 |
+| `hukuk_sor` | 353 | %31.4 |
+| `derinles` | 189 | %16.8 |
+| `ara` | 234 | %20.8 |
+| `hesapla` | 136 | %12.1 |
+| `dogrula` | 211 | %18.8 |
 
-- Toplam tanım: **885 token / 5 araç** (ÖLÇÜLDÜ)
-- Soğuk başlangıç (spawn → ilk `tools/list`): **459.66 ms** (ÖLÇÜLDÜ)
-- `tools/list` gidiş-dönüşü: **6.38 ms** (ÖLÇÜLDÜ)
-- Yanıt token medyanı: **814**, en yüksek: **1266** (ÖLÇÜLDÜ)
-- Gecikme (kararlı hal, senaryo başına ilk çağrı hariç): p50 **4.3 ms**, p95 **21.64 ms** (yerel stdio; ÖLÇÜLDÜ)
-- Senaryo başına ilk çağrı: p50 **7.45 ms**, p95 **24.82 ms** (ÖLÇÜLDÜ)
+- Toplam tanım: **1125 token / 5 araç** (ÖLÇÜLDÜ)
+- Soğuk başlangıç (spawn → ilk `tools/list`): **1857.98 ms** (ÖLÇÜLDÜ)
+- `tools/list` gidiş-dönüşü: **16.48 ms** (ÖLÇÜLDÜ)
+- Yanıt token medyanı: **895**, en yüksek: **1467** (ÖLÇÜLDÜ)
+- Gecikme (kararlı hal, senaryo başına ilk çağrı hariç): p50 **17.8 ms**, p95 **46.4 ms** (yerel stdio; ÖLÇÜLDÜ)
+- Senaryo başına ilk çağrı: p50 **25.63 ms**, p95 **77.02 ms** (ÖLÇÜLDÜ)
 - Bütçeye uyum (`butce` alanına göre): **21/21** (ÖLÇÜLDÜ)
 
 Yapısal kontrol (ÖLÇÜLDÜ): 21 yanıtın **21**'inde çözümlenebilir atıf kimliği (`m:`, `k:`, `t/`, `s/`, `a:`), **16**'inde `YOL` (eylem yol haritası) bölümü bulundu.
@@ -101,7 +101,7 @@ Yapısal kontrol (ÖLÇÜLDÜ): 21 yanıtın **21**'inde çözümlenebilir atıf
 **Ölçüm tekrarı (ÖLÇÜLDÜ).** 3 koşu: p50 4.3 / 4.51 / 2.92 ms, p95 21.64 / 17.87 / 9.93 ms, soğuk başlangıç 459.66 / 652.72 / 775.66 ms. Kayıtlı ölçüm `measurements-hukuk-run1.json` (medyan p50).
 Sebep: Gerçek korpus (data/build/hukuk.db, surum v20261022.436046465) ile 3 koşu; medyan p50'li koşu (measurements-hukuk-run1.json) measurements.json olarak kaydedildi. Makine paylaşımlı. Ölçüm anındaki load average: `4.54, 3.95, 4.92` (8 CPU). Yani bu sayılar **alt sınır değil**, paylaşımlı bir makinede ölçülmüş gerçek değerlerdir.
 
-Bölüm bulunma sayıları: `DÜĞÜM` 16 · `ÖZET` 16 · `KURALLAR` 16 · `HAKLAR` 16 · `YOL` 16 · `EKSİK OLGULAR` 14 · `KARARLAR` 3 · `DERINLES` 16 · `NOT` 1
+Bölüm bulunma sayıları: `DÜĞÜM` 16 · `ÖZET` 16 · `KURALLAR` 16 · `HAKLAR` 16 · `YOL` 16 · `EKSİK OLGULAR` 14 · `KARARLAR` 10 · `DERINLES` 16 · `NOT` 1
 
 ### Korpus ve kapsam
 
@@ -111,14 +111,14 @@ _Satır sayıları rapor üretim anında okunur; ölçüm anındaki DB hash'i yu
 | --- | --- |
 | mevzuat | 14 |
 | madde | 5266 |
-| karar | 239 |
+| karar | 3018 |
 | dugum | 65 |
 | kart | 49 |
 | kural_parametre | 58 |
 
 **Kapsam (ÖLÇÜLDÜ):** 21 senaryonun **16**'i doğrudan yanıt üretti, **5**'i `BELİRSİZ DÜĞÜM` ("hangi konu?") netleştirmesi istedi, **0**'i `DUGUM_BULUNAMADI` fallback'ine düştü. Netleştirme ve fallback, ontoloji o konuyu tanımıyorsa **doğru** davranıştır (yanlış düğüme emin cevap vermekten iyidir) ama kapsam boşluğu olarak raporlanır.
 
-**Atıf çözümlenebilirliği (ÖLÇÜLDÜ):** yanıtlarda geçen **64** benzersiz kimliğin **64**'i ölçülen veritabanında bulundu.
+**Atıf çözümlenebilirliği (ÖLÇÜLDÜ):** yanıtlarda geçen **93** benzersiz kimliğin **93**'i ölçülen veritabanında bulundu.
 
 ## 4. Veritabanı karşılaştırması (aynı sunucu, farklı korpus)
 
@@ -126,9 +126,10 @@ Sunucu aynı; yalnızca `HUKUK_DB` değişiyor. Bu tablo, cevap kalitesinin kodd
 
 | veritabanı | yanıt | fallback | yanıt tok (p50) | p50 ms | p95 ms | ölçüm |
 | --- | --- | --- | --- | --- | --- | --- |
-| `bench/results/merged.db` | 15 | 3 | 221 | 6.22 | 21.8 | 2026-10-22T15:00:31.918Z |
-| `data/build/fixture.db` | 15 | 3 | 221 | 3.89 | 16.2 | 2026-10-22T14:59:48.242Z |
-| `data/build/hukuk.db` | 16 | 0 | 814 | 4.3 | 21.64 | 2026-10-22T19:30:46.402Z |
+| `<repo>/bench/results/merged.db` | 15 | 3 | 221 | 6.22 | 21.8 | 2026-10-22T15:00:31.918Z |
+| `<repo>/data/build/fixture.db` | 15 | 3 | 221 | 3.89 | 16.2 | 2026-10-22T14:59:48.242Z |
+| `<repo>/data/build/hukuk.db` | 16 | 0 | 814 | 2.92 | 9.93 | 2026-10-22T19:30:54.122Z |
+| `data/build/hukuk.db` | 16 | 0 | 895 | 17.8 | 46.4 | 2026-12-07T18:30:00.651Z |
 
 ## 5. Yöntem
 
@@ -143,7 +144,7 @@ Sunucu aynı; yalnızca `HUKUK_DB` değişiyor. Bu tablo, cevap kalitesinin kodd
 | arama başına sonuç | 5 | TAHMİN |
 | sonuç başına metadata | 80 token | TAHMİN |
 | snapshot/snippet | 360 karakter ≈ 107 token | BELGE (360 karakter) + ÖLÇÜLDÜ (token dönüşümü) |
-| tam karar metni | 1074 token (medyan) | ÖLÇÜLDÜ — kendi korpusumuz |
+| tam karar metni | 2204 token (medyan) | ÖLÇÜLDÜ — kendi korpusumuz |
 | sorgu başına çağrı (standart) | 4 | TAHMİN |
 | sorgu başına çağrı (iyimser) | 2 | TAHMİN |
 | canlı tur süresi | 900 ms | TAHMİN |
@@ -181,30 +182,30 @@ Tek komut: `node bench/bench.ts` (sırayla typecheck → measure → baseline �
 
 ## 8. Örnek yanıt (kırpılmış)
 
-**arac-sanziman** — 1194 token, 4.62 ms, bütçe içinde: evet
+**arac-sanziman** — 1239 token, 20.37 ms, bütçe içinde: evet
 
 ```text
-DÜĞÜM t/ayipli-mal/arac (güven 0.52) | kart v1 taslak | sürüm v20261022.436046465 ÖZET Satın aldığınız araçta teslimden sonra ortaya çıkan arıza ayıplı mal sayılabilir; bu durumda satıcıya karşı dört seçimlik haktan birini kullanabilirsiniz
+DÜĞÜM t/ayipli-mal/arac (güven 0.52) | kart v1 taslak | sürüm v20261126.168861017 NEDEN tetik: "araba", "otomobil", "şanzıman" ÖZET Satın aldığınız araçta teslimden sonra ortaya çıkan arıza ayıplı mal sayılabilir; bu durumda satıcıya karşı 
 ```
 
-**telefon-kapanma** — 1085 token, 5.27 ms, bütçe içinde: evet
+**telefon-kapanma** — 1045 token, 15.71 ms, bütçe içinde: evet
 
 ```text
-DÜĞÜM t/ayipli-mal/elektronik (güven 0.35) | kart v1 taslak | sürüm v20261022.436046465 ÖZET Telefon, bilgisayar veya televizyon gibi bir cihaz arızalandığında ayıplı mal hükümleri uygulanır; satıcıya karşı dört seçimlik hakkınız vardır [m:
+DÜĞÜM t/ayipli-mal/elektronik (güven 0.35) | kart v1 taslak | sürüm v20261126.168861017 NEDEN tetik: "telefon" ÖZET Telefon, bilgisayar veya televizyon gibi bir cihaz arızalandığında ayıplı mal hükümleri uygulanır; satıcıya karşı dört seçim
 ```
 
-**koltuk-cayma** — 1000 token, 5.81 ms, bütçe içinde: evet
+**koltuk-cayma** — 1084 token, 27.81 ms, bütçe içinde: evet
 
 ```text
-DÜĞÜM t/mesafeli-sozlesme/cayma-hakki (güven 0.32) | kart v1 taslak | sürüm v20261022.436046465 ÖZET İnternet, telefon veya posta yoluyla kurulan mesafeli sözleşmelerde, gerekçe göstermeden ve cezai şart ödemeden cayma hakkınız vardır [m:65
+DÜĞÜM t/mesafeli-sozlesme/cayma-hakki (güven 0.32) | kart v1 taslak | sürüm v20261126.168861017 NEDEN tetik: "internetten aldım", "cayma" ÖZET İnternet, telefon veya posta yoluyla kurulan mesafeli sözleşmelerde, gerekçe göstermeden ve cezai
 ```
 
-**tesisat-yarim-is** — 246 token, 1.38 ms, bütçe içinde: evet
+**tesisat-yarim-is** — 246 token, 5.51 ms, bütçe içinde: evet
 
 ```text
-BELİRSİZ DÜĞÜM | sürüm v20261022.436046465 HANGİ KONU? 1) t/ayipli-hizmet/tamir-servis (0.28) — Onarım sonrası arızanın devam etmesi, yeni hasar oluşması, parça takılmaması veya süresinde tamamlanmaması. 2) s/saglik/katilim-payi-iadesi (0.2
+BELİRSİZ DÜĞÜM | sürüm v20261126.168861017 HANGİ KONU? 1) t/ayipli-hizmet/tamir-servis (0.28) — Onarım sonrası arızanın devam etmesi, yeni hasar oluşması, parça takılmaması veya süresinde tamamlanmaması. 2) s/saglik/katilim-payi-iadesi (0.2
 ```
 
 ---
 
-Üretim: `node bench/report.ts` · Taban modeli: `bench/baseline.ts` · Senaryolar: `bench/scenarios.jsonl` (21 adet) · Rapor zamanı: 2026-10-22T19:31:31.449Z
+Üretim: `node bench/report.ts` · Taban modeli: `bench/baseline.ts` · Senaryolar: `bench/scenarios.jsonl` (21 adet) · Rapor zamanı: 2026-12-07T18:31:02.830Z
