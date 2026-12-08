@@ -1,0 +1,103 @@
+# Korpus izleme: her sabah Resmî Gazete fihristini tarar, izlenen kanunlara değen
+# bir kayıt varsa issue açar; son sürüm 45 günden eskiyse korpus yenileme issue'su açar.
+# PR'da yalnız tarama koşar (kaynağa erişim ve ayrıştırma çalışıyor mu), issue açmaz.
+name: Korpus izleme
+
+on:
+  schedule:
+    - cron: "30 4 * * *" # 07:30 TSİ
+  workflow_dispatch:
+    inputs:
+      tarih:
+        description: "YYYY-MM-DD (boş: dün ve bugün)"
+        required: false
+  pull_request:
+    paths:
+      - ".github/workflows/korpus-izle.yml"
+      - "pipeline/collect/rg.py"
+
+permissions:
+  contents: read
+
+env:
+  YAYIN: ${{ github.server_url }}/${{ github.repository }}/blob/main/docs/YAYIN.md
+
+jobs:
+  resmi-gazete:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Fihristi tara (1 istek/sn)
+        id: tara
+        env:
+          TARIH: ${{ inputs.tarih }}
+        run: |
+          set -uo pipefail
+          if [ -n "${TARIH:-}" ]; then
+            gunler="$TARIH"
+          else
+            gunler="$(TZ=Europe/Istanbul date -d yesterday +%F) $(TZ=Europe/Istanbul date +%F)"
+          fi
+          : > rg.jsonl
+          hata=0
+          for g in $gunler; do
+            if cikti=$(python3 pipeline/collect/rg.py --dry-run --tarih "$g"); then
+              tail -n1 <<<"$cikti" >> rg.jsonl
+              sed -n 2p <<<"$cikti" >> "$GITHUB_STEP_SUMMARY"
+            else
+              echo "::warning::Resmî Gazete $g: $(tail -n1 <<<"$cikti")"
+              hata=1
+            fi
+            sleep 1
+          done
+          echo "hata=$hata" >> "$GITHUB_OUTPUT"
+
+      - name: Eşleşme varsa issue aç
+        if: github.event_name != 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mevcut=$(gh issue list --repo "$GITHUB_REPOSITORY" --state all --label korpus --limit 300 --json title --jq '.[].title')
+          jq -c 'select(.eslesmeler | length > 0)' rg.jsonl | while read -r kayit; do
+            tarih=$(jq -r .tarih <<<"$kayit")
+            baslik="Resmî Gazete $tarih: izlenen mevzuata değen kayıt"
+            if grep -qxF "$baslik" <<<"$mevcut"; then continue; fi
+            govde=$(jq -r '
+              "[Resmî Gazete fihristi](\(.url)) izlenen kanunlara değen şu kayıtları içeriyor:\n\n"
+              + ([.eslesmeler[] | "- **\(if .kanun == "torba" then "torba kanun" else .kanun end)**: [\(.baslik)](\(.url))"] | join("\n"))
+              + "\n\nYapılacak: değişikliğin kartları, kural parametrelerini (`packages/rules/src/parametreler.ts` + `kural_parametre`) veya korpusu etkileyip etkilemediğine bak. Etkiliyorsa korpusu yeniden derleyip yeni sürüm çıkar ([docs/YAYIN.md](\($ENV.YAYIN))). Etkilemiyorsa kapat."
+            ' <<<"$kayit")
+            gh issue create --repo "$GITHUB_REPOSITORY" --title "$baslik" --label korpus --body "$govde"
+          done
+
+      - name: Kaynağa erişilemediyse başarısız ol
+        if: steps.tara.outputs.hata == '1'
+        run: exit 1
+
+  tazelik:
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - name: Son sürüm 45 günden eskiyse issue aç
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          read -r etiket tarih < <(gh release view --repo "$GITHUB_REPOSITORY" --json tagName,publishedAt --jq '.tagName + " " + .publishedAt')
+          gun=$(( ( $(date +%s) - $(date -d "$tarih" +%s) ) / 86400 ))
+          echo "Son sürüm $etiket, $gun gün önce." >> "$GITHUB_STEP_SUMMARY"
+          [ "$gun" -ge 45 ] || exit 0
+          baslik="Korpus yenileme zamanı"
+          if gh issue list --repo "$GITHUB_REPOSITORY" --state open --label korpus --json title --jq '.[].title' | grep -qxF "$baslik"; then exit 0; fi
+          gh issue create --repo "$GITHUB_REPOSITORY" --title "$baslik" --label korpus --body \
+            "Son sürüm ($etiket) $gun gün önce yayımlandı. Yeni Yargıtay/BAM kararları ve mevzuat değişiklikleri için korpusu yeniden derleyip yeni sürüm çıkar: [docs/YAYIN.md]($YAYIN)."

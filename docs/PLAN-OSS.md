@@ -24,7 +24,8 @@ Büyüme ekseni “daha çok araç” değil: **ölçülmüş tek doğru cevap +
 | Temyiz zinciri eşleşmesi | ~ | BAM hedefli toplama gerekli |
 | **Korpus bütünlük kapısı (npm/CI)** | bu PR | boş DB yayınını keser |
 | Soğuk başlangıç regresyon kapısı | bu PR | `coldStart.test.ts` (varsayılan 15 s) |
-| Keşif (EN README, PAYLASIM, demo GIF) | ~ | README.en.md + PAYLASIM.md; demo GIF yok |
+| Keşif (EN README, PAYLASIM, demo) | ✅ | README.en.md + PAYLASIM.md; `docs/demo.svg` gerçek çıktıdan (`scripts/demo-svg.ts`) |
+| Bakım ve tedarik zinciri | ✅ | `korpus-izle.yml` (RG + korpus yaşı), `codex-inceleme.yml`, `yayin.yml` (npm provenance + MCP Registry), Scorecard, Dependabot, SECURITY.md |
 
 ## 2. Fazlar
 

@@ -1,6 +1,6 @@
 # hukuk-mcp
 
-[![npm](https://img.shields.io/npm/v/hukuk-mcp)](https://www.npmjs.com/package/hukuk-mcp) [![license](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
+[![npm](https://img.shields.io/npm/v/hukuk-mcp)](https://www.npmjs.com/package/hukuk-mcp) [![npm downloads](https://img.shields.io/npm/dm/hukuk-mcp)](https://www.npmjs.com/package/hukuk-mcp) [![CI](https://github.com/ihsansoycelik/hukuk-mcp/actions/workflows/ci.yml/badge.svg)](https://github.com/ihsansoycelik/hukuk-mcp/actions/workflows/ci.yml) [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/ihsansoycelik/hukuk-mcp/badge)](https://scorecard.dev/viewer/?uri=github.com/ihsansoycelik/hukuk-mcp) [![license](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
 Turkish **consumer law** and **social security (SGK)** as an MCP server. Describe a
 situation; get rights, deadlines, competent authority, and cited articles in **one call**.
@@ -16,6 +16,10 @@ from a dated rule engine. The npm package ships a compiled SQLite corpus.
 ```bash
 npx -y hukuk-mcp
 ```
+
+![hukuk_sor answering a recurring gearbox defect in a new car, with cited articles](docs/demo.svg)
+
+Trimmed from real server output (`node scripts/demo-svg.ts`); the server answers in Turkish.
 
 ## Why this exists
 
@@ -71,3 +75,4 @@ URLs are. Answers are valid as-of the corpus date.
 ## License
 
 Code: MIT. Corpus: [DATA-LICENSE.md](DATA-LICENSE.md). Contributing: [CONTRIBUTING.md](CONTRIBUTING.md).
+Security reports: [SECURITY.md](SECURITY.md). Changes: [CHANGELOG.md](CHANGELOG.md).

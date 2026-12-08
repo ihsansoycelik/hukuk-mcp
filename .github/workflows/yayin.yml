@@ -1,0 +1,109 @@
+# Yayın: GitHub sürümü yayımlanınca npm paketi (provenance ile), .mcpb paketi ve
+# MCP Registry kaydı aynı commit'ten üretilir. Korpus (hukuk.db.gz) sürüme ek olarak
+# yüklenir; adımlar docs/YAYIN.md içinde.
+name: Yayın
+
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: yayin
+  cancel-in-progress: false
+
+jobs:
+  yayin:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write # .mcpb dosyasını sürüme eklemek için
+      id-token: write # npm trusted publishing + provenance, MCP Registry OIDC
+    env:
+      TAG: ${{ github.event.release.tag_name }}
+      MCPB_VERSION: 2.1.2
+      MCP_PUBLISHER_VERSION: v1.8.23
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.release.tag_name }}
+          persist-credentials: false
+
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "24" # npm >= 11.5.1: trusted publishing
+          cache: "pnpm"
+          registry-url: "https://registry.npmjs.org"
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Sürüm tutarlılığı (etiket = package.json = server.json)
+        run: |
+          set -euo pipefail
+          v="${TAG#v}"
+          jq -e --arg v "$v" '.version == $v' package.json >/dev/null \
+            || { echo "::error file=package.json::version $v değil"; exit 1; }
+          jq -e --arg v "$v" '.version == $v and all(.packages[]; .version == $v)' server.json >/dev/null \
+            || { echo "::error file=server.json::version $v değil"; exit 1; }
+
+      - name: Testler (fixture)
+        run: |
+          node --no-warnings packages/mcp-server/test/make-fixture.ts data/build/fixture.db
+          pnpm typecheck
+          pnpm test
+
+      - name: Korpusu sürümden indir
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --pattern hukuk.db.gz --dir data/build
+          gunzip -f data/build/hukuk.db.gz
+          echo "korpus sha256: \`$(sha256sum data/build/hukuk.db | cut -d' ' -f1)\`" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Kabul testi (gerçek korpus)
+        run: pnpm kabul
+
+      - name: npm paketini derle
+        run: node --no-warnings scripts/build-npm.ts
+
+      - name: Paket duman testi
+        run: test "$(node dist-npm/dist/index.js --version)" = "${TAG#v}"
+
+      - name: npm'e yayımla
+        working-directory: dist-npm
+        run: npm publish --provenance --access public
+
+      - name: .mcpb paketini sürüme ekle
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          npx -y "@anthropic-ai/mcpb@${MCPB_VERSION}" pack dist-npm hukuk-mcp.mcpb
+          gh release upload "$TAG" hukuk-mcp.mcpb --repo "$GITHUB_REPOSITORY" --clobber
+
+      - uses: sigstore/cosign-installer@6f9f17788090df1f26f669e9d70d6ae9567deba6 # v4.1.2
+
+      - name: mcp-publisher indir ve imzasını doğrula
+        run: |
+          set -euo pipefail
+          archive="mcp-publisher_linux_amd64.tar.gz"
+          base_url="https://github.com/modelcontextprotocol/registry/releases/download/${MCP_PUBLISHER_VERSION}"
+          curl --fail --location --silent --show-error --output "$archive" "$base_url/$archive"
+          curl --fail --location --silent --show-error --output "$archive.sigstore.json" "$base_url/$archive.sigstore.json"
+          cosign verify-blob \
+            --bundle "$archive.sigstore.json" \
+            --certificate-identity "https://github.com/modelcontextprotocol/registry/.github/workflows/release.yml@refs/tags/${MCP_PUBLISHER_VERSION}" \
+            --certificate-oidc-issuer "https://token.actions.githubusercontent.com" \
+            "$archive"
+          tar xzf "$archive" mcp-publisher
+          rm -f "$archive" "$archive.sigstore.json"
+
+      - name: MCP Registry'ye yayımla
+        run: |
+          ./mcp-publisher login github-oidc
+          ./mcp-publisher publish

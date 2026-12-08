@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="528" viewBox="0 0 900 528" role="img" aria-label="hukuk-mcp demo: Bayiden aldığım sıfır arabanın şanzımanı 3 ayda 4 kez arıza yaptı, paramı geri alabilir miyim?">
+<title>hukuk-mcp · hukuk_sor</title>
+<style>
+text{font:13.5px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;fill:#e6edf3}
+.soru{fill:#ffffff;font-weight:600}.baslik{fill:#7ee787;font-weight:700}.soluk{fill:#8b949e}
+.kimlik,.id{fill:#79c0ff}
+@keyframes s0{0%,0.00%{opacity:0}0.94%,96%{opacity:1}100%{opacity:0}}.s0{animation:s0 16s linear infinite}
+@keyframes s1{0%,8.75%{opacity:0}9.69%,96%{opacity:1}100%{opacity:0}}.s1{animation:s1 16s linear infinite}
+@keyframes s2{0%,10.13%{opacity:0}11.06%,96%{opacity:1}100%{opacity:0}}.s2{animation:s2 16s linear infinite}
+@keyframes s3{0%,11.50%{opacity:0}12.44%,96%{opacity:1}100%{opacity:0}}.s3{animation:s3 16s linear infinite}
+@keyframes s4{0%,12.88%{opacity:0}13.81%,96%{opacity:1}100%{opacity:0}}.s4{animation:s4 16s linear infinite}
+@keyframes s5{0%,14.25%{opacity:0}15.19%,96%{opacity:1}100%{opacity:0}}.s5{animation:s5 16s linear infinite}
+@keyframes s6{0%,15.63%{opacity:0}16.56%,96%{opacity:1}100%{opacity:0}}.s6{animation:s6 16s linear infinite}
+@keyframes s7{0%,17.00%{opacity:0}17.94%,96%{opacity:1}100%{opacity:0}}.s7{animation:s7 16s linear infinite}
+@keyframes s8{0%,18.38%{opacity:0}19.31%,96%{opacity:1}100%{opacity:0}}.s8{animation:s8 16s linear infinite}
+@keyframes s9{0%,19.75%{opacity:0}20.69%,96%{opacity:1}100%{opacity:0}}.s9{animation:s9 16s linear infinite}
+@keyframes s10{0%,21.13%{opacity:0}22.06%,96%{opacity:1}100%{opacity:0}}.s10{animation:s10 16s linear infinite}
+@keyframes s11{0%,22.50%{opacity:0}23.44%,96%{opacity:1}100%{opacity:0}}.s11{animation:s11 16s linear infinite}
+@keyframes s12{0%,23.88%{opacity:0}24.81%,96%{opacity:1}100%{opacity:0}}.s12{animation:s12 16s linear infinite}
+@keyframes s13{0%,25.25%{opacity:0}26.19%,96%{opacity:1}100%{opacity:0}}.s13{animation:s13 16s linear infinite}
+@keyframes s14{0%,26.63%{opacity:0}27.56%,96%{opacity:1}100%{opacity:0}}.s14{animation:s14 16s linear infinite}
+@keyframes s15{0%,28.00%{opacity:0}28.94%,96%{opacity:1}100%{opacity:0}}.s15{animation:s15 16s linear infinite}
+@keyframes s16{0%,29.37%{opacity:0}30.31%,96%{opacity:1}100%{opacity:0}}.s16{animation:s16 16s linear infinite}
+@keyframes s17{0%,30.75%{opacity:0}31.69%,96%{opacity:1}100%{opacity:0}}.s17{animation:s17 16s linear infinite}
+@keyframes s18{0%,32.13%{opacity:0}33.06%,96%{opacity:1}100%{opacity:0}}.s18{animation:s18 16s linear infinite}
+@keyframes s19{0%,33.50%{opacity:0}34.44%,96%{opacity:1}100%{opacity:0}}.s19{animation:s19 16s linear infinite}
+@media (prefers-reduced-motion:reduce){text{animation:none!important;opacity:1}}
+</style>
+<rect width="900" height="528" rx="10" fill="#0d1117"/>
+<circle cx="22" cy="20" r="6" fill="#ff5f57"/><circle cx="42" cy="20" r="6" fill="#febc2e"/><circle cx="62" cy="20" r="6" fill="#28c840"/>
+<text x="450" y="24" text-anchor="middle" class="soluk">npx -y hukuk-mcp</text>
+<text x="24" y="64" class="soluk s0" xml:space="preserve">hukuk_sor</text>
+<text x="24" y="86" class="soru s1" xml:space="preserve">&gt; Bayiden aldığım sıfır arabanın şanzımanı 3 ayda 4 kez arıza yaptı, paramı geri alabilir miyim?</text>
+<text x="24" y="108" class="soluk s2" xml:space="preserve">  tutar 250.000 TL · teslim 01.06.2026 · talep: iade</text>
+<text x="24" y="130" class="bos s3" xml:space="preserve"></text>
+<text x="24" y="152" class="baslik s4" xml:space="preserve">ÖZET</text>
+<text x="24" y="174" class="govde s5" xml:space="preserve">  Satın aldığınız araçta teslimden sonra ortaya çıkan arıza ayıplı mal sayılabilir; bu durumda satıcıya</text>
+<text x="24" y="196" class="govde s6" xml:space="preserve">  karşı dört seçimlik haktan birini kullanabilirsiniz <tspan class="id">[m:6502/11]</tspan>.</text>
+<text x="24" y="218" class="baslik s7" xml:space="preserve">KURALLAR</text>
+<text x="24" y="240" class="govde s8" xml:space="preserve">  gorevli_merci: tuketici_mahkemesi</text>
+<text x="24" y="262" class="govde s9" xml:space="preserve">  arabuluculuk_dava_sarti: gerekli</text>
+<text x="24" y="284" class="govde s10" xml:space="preserve">  ayip_zamanasimi: 01.06.2028</text>
+<text x="24" y="306" class="govde s11" xml:space="preserve">  harc_durumu: muaf</text>
+<text x="24" y="328" class="baslik s12" xml:space="preserve">YOL</text>
+<text x="24" y="350" class="govde s13" xml:space="preserve">  1) Satıcıya yazılı bildirim yapın ve dört haktan hangisini seçtiğinizi açıkça yazın <tspan class="id">[m:6502/11]</tspan></text>
+<text x="24" y="372" class="govde s14" xml:space="preserve">  2) Ücretsiz onarım veya değiştirme seçtiyseniz satıcının en fazla 30 iş günü vardır <tspan class="id">[m:6502/11]</tspan></text>
+<text x="24" y="394" class="govde s15" xml:space="preserve">  3) Bu süre dolduğunda diğer seçimlik haklarınıza geçebilirsiniz <tspan class="id">[m:6502/11]</tspan></text>
+<text x="24" y="416" class="baslik s16" xml:space="preserve">KARARLAR</text>
+<text x="24" y="438" class="kimlik s17" xml:space="preserve">  k:ygt-3hd-2020-5678-2021-6494 (3. Hukuk Dairesi, 14.06.2021, onama)</text>
+<text x="24" y="460" class="bos s18" xml:space="preserve"></text>
+<text x="24" y="482" class="soluk s19" xml:space="preserve">1202 token · tek çağrı · çevrimdışı · sorgu yolunda LLM yok</text>
+</svg>
