@@ -50,6 +50,13 @@ Claude Desktop için [Sürümler](https://github.com/ihsansoycelik/hukuk-mcp/rel
 HTTP üzerinden: `npx -y hukuk-mcp --http 8787` (`http://127.0.0.1:8787/mcp`, durumsuz, yalnız POST).
 Dışarı açacaksanız önüne TLS ve erişim katmanı koyun.
 
+## Kurmadan deneyin
+
+[![hukuk-mcp MCP server](https://glama.ai/mcp/servers/ihsansoycelik/hukuk-mcp/badges/card.svg)](https://glama.ai/mcp/servers/ihsansoycelik/hukuk-mcp)
+
+[Glama sayfasında](https://glama.ai/mcp/servers/ihsansoycelik/hukuk-mcp) araçları ve kalite puanını
+görebilir, sunucuyu [MCP Inspector](https://glama.ai/mcp/inspector) ile tarayıcıda deneyebilirsiniz.
+
 ## Araçlar
 
 | Araç | Ne yapar |

@@ -53,6 +53,13 @@ Other clients (Cursor, Claude Desktop, VS Code, Windsurf):
 HTTP: `npx -y hukuk-mcp --http 8787` → `http://127.0.0.1:8787/mcp` (POST only; default
 port **8787 BELGE:** `cli.ts`). Put TLS and access control in front if you expose it.
 
+## Try it without installing
+
+[![hukuk-mcp MCP server](https://glama.ai/mcp/servers/ihsansoycelik/hukuk-mcp/badges/card.svg)](https://glama.ai/mcp/servers/ihsansoycelik/hukuk-mcp)
+
+On [Glama](https://glama.ai/mcp/servers/ihsansoycelik/hukuk-mcp) you can browse the tools, check the
+quality score and test the server online with [MCP Inspector](https://glama.ai/mcp/inspector).
+
 ## Tools
 
 | Tool | Role |
