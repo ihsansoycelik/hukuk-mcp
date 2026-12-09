@@ -44,18 +44,18 @@ Resmi girişler (BELGE; tarih 2026-12-09):
 
 | Sinyal | Bugün | Anthropic eşiği (ör.) | OpenAI sinyali | Boşluk |
 | --- | --- | --- | --- | --- |
-| GitHub ★ / fork | **0 / 0** | (resmi sayfada ★ yok; ekosistem etkisi anlatılır) | “widely used” | Keşif sıfır |
-| npm indirme | **~546 / 30g**; **73 / 7g** (ÖLÇÜLDÜ) | **200.000** / ay birleşik | kullanım | ~370× aylık |
-| Dependent repos / packages | ~0 (TAHMİN; MCP runtime, kütüphane değil) | 500 repo **veya** 100 paket | ecosystem importance | Yok |
-| Dış katkıda bulunan (merged PR, 12 ay) | **0 gerçek dış** (cursoragent/bot + sahip) | **20 unique external** | active maintenance | 0 → 20 |
-| OpenSSF Criticality Score | ölçülmedi | **≥ 0.4** | — | Büyük olasılıkla altında (TAHMİN; genç + az bağımlı) |
-| OpenSSF Scorecard | Actions kaldırıldı; skor otomatik yenilenmiyor | kritiklik ≠ scorecard | güvenlik sinyali | Elle veya CI geri gelirse |
-| Lisans OSI | MIT | zorunlu | zorunlu | ✅ |
-| SECURITY.md / lockfile | var; yayın yerelde ([YAYIN.md](YAYIN.md)) | — | Codex Security adayı | ✅ yüzey; otomasyon zayıf |
-| CODE_OF_CONDUCT / GOVERNANCE / FUNDING | **yok** | başvuru kalitesi | maintainer maturity | Eksik |
-| Yaş | ~14 gün (ilk commit 2026-11-26) | GitHub hesap ≥2 yıl (kişi) | rolling review | Proje genç; hesap yaşı ayrı |
-| Teknik kalite kapıları | yönlendirme/atıf/bütçe/p95 ✅; Recall@5 ❌ | “önemli altyapı” hikâyesi | — | PLAN-OSS Faz 1–2 |
-| Başvuru paketi | [`BASVURU.md`](BASVURU.md) hazır | form + EN metin | Codex formu doldurulabilir | Gönderim Lead onayı |
+| GitHub ★ / fork | **0 / 0** (ÖLÇÜLDÜ) | resmi sayfada ★ eşiği yok (BELGE: [claude for oss](https://claude.com/contact-sales/claude-for-oss)); ekosistem etkisi anlatılır | “widely used” (BELGE: [Codex for OSS](https://developers.openai.com/community/codex-for-oss)) | Keşif sıfır |
+| npm indirme | **~546 / 30g**; **73 / 7g** (ÖLÇÜLDÜ) | **200.000** / ay birleşik (BELGE: aynı Anthropic sayfa) | kullanım (BELGE: Codex for OSS) | ~370× aylık |
+| Dependent repos / packages | ~0 (TAHMİN; MCP runtime, kütüphane değil) | 500 repo **veya** 100 paket (BELGE: Anthropic) | ecosystem importance (BELGE: Codex for OSS) | Yok |
+| Dış katkıda bulunan (merged PR, 12 ay) | **0 gerçek dış** (ÖLÇÜLDÜ; cursoragent/bot + sahip) | **20 unique external** (BELGE: Anthropic) | active maintenance (BELGE: Codex for OSS) | 0 → 20 |
+| OpenSSF Criticality Score | ölçülmedi | **≥ 0.4** (BELGE: Anthropic) | — | Büyük olasılıkla altında (TAHMİN; genç + az bağımlı) |
+| OpenSSF Scorecard | Actions kaldırıldı; skor otomatik yenilenmiyor (ÖLÇÜLDÜ: workflow yok) | kritiklik ≠ scorecard (BELGE: Anthropic kritiklik der) | güvenlik sinyali (TAHMİN) | Elle veya CI geri gelirse |
+| Lisans | kod MIT; korpus [`DATA-LICENSE.md`](../DATA-LICENSE.md) (BELGE) | OSI-onaylı lisans zorunlu (BELGE: Anthropic şartları özeti) | OSI / public repo (BELGE: Codex for OSS) | ✅ kod; korpus ayrı |
+| SECURITY.md / lockfile | var; yayın yerelde ([YAYIN.md](YAYIN.md)) (ÖLÇÜLDÜ) | — | Codex Security adayı (TAHMİN) | ✅ yüzey; otomasyon zayıf |
+| CODE_OF_CONDUCT / GOVERNANCE / FUNDING | **yok** (ÖLÇÜLDÜ) | başvuru kalitesi (TAHMİN) | maintainer maturity (TAHMİN) | Eksik |
+| Yaş | ~14 gün (ilk commit 2026-11-26) (ÖLÇÜLDÜ) | GitHub hesap ≥2 yıl, kişi (BELGE: Anthropic şart özeti) | rolling review (BELGE: Codex for OSS) | Proje genç; hesap yaşı ayrı |
+| Teknik kalite kapıları | yönlendirme/atıf/bütçe/p95 ✅; Recall@5 ❌ (ÖLÇÜLDÜ: KALITE) | “önemli altyapı” hikâyesi (TAHMİN) | — | PLAN-OSS Faz 1–2 |
+| Başvuru paketi | [`BASVURU.md`](BASVURU.md) hazır (ÖLÇÜLDÜ) | form + EN metin (BELGE: Anthropic ≤500 kelime) | Codex formu doldurulabilir (BELGE: BASVURU §1) | Gönderim Lead onayı |
 
 **Sonuç:** Sayısal maintainer track’e **hemen başvuru zayıf**. Gerçekçi yollar:
 
@@ -68,7 +68,7 @@ Resmi girişler (BELGE; tarih 2026-12-09):
 Grant incelemesi “bir Türkçe chatbot” aramaz. Anlatı şu omurga üzerinde olmalı:
 
 1. **Sorgu yolunda üretken LLM yok** — model halüsinasyonunu ürün yüzeyi yapmaz; korpus + kural.
-2. **Her cümle çözümlenebilir kimlik** — `[m:…]`, `[k:…]`; bench’te atıf çözümü N/N.
+2. **Her hukuki cümle çözümlenebilir kimlik** — `[m:…]`, `[k:…]`; bench’te atıf çözümü N/N.
 3. **Çevrimdışı / gizlilik** — soru dışarı gitmez; telemetri yok.
 4. **MCP standart yüzeyi** — Claude / Cursor / VS Code / Codex ile `npx -y hukuk-mcp`.
 5. **Ölçülmüş kalite** — yönlendirme, bütçe, gecikme kapıları; eksik Recall dürüstçe yazılı.
@@ -76,7 +76,8 @@ Grant incelemesi “bir Türkçe chatbot” aramaz. Anlatı şu omurga üzerinde
 
 Bu omurga Anthropic’in “quietly depends on” diline, OpenAI’nin “ecosystem importance”
 diline ve Mozilla’nın “human-scale / community” diline aynı anda oturur. **Uydurma
-yıldız / bot indirme / sahte PR** Anthropic şartlarında açıkça cezalandırılır (BELGE).
+yıldız / bot indirme / sahte PR** Anthropic şartlarında açıkça cezalandırılır
+(BELGE: program şartları / üçüncü taraf özetleri; başvuru öncesi resmi metni yeniden oku).
 
 ## 4. Profesyonel OSS yüzeyi (Faz G0 — 1–2 haftalık iş)
 
@@ -147,7 +148,7 @@ sahte aktivite üretme.
 
 | Öğe | Plan |
 | --- | --- |
-| Ne alınır | 6 ay Claude Ultra (BELGE) |
+| Ne alınır | 6 ay Claude Ultra (BELGE: [claude for oss](https://claude.com/contact-sales/claude-for-oss)) |
 | En erken ne zaman | G0 bitti + en az bir discretionary kanıt dosyası; veya 20 dış katkı / Criticality ≥0.4 |
 | Başvuru metni | §7.1 (≤500 kelime İngilizce) |
 | Risk | Cap (10k alıcı); genç proje “trivial” sayılabilir |
@@ -157,7 +158,7 @@ sahte aktivite üretme.
 
 | Öğe | Plan |
 | --- | --- |
-| Ne alınır | 6 ay ChatGPT Pro+Codex; koşullu Codex Security; Fund ile API kredisi (≤ $25k, BELGE) |
+| Ne alınır | 6 ay ChatGPT Pro+Codex; koşullu Codex Security; Fund ile API kredisi (≤ $25k, BELGE: [Codex for OSS](https://developers.openai.com/community/codex-for-oss), [Fund](https://openai.com/form/codex-open-source-fund/)) |
 | Form alanları | [`BASVURU.md`](BASVURU.md) §1 — serbest metin **yok**; README + About + bakım kanıtı kritik |
 | Uyum | Yerel yayın + `pnpm check`; Actions yok — krediyi **yerel/PR Codex incelemesine** bağla |
 | Ne **kullanılmaz** | Sorgu yolunda OpenAI çağrısı (değişmez 1) |
@@ -207,7 +208,7 @@ başına uzat; iki dosyada çelişen iddia olmasın. Omurga ekleri:
 
 - `BASVURU.md` §2 +: MCP + Claude Code plugin / `.mcpb`; “quietly depends on” = TR legal
   tool-use for agents without inventing statute numbers.
-- Proof: npm, Registry, Glama, benches, MIT, SECURITY.md (provenance/Actions iddiası yok).
+- Proof: npm, Registry, Glama, benches, MIT code + corpus per DATA-LICENSE.md, SECURITY.md (provenance/Actions iddiası yok).
 - Ask: Ultra for maintainer velocity — **not** in-server legal generation.
 
 ### 7.2 OpenAI Codex Fund
@@ -219,7 +220,7 @@ başına uzat; iki dosyada çelişen iddia olmasın. Omurga ekleri:
 
 - Product-community fit: consumer + SGK; citizens not lawyers.
 - Human judgment: expert `teyit` gate; no fake certainty.
-- Open: MIT corpus pipeline; rate-limited collection (ADR-001).
+- Open: MIT-licensed pipeline code; corpus licensing per DATA-LICENSE.md; rate-limited collection (ADR-001).
 - 12-month outcomes: Recall@5 gate, external contributors, clinic pilot.
 
 ## 8. Fazlar ve kapılar (özet takvim)
