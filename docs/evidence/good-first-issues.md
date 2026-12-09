@@ -1,7 +1,8 @@
 # Good first issue taslakları (10)
 
 GitHub Issues yazma yetkisi bu ajan oturumunda yok (`gh` salt okunur). Lead veya yetkili
-hesap bunları açıp `good first issue` + `help wanted` etiketlesin. Her madde tek PR’lık iş.
+hesap bunları açıp `good first issue` + `help wanted` etiketlesin. Çoğu madde tek PR’lık iş;
+aşağıda “yalnız issue” diye işaretlenenler hariç.
 
 Şablon: [`.github/ISSUE_TEMPLATE/good-first-issue.md`](../../.github/ISSUE_TEMPLATE/good-first-issue.md).
 
@@ -25,15 +26,16 @@ hesap bunları açıp `good first issue` + `help wanted` etiketlesin. Her madde 
 6. **README — Codex kurulum satırını doğrula**  
    README’deki Codex `config.toml` örneğini Codex dokümanıyla karşılaştır; kırıkysa düzelt.
 
-7. **Fixture — yeni tuzak sorusu önerisi**  
-   Alan dışı bir soruyu eval/yönlendirme altın setine aday olarak issue’da yaz; PR isteğe bağlı.
+7. **Fixture — yeni tuzak sorusu önerisi** *(yalnız issue)*  
+   Alan dışı bir soruyu eval/yönlendirme altın setine aday olarak issue’da yaz; kod PR’si yok.
 
 8. **PARAMETRE — kaynak URL’si boş mu?**  
    `packages/rules/src/parametreler.ts` içinde `kaynak_url` boş/şüpheli satırları listele
    (düzeltmeden); issue’ya tablo yapıştır.
 
 9. **demo.svg altyazı tutarlılığı**  
-   `docs/demo.svg` ile README örnek sorusunun aynı olduğunu kontrol et; sapma varsa issue.
+   `docs/demo.svg` ile README örnek sorusunun aynı olduğunu kontrol et; sapma varsa düzelt PR’si.
 
-10. **CONTRIBUTING — “ilk PR” kutusu**  
-    CONTRIBUTING’e “İlk PR’ınız: good-first-issues.md’den bir madde seçin” kutusu ekle.
+10. **SUPPORT — etiket sözlüğü örneği**  
+    `SUPPORT.md` etiket tablosuna bir satırlık “yeni katkımcıya hangi şablon” notu ekle
+    (anlam değişmeden netlik).

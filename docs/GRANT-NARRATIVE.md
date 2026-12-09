@@ -1,8 +1,8 @@
-# Grant narrative (English, copy-paste)
+# Grant narrative (English, copy-paste) — canonical
 
-> Source of truth for short forms: also [`BASVURU.md`](BASVURU.md) §2.
-> Expand or trim per program; do not invent metrics. Numbers must stay tagged
-> ÖLÇÜLDÜ / BELGE / TAHMİN in `PLAN-GRANT.md`.
+> **Canonical English application text.** `BASVURU.md` §2 points here; do not maintain
+> a second full English block. Expand or trim per program; do not invent metrics.
+> Numbers stay tagged ÖLÇÜLDÜ / BELGE / TAHMİN in `PLAN-GRANT.md`.
 
 ## Short (~200 words) — default
 
@@ -12,7 +12,8 @@ returns the relevant statute articles, rule-computed deadlines and monetary thre
 competent forum, a step-by-step path and example court decisions, all with resolvable
 citations (`m:6502/11`, `k:ygt-3hd-…`). No LLM is called at query time; the corpus (14 laws,
 5,266 articles, 3,018 Court of Cassation and appeals-court decisions) ships inside the npm
-package, p95 latency ≈ 22 ms (measured). Code is MIT; official texts follow
+package; local stdio steady-state p95 latency ≈ 22 ms (first calls excluded; measured in
+[bench/report.md](../bench/report.md)). Code is MIT; official texts follow
 [`DATA-LICENSE.md`](../DATA-LICENSE.md).
 
 **Why it matters.** Turkish-language legal material is scattered across government sites with

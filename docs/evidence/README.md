@@ -6,7 +6,7 @@ Kişisel veri, gerçek vaka, API anahtarı **yok**. Başvuru ekine konacak tarih
 | --- | --- |
 | `metrics-YYYY-MM.md` | Aylık ★, fork, npm, dış PR, criticality |
 | `good-first-issues.md` | GitHub’da açılacak / açılmış GFI taslakları |
-| `criticality-*.txt` | OpenSSF criticality_score ham çıktı (varsa) |
+| `criticality-*.txt` | Criticality koşu günlüğü (skor veya başarısızlık; skor yoksa ham skor beklemeyin) |
 
 Bağımlılık dürüstlüğü: bu paket bir **MCP runtime**’dır; npm “dependents” grafiği boş
 olabilir. Anlatıda “library with N dependents” iddiası kurulmaz (`PLAN-GRANT` G0.10).

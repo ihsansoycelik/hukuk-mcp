@@ -4,18 +4,26 @@ Tarih: 2026-12-09.
 
 ## Yöntem (BELGE)
 
-Resmî araç: [ossf/criticality_score](https://github.com/ossf/criticality_score).
-Örnek:
+Tercih edilen araç: Go binary —
+[ossf/criticality_score kurulum](https://github.com/ossf/criticality_score#installation).
 
 ```bash
-# GitHub token gerekir (genel okuma). Çıktıyı bu klasöre yazın; token commit edilmez.
-pipx run criticality-score --repo ihsansoycelik/hukuk-mcp > docs/evidence/criticality-2026-12.txt
+# Token commit edilmez. stderr de dosyaya yazılsın (2>&1).
+export GITHUB_AUTH_TOKEN="$(gh auth token)"   # veya PAT; echo / commit yok
+criticality_score \
+  --repo https://github.com/ihsansoycelik/hukuk-mcp \
+  > docs/evidence/criticality-YYYY-MM.txt 2>&1
 ```
 
-Anthropic eşiği: Criticality **≥ 0.4** (BELGE: Claude for Open Source sayfası).
+**Kullanmayın (kırık):** Python `criticality-score==1.0.8` — 2026-12-09 koşusunda
+`AttributeError: 'RateLimitOverview' object has no attribute 'core'` (ÖLÇÜLDÜ, araç stderr).
+PyGithub 2.11.0 ile birlikte kuruldu (`pip show PyGithub`); kök neden olarak 2.x API
+uyumsuzluğu **TAHMİN** (tam traceback: `criticality-2026-12.txt`).
+
+Anthropic eşiği: Criticality **≥ 0.4**
+(BELGE: [Claude for Open Source](https://claude.com/contact-sales/claude-for-oss)).
 
 ## Bu koşuda neden skor yok
 
-2026-12-09: Python `criticality-score==1.0.8` PyGithub 2.x ile çöküyor (`criticality-2026-12.txt`).
-Skor uydurulmadı. Lead Go binary ile yeniden koşmalı.
+Go binary bu ortamda yoktu; Python yolu çöktü. Skor uydurulmadı.
 Genç repo + 0 bağımlı + 0 dış katkı ile skorun 0.4 altında olması beklenir (TAHMİN).

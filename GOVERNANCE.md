@@ -19,7 +19,7 @@
 
 ## Issue ve PR yanıtı
 
-- Hedef: ilk yanıt **72 saat** içinde (iş günü; TAHMİN-SLA, ölçülünce güncellenir).
+- Hedef: ilk yanıt **72 saat** içinde (TAHMİN-SLA, ölçülünce güncellenir).
 - `yanlış veya eksik yanıt` şablonlu issue’lar kalite kapısına girer; uydurma düzeltme yok.
 - Bot / otomatik PR’lar insan incelemesi olmadan birleştirilmez.
 
@@ -30,7 +30,8 @@ npm paketi yerelde derlenir; sorgu yolunda LLM yoktur ve olmayacaktır.
 
 ## Davranış
 
-[`CODE_OF_CONDUCT.md`](CODE_OF_CONDUCT.md). İhlal bildirimi Lead’e (herkese açık issue değil).
+[`CODE_OF_CONDUCT.md`](CODE_OF_CONDUCT.md). İhlal bildirimi: CoC **Bildirim** bölümündeki
+özel kanal (profil e-postası); herkese açık issue değil.
 
 ## Değişiklik
 

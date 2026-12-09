@@ -23,7 +23,7 @@ Yanlış veya eksik bir araç yanıtı görürseniz:
 | --- | --- |
 | `good first issue` | Az kod; ontoloji / örnek cümle / çeviri |
 | `help wanted` | Maintainer yardım ister |
-| `yanlış-yanıt` | Kalite kapısına giden bildirim |
+| `yanit-kalitesi` | Kalite kapısına giden bildirim (yanlış-yanıt şablonu) |
 | `grant-story` | Başvuru / keşif kanıtı için izlenen iş |
 
 Hazır konu listesi: [`docs/evidence/good-first-issues.md`](docs/evidence/good-first-issues.md).

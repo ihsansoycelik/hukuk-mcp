@@ -43,9 +43,16 @@ ettiği her yerde geçerlidir (resmî e-posta, sosyal hesap, etkinlik temsili).
 
 ## Bildirim
 
-Taciz, istismar veya başka kabul edilemez davranışları, proje yöneticisine GitHub üzerinden
-bildirin: [@ihsansoycelik](https://github.com/ihsansoycelik). Güvenlik açıkları için
-[SECURITY.md](SECURITY.md) yolunu kullanın; CoC ihlali herkese açık issue olmamalıdır.
+CoC ihlali **herkese açık issue olmamalıdır**. Özel bildirim:
+
+1. [@ihsansoycelik](https://github.com/ihsansoycelik) GitHub profilinde görünen e-posta
+   adresine yazın (konu satırına `[hukuk-mcp CoC]` ekleyin), veya
+2. Profilde e-posta yoksa GitHub’ın
+   [abuse / policy bildirim](https://support.github.com/contact/report-abuse) kanalını kullanın
+   ve depo adını belirtin.
+
+Güvenlik açıkları için yalnız [SECURITY.md](SECURITY.md) (private advisory). CoC ile güvenlik
+formunu karıştırmayın.
 
 Tüm şikayetler hızla ve adil incelenir. Bildirimde bulunanın gizliliği gözetilir.
 

@@ -1,7 +1,7 @@
 # Yol haritası (90 gün, kamu)
 
 > Güncelleme: 2026-12-09. Ayrıntılı teknik planlar: `PLAN.md`, `PLAN-OSS.md`, `PLAN-GRANT.md`,
-> `PLAN-TR.md`, `PLAN-BURO.md`. Bu sayfa dışarıdan bakınca okunacak özetdir.
+> `PLAN-TR.md`, `PLAN-BURO.md`. Bu sayfa dışarıdan bakınca okunacak özettir.
 
 ## Türkçe
 

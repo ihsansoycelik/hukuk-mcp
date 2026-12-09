@@ -1,15 +1,23 @@
 # criticality_score — 2026-12-09 koşusu
 
-Araç: Python `criticality-score==1.0.8` (deprecated; Go sürümü öneriliyor).
-Komut: `criticality_score --repo https://github.com/ihsansoycelik/hukuk-mcp`
+Araç: Python criticality-score==1.0.8 (deprecated; Go önerilir).
+Komut: criticality_score --repo https://github.com/ihsansoycelik/hukuk-mcp
 Sonuç: skor üretilmedi.
 
-Hata (ÖLÇÜLDÜ, araç çıktısı): PyGithub 2.x ile `RateLimitOverview` uyumsuzluğu —
-`AttributeError: 'RateLimitOverview' object has no attribute 'core'`.
+pip show PyGithub (ÖLÇÜLDÜ):
+  Name: PyGithub
+  Version: 2.11.0
 
-Skor uydurulmadı. Anthropic eşiği ≥ 0.4 (BELGE). Bu depo için skorun eşiğin altında
-olması beklenir (TAHMİN: genç, 0 ★, 0 dış katkı).
+Traceback (ÖLÇÜLDÜ, araç stderr özeti):
+  File ".../criticality_score/run.py", line 576, in get_github_token_info
+    near_expiry = rate_limit.core.remaining < 50
+  AttributeError: 'RateLimitOverview' object has no attribute 'core'
 
-Sonraki deneme: Go binary —
-https://github.com/ossf/criticality_score#installation
-veya skor API’si güncellenince yeniden koş.
+Kök neden yorumu (TAHMİN): PyGithub 2.x RateLimitOverview API değişikliği ile
+deprecated Python criticality_score uyumsuzluğu.
+
+Skor uydurulmadı. Anthropic eşiği ≥ 0.4
+(BELGE: https://claude.com/contact-sales/claude-for-oss).
+Bu depo için skorun eşiğin altında olması beklenir (TAHMİN: genç, 0 ★, 0 dış katkı).
+
+Sonraki deneme: Go binary — https://github.com/ossf/criticality_score#installation

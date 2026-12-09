@@ -93,7 +93,7 @@ kapılara ek **yönetişim + keşif** listesi:
 | G0.5 | `SUPPORT.md` + issue şablonu / GFI listesi | `good first issue` şablon + `docs/evidence/good-first-issues.md` | [x] şablon; etiketleri GitHub’da Lead açar |
 | G0.6 | CHANGELOG disiplini + semver | her npm sürümünde kullanıcıya görünür not | [x] YAYIN.md zaten zorunlu kılıyor |
 | G0.7 | Tek sayfalık EN “Why this matters” | `docs/GRANT-NARRATIVE.md` | [x] |
-| G0.8 | Görünür demo kanıtı | 30 sn kayıt + `docs/demo.svg` | [ ] kayıt; SVG mevcut |
+| G0.8 | Görünür demo kanıtı | 30 sn kayıt + `docs/demo.svg` | README üstü — [ ] kayıt; SVG mevcut |
 | G0.9 | Criticality ölçümü | `docs/evidence/criticality-notes.md` | [~] yöntem yazıldı; skor Lead yerelde |
 | G0.10 | Bağımlılık grafiği dürüstlüğü | MCP runtime anlatısı | [x] evidence/README + GRANT-NARRATIVE |
 | G0.11 | `BASVURU.md` ile senkron | metrik tablosu | [x] evidence/metrics-2026-12.md |
@@ -198,11 +198,9 @@ sahte aktivite üretme.
 
 ## 7. Başvuru metni — kaynak ve uzantılar
 
-**Birincil EN metin (hazır):** [`BASVURU.md`](BASVURU.md) §2 (~200 kelime). Codex formu
-için §1. Demo storyboard: §3. Dizin listesi: §4.
-
-G0.7’de `docs/GRANT-NARRATIVE.md` açılacaksa `BASVURU.md` §2’yi **kopyalayıp** program
-başına uzat; iki dosyada çelişen iddia olmasın. Omurga ekleri:
+**Canonical EN metin:** [`GRANT-NARRATIVE.md`](GRANT-NARRATIVE.md). Codex formu için
+[`BASVURU.md`](BASVURU.md) §1; demo §3; dizin §4. `BASVURU` §2 yalnızca
+`GRANT-NARRATIVE`’e yönlendirir. Omurga ekleri:
 
 ### 7.1 Anthropic discretionary (≤500 words)
 
