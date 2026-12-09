@@ -1,0 +1,15 @@
+# criticality_score — 2026-12-09 koşusu
+
+Araç: Python `criticality-score==1.0.8` (deprecated; Go sürümü öneriliyor).
+Komut: `criticality_score --repo https://github.com/ihsansoycelik/hukuk-mcp`
+Sonuç: skor üretilmedi.
+
+Hata (ÖLÇÜLDÜ, araç çıktısı): PyGithub 2.x ile `RateLimitOverview` uyumsuzluğu —
+`AttributeError: 'RateLimitOverview' object has no attribute 'core'`.
+
+Skor uydurulmadı. Anthropic eşiği ≥ 0.4 (BELGE). Bu depo için skorun eşiğin altında
+olması beklenir (TAHMİN: genç, 0 ★, 0 dış katkı).
+
+Sonraki deneme: Go binary —
+https://github.com/ossf/criticality_score#installation
+veya skor API’si güncellenince yeniden koş.

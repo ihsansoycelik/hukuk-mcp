@@ -1,0 +1,12 @@
+# evidence/ — grant ve keşif kanıtı
+
+Kişisel veri, gerçek vaka, API anahtarı **yok**. Başvuru ekine konacak tarihli notlar burada.
+
+| Dosya | İçerik |
+| --- | --- |
+| `metrics-YYYY-MM.md` | Aylık ★, fork, npm, dış PR, criticality |
+| `good-first-issues.md` | GitHub’da açılacak / açılmış GFI taslakları |
+| `criticality-*.txt` | OpenSSF criticality_score ham çıktı (varsa) |
+
+Bağımlılık dürüstlüğü: bu paket bir **MCP runtime**’dır; npm “dependents” grafiği boş
+olabilir. Anlatıda “library with N dependents” iddiası kurulmaz (`PLAN-GRANT` G0.10).

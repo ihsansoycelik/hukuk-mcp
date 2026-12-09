@@ -86,17 +86,17 @@ kapılara ek **yönetişim + keşif** listesi:
 
 | # | İş | Çıktı | Kapı |
 | --- | --- | --- | --- |
-| G0.1 | Contributor Covenant `CODE_OF_CONDUCT.md` | davranış kuralları + iletişim | Dosya + README link |
-| G0.2 | `GOVERNANCE.md` | tek maintainer → ileride triage rolleri; karar ADR’de | Dosya |
-| G0.3 | `.github/FUNDING.yml` | GitHub Sponsors / Open Collective (hesap açılınca) | Dosya |
-| G0.4 | `docs/ROADMAP.md` (veya PLAN-OSS §4’ü EN özetle) | 90 günlük kamu yol haritası | EN + TR |
-| G0.5 | `SUPPORT.md` + issue etiketleri | `good first issue`, `help wanted`, `yanlış-yanıt`, `grant-story` | Etiket seti |
-| G0.6 | CHANGELOG disiplini + semver | her npm sürümünde kullanıcıya görünür not | YAYIN.md ile uyum |
-| G0.7 | Tek sayfalık EN “Why this matters” | `docs/GRANT-NARRATIVE.md` (aşağı §7 şablon) | Başvuru kopyala-yapıştır |
-| G0.8 | Görünür demo kanıtı | 30 sn kayıt + `docs/demo.svg` (PLAN-OSS Faz 3) | README üstü |
-| G0.9 | Criticality (+ isteğe bağlı Scorecard) ölçümü | skorları `docs/evidence/` altına | Script çıktısı tarihli |
-| G0.10 | Bağımlılık grafiği dürüstlüğü | dependents yoksa “library değil, MCP runtime” diye yaz | Anlatıda netlik |
-| G0.11 | `BASVURU.md` ile senkron | metrik tablosu + dizin listesi güncel | Çelişen sayı yok |
+| G0.1 | Contributor Covenant `CODE_OF_CONDUCT.md` | davranış kuralları + iletişim | [x] Dosya + README link |
+| G0.2 | `GOVERNANCE.md` | tek maintainer → ileride triage rolleri; karar ADR’de | [x] Dosya |
+| G0.3 | `.github/FUNDING.yml` | GitHub Sponsors (hesap açılınca düğme) | [x] Dosya |
+| G0.4 | `docs/ROADMAP.md` | 90 günlük kamu yol haritası | [x] EN + TR |
+| G0.5 | `SUPPORT.md` + issue şablonu / GFI listesi | `good first issue` şablon + `docs/evidence/good-first-issues.md` | [x] şablon; etiketleri GitHub’da Lead açar |
+| G0.6 | CHANGELOG disiplini + semver | her npm sürümünde kullanıcıya görünür not | [x] YAYIN.md zaten zorunlu kılıyor |
+| G0.7 | Tek sayfalık EN “Why this matters” | `docs/GRANT-NARRATIVE.md` | [x] |
+| G0.8 | Görünür demo kanıtı | 30 sn kayıt + `docs/demo.svg` | [ ] kayıt; SVG mevcut |
+| G0.9 | Criticality ölçümü | `docs/evidence/criticality-notes.md` | [~] yöntem yazıldı; skor Lead yerelde |
+| G0.10 | Bağımlılık grafiği dürüstlüğü | MCP runtime anlatısı | [x] evidence/README + GRANT-NARRATIVE |
+| G0.11 | `BASVURU.md` ile senkron | metrik tablosu | [x] evidence/metrics-2026-12.md |
 
 **Bilinçli dışarıda (G0):** kurumsal site yeniden yazımı, logo yarışması, kapsamı kira/iş’e
 şişirme (PLAN-TR P0 yeşil olmadan).
@@ -268,14 +268,14 @@ Sayıyı “hedefe yaklaştık” diye yuvarlama; ÖLÇÜLDÜ etiketi zorunlu.
 - “Grant aldık” iddiası olmadan ölçüm uydurma; alınca bile nakit/kredi ayrımını dürüst yaz.
 - Tek PR’da G0 + Recall + yeni hukuk alanı — hayır; en küçük değişiklik kuralı.
 
-## 11. Sıradaki somut işler (bu plandan sonraki PR’lar)
+## 11. Sıradaki somut işler
 
-1. G0 dosyaları: `CODE_OF_CONDUCT.md`, `GOVERNANCE.md`, `.github/FUNDING.yml`, `docs/ROADMAP.md`, `docs/evidence/README.md`
-2. Criticality skorunu ölçüp §2 + `BASVURU.md` §0 tablosuna yaz
-3. 10 `good first issue` aç (ontoloji / teyit / EN docs)
+1. ~~G0 dosyaları~~ (bu dilim: CoC, Governance, Funding, ROADMAP, SUPPORT, GRANT-NARRATIVE, evidence/)
+2. Criticality skorunu Lead yerelde ölçüp `docs/evidence/criticality-YYYY-MM.txt` ekle
+3. `docs/evidence/good-first-issues.md` maddelerini GitHub Issues olarak aç + etiketle
 4. Lead onayıyla **Codex for OSS** gönder (`BASVURU.md` §1 kontrol listesi)
 5. Demo 30 sn (`BASVURU.md` §3) + dizin kayıtları (`BASVURU.md` §4)
-6. Anthropic Claude for OSS (discretionary) — §2 metnini ≤500 kelimeye genişletip gönder
+6. Anthropic Claude for OSS (discretionary) — `GRANT-NARRATIVE.md` ile gönder
 7. Mozilla / bir sonraki civic çağrı takvimini `evidence/` altında izleme notu
 
 ## 12. Başarı tanımı

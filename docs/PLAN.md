@@ -9,6 +9,7 @@
 > Açık kaynak keşif + dağıtım bütünlüğü: [`docs/PLAN-OSS.md`](PLAN-OSS.md).
 > Grant / maintainer programı yeterliliği: [`docs/PLAN-GRANT.md`](PLAN-GRANT.md).
 > Hazır başvuru metni (Codex for OSS vb.): [`docs/BASVURU.md`](BASVURU.md).
+> Kamu yol haritası: [`docs/ROADMAP.md`](ROADMAP.md).
 
 ## 1. Amaç, ilkeler ve başarı ölçütleri
 
