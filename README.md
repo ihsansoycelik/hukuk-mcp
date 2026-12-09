@@ -2,7 +2,7 @@
 
 [![npm](https://img.shields.io/npm/v/hukuk-mcp)](https://www.npmjs.com/package/hukuk-mcp) [![npm indirme](https://img.shields.io/npm/dm/hukuk-mcp)](https://www.npmjs.com/package/hukuk-mcp) [![CI](https://github.com/ihsansoycelik/hukuk-mcp/actions/workflows/ci.yml/badge.svg)](https://github.com/ihsansoycelik/hukuk-mcp/actions/workflows/ci.yml) [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/ihsansoycelik/hukuk-mcp/badge)](https://scorecard.dev/viewer/?uri=github.com/ihsansoycelik/hukuk-mcp) [![license](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
-Türk tüketici hukuku ve SGK için MCP sunucusu. Olayı anlatırsınız; haklarınızı, sürelerinizi,
+**Turkish law MCP server** (Türk hukuku MCP sunucusu): tüketici hukuku ve SGK için MCP sunucusu. Olayı anlatırsınız; haklarınızı, sürelerinizi,
 başvurulacak merciyi ve kaynak maddeleri tek yanıtta döner.
 
 Çevrimdışı çalışır, sorgu sırasında LLM çağırmaz. Süreler ve parasal sınırlar kural motoruyla

@@ -71,14 +71,15 @@ const pkg = {
   name: "hukuk-mcp",
   version: rootPkg.version,
   description:
-    "Türk hukukunu vatandaşa çeviren MCP sunucusu: tüketici hukuku ve SGK. Kaynaklı, süreleri kuralla hesaplanmış, tek çağrılık yanıt. LLM'siz, çevrimdışı.",
+    "Turkish law MCP server (Türk hukuku MCP sunucusu): consumer law (6502) and SGK social security. Cited answers, rule-computed deadlines, offline, no LLM on the query path. Tüketici hukuku ve SGK.",
   type: "module",
   bin: { "hukuk-mcp": "dist/index.js" },
   files: ["dist", "data", "cards", "tuketici.yaml", "sgk.yaml", "README.md", "LICENSE", "DATA-LICENSE.md"],
   engines: { node: ">=22.13" },
   keywords: [
-    "mcp", "model-context-protocol", "turkish-law", "türk-hukuku", "tüketici", "tuketici-hukuku",
-    "sgk", "6502", "legal", "claude", "mcp-server",
+    "mcp", "mcp-server", "model-context-protocol", "turkish-law", "turkish-law-mcp", "turkey", "türkiye",
+    "türk-hukuku", "hukuk", "hukuk-mcp", "tüketici", "tuketici-hukuku", "consumer-law", "consumer-rights",
+    "sgk", "social-security", "6502", "yargitay", "legal", "legal-tech", "claude", "cursor", "ai-agents",
   ],
   license: "MIT",
   repository: { type: "git", url: "git+https://github.com/ihsansoycelik/hukuk-mcp.git" },

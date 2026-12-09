@@ -2,7 +2,7 @@
 
 [![npm](https://img.shields.io/npm/v/hukuk-mcp)](https://www.npmjs.com/package/hukuk-mcp) [![npm downloads](https://img.shields.io/npm/dm/hukuk-mcp)](https://www.npmjs.com/package/hukuk-mcp) [![CI](https://github.com/ihsansoycelik/hukuk-mcp/actions/workflows/ci.yml/badge.svg)](https://github.com/ihsansoycelik/hukuk-mcp/actions/workflows/ci.yml) [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/ihsansoycelik/hukuk-mcp/badge)](https://scorecard.dev/viewer/?uri=github.com/ihsansoycelik/hukuk-mcp) [![license](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
-Turkish **consumer law** and **social security (SGK)** as an MCP server. Describe a
+**Turkish law MCP server**: Turkish **consumer law** and **social security (SGK)** as an MCP server. Describe a
 situation; get rights, deadlines, competent authority, and cited articles in **one call**.
 
 Runs offline. No generative LLM on the query path. Deadlines and money thresholds come
