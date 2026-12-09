@@ -1,6 +1,6 @@
 # hukuk-mcp
 
-[![npm](https://img.shields.io/npm/v/hukuk-mcp)](https://www.npmjs.com/package/hukuk-mcp) [![license](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
+[![npm](https://img.shields.io/npm/v/hukuk-mcp)](https://www.npmjs.com/package/hukuk-mcp) [![npm indirme](https://img.shields.io/npm/dm/hukuk-mcp)](https://www.npmjs.com/package/hukuk-mcp) [![CI](https://github.com/ihsansoycelik/hukuk-mcp/actions/workflows/ci.yml/badge.svg)](https://github.com/ihsansoycelik/hukuk-mcp/actions/workflows/ci.yml) [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/ihsansoycelik/hukuk-mcp/badge)](https://scorecard.dev/viewer/?uri=github.com/ihsansoycelik/hukuk-mcp) [![license](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
 Türk tüketici hukuku ve SGK için MCP sunucusu. Olayı anlatırsınız; haklarınızı, sürelerinizi,
 başvurulacak merciyi ve kaynak maddeleri tek yanıtta döner.
@@ -12,6 +12,10 @@ hesaplanır. Korpus pakete gömülüdür: 14 kanun, 5.266 madde, 3.018 Yargıtay
 ```bash
 npx -y hukuk-mcp
 ```
+
+![hukuk_sor: sıfır araçta tekrarlayan şanzıman arızası için kaynaklı yanıt](docs/demo.svg)
+
+Demo gerçek sunucu çıktısından kısaltılmıştır: `node scripts/demo-svg.ts`.
 
 ## Kurulum
 
@@ -45,6 +49,13 @@ Claude Desktop için [Sürümler](https://github.com/ihsansoycelik/hukuk-mcp/rel
 
 HTTP üzerinden: `npx -y hukuk-mcp --http 8787` (`http://127.0.0.1:8787/mcp`, durumsuz, yalnız POST).
 Dışarı açacaksanız önüne TLS ve erişim katmanı koyun.
+
+## Kurmadan deneyin
+
+[![hukuk-mcp MCP server](https://glama.ai/mcp/servers/ihsansoycelik/hukuk-mcp/badges/card.svg)](https://glama.ai/mcp/servers/ihsansoycelik/hukuk-mcp)
+
+[Glama sayfasında](https://glama.ai/mcp/servers/ihsansoycelik/hukuk-mcp) araçları ve kalite puanını
+görebilir, sunucuyu [MCP Inspector](https://glama.ai/mcp/inspector) ile tarayıcıda deneyebilirsiniz.
 
 ## Araçlar
 
@@ -122,9 +133,11 @@ pnpm check                             # typecheck, testler, kabul testi
 
 Veri kaynakları: [mevzuat.gov.tr](https://www.mevzuat.gov.tr),
 [bedesten.adalet.gov.tr](https://bedesten.adalet.gov.tr), [resmigazete.gov.tr](https://www.resmigazete.gov.tr).
-Erişim kuralları [ADR-001](docs/adr/ADR-001-kaynak-erisim.md) içinde.
+Erişim kuralları [ADR-001](docs/adr/ADR-001-kaynak-erisim.md) içinde. Korpus her gün Resmî Gazete'ye
+karşı izlenir; yayın adımları [docs/YAYIN.md](docs/YAYIN.md) içinde.
 
 ## Lisans
 
 Kod MIT ([LICENSE](LICENSE)). Korpus için [DATA-LICENSE.md](DATA-LICENSE.md). Katkı:
-[CONTRIBUTING.md](CONTRIBUTING.md).
+[CONTRIBUTING.md](CONTRIBUTING.md). Güvenlik açığı bildirimi: [SECURITY.md](SECURITY.md).
+Değişiklikler: [CHANGELOG.md](CHANGELOG.md).

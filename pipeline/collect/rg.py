@@ -1,9 +1,11 @@
 #!/usr/bin/env python3
 """Resmî Gazete change watcher skeleton (PLAN-TR P2 / ADR-001).
 
-Lists daily RG issue metadata and records which of our tracked statute numbers
-appear in issue titles/summaries. Does **not** scrape full PDFs or bypass
-robots; 1 request/second, identifying UA, exponential backoff on 429.
+Lists daily RG issue items (``div.fihrist-item``) and records which of them touch
+a tracked statute, by "NNNN sayılı" reference or by statute name. Does **not**
+scrape full PDFs or bypass robots; 1 request/second, identifying UA, exponential
+backoff on 429. Text outside the item list (menus, the archive year selector)
+is ignored: the year selector lists 1921–2026 and would match 2004 every day.
 
 Tracked statutes (consumer + SGK core): 6502, 6098, 6100, 5510, 4447, 6325,
 3095, 2004, 7201.
@@ -39,31 +41,64 @@ RG_GUN = "https://www.resmigazete.gov.tr/fihrist?tarih={tarih}"
 
 IZLENEN = ("6502", "6098", "6100", "5510", "4447", "6325", "3095", "2004", "7201")
 
+# Item titles name the amended statute ("İcra ve İflas Kanunu ile ...") far more
+# often than its number; the number of an amending law is its own, not the target's.
+ADLAR: dict[str, tuple[str, ...]] = {
+    "6502": ("tüketici",),
+    "6098": ("borçlar kanunu",),
+    "6100": ("hukuk muhakemeleri",),
+    "5510": ("sosyal sigortalar", "genel sağlık sigortası", "sosyal güvenlik kurumu"),
+    "4447": ("işsizlik sigortası",),
+    "6325": ("arabuluculuk",),
+    "3095": ("kanuni faiz", "temerrüt faizi"),
+    "2004": ("icra ve iflas",),
+    "7201": ("tebligat",),
+}
+# Omnibus laws ("Bazı Kanunlarda Değişiklik") may amend any tracked statute.
+TORBA = ("bazı kanun",)
+
 _last = 0.0
 
 
-class _MetinCikarici(HTMLParser):
-    """Collect visible text from title-like tags; skip script/style."""
+class _FihristCikarici(HTMLParser):
+    """Collect the title and PDF link of each ``div.fihrist-item``; skip script/style."""
 
     def __init__(self) -> None:
         super().__init__()
         self._skip = 0
-        self.parcalar: list[str] = []
+        self._derinlik = 0  # div depth inside the current item; 0 = outside
+        self._parca: list[str] = []
+        self._url: str | None = None
+        self.maddeler: list[dict[str, str]] = []
 
     def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
         if tag in ("script", "style", "noscript"):
             self._skip += 1
+        elif tag == "div":
+            if self._derinlik:
+                self._derinlik += 1
+            elif "fihrist-item" in (dict(attrs).get("class") or "").split():
+                self._derinlik = 1
+                self._parca, self._url = [], None
+        elif tag == "a" and self._derinlik and self._url is None:
+            self._url = dict(attrs).get("href") or ""
 
     def handle_endtag(self, tag: str) -> None:
         if tag in ("script", "style", "noscript") and self._skip:
             self._skip -= 1
+        elif tag == "div" and self._derinlik:
+            self._derinlik -= 1
+            if not self._derinlik:
+                baslik = " ".join(self._parca)
+                if baslik:
+                    self.maddeler.append({"baslik": baslik, "url": self._url or ""})
 
     def handle_data(self, data: str) -> None:
-        if self._skip:
+        if self._skip or not self._derinlik:
             return
         t = data.strip()
         if t:
-            self.parcalar.append(t)
+            self._parca.append(t)
 
 
 def _get(url: str, timeout: int = 40) -> str:
@@ -101,24 +136,43 @@ def _tarih_arg(s: str | None) -> str:
     return tr.isoformat()
 
 
+def fihrist_maddeleri(html: str) -> list[dict[str, str]]:
+    """Items of the day's index: ``{"baslik", "url"}`` in page order."""
+    p = _FihristCikarici()
+    p.feed(html)
+    p.close()
+    return p.maddeler
+
+
 def fihrist_metni(html: str) -> str:
-    """Visible text only (titles/summaries), not raw markup attributes."""
-    p = _MetinCikarici()
-    try:
-        p.feed(html)
-        p.close()
-    except Exception:
-        return re.sub(r"<[^>]+>", " ", html)
-    return " ".join(p.parcalar)
+    """Visible text of the index items only (no menus, forms or scripts)."""
+    return " ".join(m["baslik"] for m in fihrist_maddeleri(html))
+
+
+def _kucuk(s: str) -> str:
+    return s.replace("I", "ı").replace("İ", "i").lower()
+
+
+def eslesmeler(html: str) -> list[dict[str, str]]:
+    """One row per (item, tracked statute) hit; omnibus laws get ``kanun="torba"``."""
+    hit: list[dict[str, str]] = []
+    for m in fihrist_maddeleri(html):
+        baslik = _kucuk(m["baslik"])
+        kanunlar = [
+            no
+            for no in IZLENEN
+            if re.search(rf"\b{no} sayılı", baslik) or any(ad in baslik for ad in ADLAR[no])
+        ]
+        if not kanunlar and any(t in baslik for t in TORBA):
+            kanunlar = ["torba"]
+        hit.extend({"kanun": no, **m} for no in kanunlar)
+    return hit
 
 
 def eslesen_kanunlar(html: str) -> list[str]:
-    metin = fihrist_metni(html)
-    hit: list[str] = []
-    for no in IZLENEN:
-        if re.search(rf"\b{re.escape(no)}\b", metin):
-            hit.append(no)
-    return hit
+    """Tracked statute numbers touched by the day's items, in ``IZLENEN`` order."""
+    bulunan = {e["kanun"] for e in eslesmeler(html)}
+    return [no for no in IZLENEN if no in bulunan]
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -144,16 +198,23 @@ def main(argv: list[str] | None = None) -> int:
         print(f"[rg] hata: {exc}", flush=True)
         return 1
 
+    if not fihrist_maddeleri(html):
+        # RG appears every day; an empty list means the page layout changed.
+        print(f"[rg] {tarih} fihrist boş: sayfa yapısı değişmiş olabilir, kayıt yazılmadı", flush=True)
+        return 3
+
+    hit = eslesmeler(html)
     kanunlar = eslesen_kanunlar(html)
     kayit = {
         "tarih": tarih,
         "url": url,
         "kanunlar": kanunlar,
+        "eslesmeler": hit,
         "html_bayt": len(html.encode("utf-8")),
         "fetched_at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "not": "iskelet: tam değişiklik yayılımı ayrı build aşaması",
     }
-    print(f"[rg] {tarih} izlenen eşleşme: {kanunlar or 'yok'}", flush=True)
+    print(f"[rg] {tarih} izlenen eşleşme: {kanunlar or 'yok'}{' + torba' if any(e['kanun'] == 'torba' for e in hit) else ''}", flush=True)
     if args.dry_run:
         print(json.dumps(kayit, ensure_ascii=False))
         return 0
