@@ -113,6 +113,8 @@ Kira, iş hukuku (kıdem, ihbar), ceza ve aile hukuku kapsam dışı. Sunucu bun
 
 Ölçümler ve nasıl üretildikleri: [eval/README.md](eval/README.md). Benzer projelerle karşılaştırma:
 [docs/RAKIPLER.md](docs/RAKIPLER.md). Açık kaynak yol haritası: [docs/PLAN-OSS.md](docs/PLAN-OSS.md).
+Grant / maintainer programı planı: [docs/PLAN-GRANT.md](docs/PLAN-GRANT.md).
+Başvuru paketi: [docs/BASVURU.md](docs/BASVURU.md).
 
 ### Gizlilik
 
@@ -176,6 +178,8 @@ timelines. Every citation is an id that exists in the database (`m:6502/11`, `k:
 
 Measurements and notes on similar projects (in Turkish): [docs/RAKIPLER.md](docs/RAKIPLER.md) and
 [bench/report.md](bench/report.md). Open-source roadmap: [docs/PLAN-OSS.md](docs/PLAN-OSS.md).
+Grant / maintainer-program plan: [docs/PLAN-GRANT.md](docs/PLAN-GRANT.md).
+Application pack: [docs/BASVURU.md](docs/BASVURU.md).
 
 ### Install
 

@@ -2,6 +2,8 @@
 
 > Tarih: 2026-12-09. Sayılar ÖLÇÜLDÜ (npm API, `git log`, `gh`) ya da BELGE etiketlidir.
 > Bu belge pazarlama metni değil, başvuruda kullanılacak kanıt ve metin kaynağıdır.
+> Çoklu program stratejisi, fazlar ve profesyonel OSS yüzeyi:
+> [`PLAN-GRANT.md`](PLAN-GRANT.md).
 
 ## 0. Durum (dürüst özet)
 
