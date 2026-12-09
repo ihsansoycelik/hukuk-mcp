@@ -77,7 +77,7 @@ const pkg = {
   files: ["dist", "data", "cards", "tuketici.yaml", "sgk.yaml", "README.md", "LICENSE", "DATA-LICENSE.md"],
   engines: { node: ">=22.13" },
   keywords: [
-    "mcp", "mcp-server", "model-context-protocol", "turkish-law", "turkish-law-mcp", "turkey", "türkiye",
+    "mcp", "mcp-server", "model-context-protocol", "turkish-law", "turkish-law-mcp", "turkish-legal", "law-mcp", "legal-mcp", "legal-ai", "kanun", "mevzuat", "turkey", "türkiye",
     "türk-hukuku", "hukuk", "hukuk-mcp", "tüketici", "tuketici-hukuku", "consumer-law", "consumer-rights",
     "sgk", "social-security", "6502", "yargitay", "legal", "legal-tech", "claude", "cursor", "ai-agents",
   ],

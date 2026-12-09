@@ -9,7 +9,7 @@
   "homepage": "https://github.com/ihsansoycelik/hukuk-mcp",
   "repository": { "type": "git", "url": "https://github.com/ihsansoycelik/hukuk-mcp" },
   "license": "MIT",
-  "keywords": ["mcp", "mcp-server", "turkish law", "turkish law mcp", "turkey", "hukuk", "türk hukuku", "tüketici hukuku", "consumer law", "sgk", "social security", "yargıtay"],
+  "keywords": ["mcp", "mcp-server", "turkish law", "turkish law mcp", "turkish legal", "law mcp", "legal ai", "mevzuat", "kanun", "turkey", "hukuk", "türk hukuku", "tüketici hukuku", "consumer law", "sgk", "social security", "yargıtay"],
   "server": {
     "type": "node",
     "entry_point": "dist/index.js",
