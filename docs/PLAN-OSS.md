@@ -22,10 +22,10 @@ Büyüme ekseni “daha çok araç” değil: **ölçülmüş tek doğru cevap +
 | MCP annotations (`title`, readOnly…) | ✅ | `server.ts`, `gate.test.ts` (BELGE) |
 | İçtihat Recall@5 ≥ %85 | ❌ | %50,1 — `ara` deneysel (KALITE, ÖLÇÜLDÜ) |
 | Temyiz zinciri eşleşmesi | ~ | BAM hedefli toplama gerekli |
-| **Korpus bütünlük kapısı (npm/CI)** | bu PR | boş DB yayınını keser |
+| **Korpus bütünlük kapısı (npm yayını)** | bu PR | boş DB yayınını keser |
 | Soğuk başlangıç regresyon kapısı | bu PR | `coldStart.test.ts` (varsayılan 15 s) |
 | Keşif (EN README, PAYLASIM, demo) | ✅ | README.md (TR+EN) + PAYLASIM.md; `docs/demo.svg` gerçek çıktıdan (`scripts/demo-svg.ts`) |
-| Bakım ve tedarik zinciri | ✅ | `korpus-izle.yml` (RG + korpus yaşı), `codex-inceleme.yml`, `yayin.yml` (npm provenance + MCP Registry), Scorecard, Dependabot, SECURITY.md |
+| Bakım ve tedarik zinciri | ✅ | yerel yayın akışı ([YAYIN.md](YAYIN.md)), SECURITY.md (Actions kaldırıldı) |
 
 ## 2. Fazlar
 
@@ -34,7 +34,7 @@ Büyüme ekseni “daha çok araç” değil: **ölçülmüş tek doğru cevap +
 - [x] `korpusKontrol` (`acilis` / `fixture` / `yayin`) — `packages/mcp-server/src/korpusKontrol.ts`
 - [x] CLI + `index.ts` açılışta `acilis` (isteğe bağlı `HUKUK_KORPUS_PROFIL=yayin`)
 - [x] `build-npm.ts` → `yayin` tabanı (BELGE: `korpusKontrol` `TABAN.yayin` — 14 mevzuat / 5k madde / ≥200 karar / graf ≥1 satır)
-- [x] CI: fixture golden kimlikler + boş DB smoke
+- [x] Yerel kontrol: fixture golden kimlikler + boş DB smoke
 - [x] Soğuk başlangıç regresyon kapısı (`packages/mcp-server/test/coldStart.test.ts`)
 - [x] `docs/PAYLASIM.md` (ADR-006 referansı)
 - [ ] README ölçüm tablosu script üretimi
@@ -70,7 +70,7 @@ korpus varsayımı; ölçümsüz rakip gecikme iddiası; fixture skorunu gerçek
 ## 4. Sıradaki işler
 
 1. ~~Paket / DB bütünlük kapısı~~ (bu PR)
-2. ~~Soğuk başlangıç CI tavanı + PAYLASIM.md~~ (bu PR)
+2. ~~Soğuk başlangıç tavanı + PAYLASIM.md~~ (bu PR)
 3. BAM hedefli toplama + bozma cezası doğrulama (canlı korpus)
 4. Korpus büyüt + bağımsız Recall etiketi
 5. Demo 30 sn kanıt + README ölçüm otomasyonu

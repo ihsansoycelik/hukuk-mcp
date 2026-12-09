@@ -18,14 +18,13 @@ Korpus tarihi her sürümün notunda yazar.
 - Karar-madde atıf grafiğinde ilk derece kararı bağlantısı.
 - Korpus bütünlük kapısı: boş ya da eksik korpusla sunucu açılmaz, npm paketi derlenmez.
 - Soğuk başlangıç regresyon testi.
-- Bakım otomasyonu: her gün Resmî Gazete taraması ve korpus yaşı denetimi (issue açar), Codex ile
-  PR incelemesi, OpenSSF Scorecard, Dependabot.
-- Yayın otomasyonu: GitHub sürümünden npm (provenance ile), `.mcpb` ve MCP Registry yayını
-  ([docs/YAYIN.md](docs/YAYIN.md)).
+- Yerel yayın akışı ([docs/YAYIN.md](docs/YAYIN.md)). GitHub Actions kullanılmıyor.
 - [SECURITY.md](SECURITY.md): güvenlik açığı bildirme yolu.
 
 ### Değişti
 
+- README tek dosyada Türkçe ve İngilizce; başlık ve açıklamalar "Turkish law MCP" aramalarına göre
+  düzenlendi, npm ve `.mcpb` anahtar kelimeleri genişletildi. `README.en.md` kaldırıldı.
 - Yönlendirme eşiği tek kaynakta; kart bölümleri sadeleşti.
 
 ### Düzeltildi

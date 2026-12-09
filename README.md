@@ -1,6 +1,6 @@
 # hukuk-mcp: Turkish Law MCP Server (Türk Hukuku MCP)
 
-[![npm](https://img.shields.io/npm/v/hukuk-mcp)](https://www.npmjs.com/package/hukuk-mcp) [![npm downloads](https://img.shields.io/npm/dm/hukuk-mcp)](https://www.npmjs.com/package/hukuk-mcp) [![CI](https://github.com/ihsansoycelik/hukuk-mcp/actions/workflows/ci.yml/badge.svg)](https://github.com/ihsansoycelik/hukuk-mcp/actions/workflows/ci.yml) [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/ihsansoycelik/hukuk-mcp/badge)](https://scorecard.dev/viewer/?uri=github.com/ihsansoycelik/hukuk-mcp) [![license](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
+[![npm](https://img.shields.io/npm/v/hukuk-mcp)](https://www.npmjs.com/package/hukuk-mcp) [![npm downloads](https://img.shields.io/npm/dm/hukuk-mcp)](https://www.npmjs.com/package/hukuk-mcp) [![license](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
 **Türkçe** | [English](#english)
 

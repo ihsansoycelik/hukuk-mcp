@@ -31,8 +31,4 @@ Yalnız npm'deki en son sürüm güvenlik düzeltmesi alır.
 
 ## Tedarik zinciri
 
-- npm sürümleri GitHub Actions'tan [npm provenance](https://docs.npmjs.com/generating-provenance-statements)
-  ile yayımlanır; paketin hangi commit'ten derlendiği npm sayfasında görünür.
-- Bağımlılık ve Action güncellemeleri Dependabot ile izlenir, Action'lar commit SHA'sına sabitlenir.
-- Depo [OpenSSF Scorecard](https://scorecard.dev/viewer/?uri=github.com/ihsansoycelik/hukuk-mcp)
-  ile haftalık puanlanır.
+- Bağımlılıklar `pnpm-lock.yaml` ile sabitlenir. Yayın yerelde, elle yapılır ([docs/YAYIN.md](docs/YAYIN.md)).
