@@ -24,7 +24,7 @@ Büyüme ekseni “daha çok araç” değil: **ölçülmüş tek doğru cevap +
 | Temyiz zinciri eşleşmesi | ~ | BAM hedefli toplama gerekli |
 | **Korpus bütünlük kapısı (npm/CI)** | bu PR | boş DB yayınını keser |
 | Soğuk başlangıç regresyon kapısı | bu PR | `coldStart.test.ts` (varsayılan 15 s) |
-| Keşif (EN README, PAYLASIM, demo) | ✅ | README.en.md + PAYLASIM.md; `docs/demo.svg` gerçek çıktıdan (`scripts/demo-svg.ts`) |
+| Keşif (EN README, PAYLASIM, demo) | ✅ | README.md (TR+EN) + PAYLASIM.md; `docs/demo.svg` gerçek çıktıdan (`scripts/demo-svg.ts`) |
 | Bakım ve tedarik zinciri | ✅ | `korpus-izle.yml` (RG + korpus yaşı), `codex-inceleme.yml`, `yayin.yml` (npm provenance + MCP Registry), Scorecard, Dependabot, SECURITY.md |
 
 ## 2. Fazlar
@@ -54,7 +54,7 @@ artmaz, p95 ek maliyet &lt; 50 ms, paket &lt; 25 MB sıkıştırılmış.
 ### Faz 3 — Keşif döngüsü
 
 Yanlış-yanıt issue → altın set; good-first-issue ontoloji; RAKİPLER+bench tek bakış;
-30 sn demo; İngilizce özet ([README.en.md](../README.en.md)).
+30 sn demo; İngilizce özet ([README.md](../README.md#english)).
 
 ### Faz 4 — Genişleme
 
