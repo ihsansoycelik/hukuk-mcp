@@ -11,7 +11,7 @@
 | npm indirme (son hafta) | 73 | npm API |
 | Yıldız / fork | 0 / 0 | `gh repo view` |
 | Sürüm | 0.2.0 (npm, MCP Registry `server.json`) | `npm view` |
-| Tedarik zinciri | npm provenance, Scorecard, Dependabot, SECURITY.md | `.github/workflows` |
+| Tedarik zinciri | SECURITY.md, lockfile ile sabit bağımlılıklar (Actions kullanılmıyor) | `SECURITY.md` |
 | Kalite | Rota/kural/atıf ölçülü; içtihat Recall@5 %50,1 | `docs/KALITE.md` |
 
 Sonuç: "yaygın kullanılan proje" ölçütünü **karşılamıyor**. Program sayfası şunu söylüyor:
@@ -36,7 +36,7 @@ Gönderim öncesi kontrol listesi (10 dk):
 - [ ] GitHub profili public, profil README'si var (`ihsansoycelik/ihsansoycelik`), hukuk-mcp sabitlenmiş.
 - [x] Repo "About": açıklama ve konu etiketleri zaten var; site alanı npm sayfasına ayarlandı. İsteğe bağlı: `legal-tech`, `typescript` etiketi.
 - [ ] README ilk ekranda: ne yapar, `npx -y hukuk-mcp`, demo, **Codex'te kullanım** (zaten var).
-- [ ] `OPENAI_API_KEY` sırrını tanımlayın (2026-12-09 itibarıyla repoda hiç sır tanımlı değil; `gh secret set OPENAI_API_KEY`, anahtarı sen gir): `codex-inceleme.yml` şu an sırsız sessizce atlanıyor. Programın "Codex ile PR incelemesi" kriterini canlı kanıtlamak için en az 1 PR'ın Codex yorumu olsun.
+- [x] ~~`OPENAI_API_KEY` sırrını tanımlayın~~ Actions kaldırıldı, bu madde geçersiz. Eski not: (2026-12-09 itibarıyla repoda hiç sır tanımlı değil; `gh secret set OPENAI_API_KEY`, anahtarı sen gir): `codex-inceleme.yml` şu an sırsız sessizce atlanıyor. Programın "Codex ile PR incelemesi" kriterini canlı kanıtlamak için en az 1 PR'ın Codex yorumu olsun.
 - [ ] Başvuru sonrası bu belgenin bölüm 2'sini `docs/` altında bırakın (zaten burada).
 
 ## 2. Serbest metin (EN, ~200 kelime) — diğer programlar için
@@ -55,8 +55,7 @@ hukuk-mcp turns "compile, then read" into an auditable pipeline: a `dogrula` too
 every cited law and decision exists, and parameters not yet confirmed by a lawyer are labelled
 `[teyit bekliyor]` instead of presented as fact.
 
-**Maintenance.** Daily corpus check against the Official Gazette, npm provenance, OpenSSF
-Scorecard, Dependabot, benchmark and eval suites with published numbers (including weak ones:
+**Maintenance.** Local corpus integrity gate before every release, benchmark and eval suites with published numbers (including weak ones:
 case-law Recall@5 is 50.1%, marked experimental), ADRs for every sourcing decision.
 
 **Use of credits.** Codex PR review on corpus/rule changes, issue triage from "wrong answer"
