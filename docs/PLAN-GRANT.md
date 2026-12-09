@@ -50,12 +50,12 @@ Resmi girişler (BELGE; tarih 2026-12-09):
 | Dış katkıda bulunan (merged PR, 12 ay) | **0 gerçek dış** (ÖLÇÜLDÜ; cursoragent/bot + sahip) | **20 unique external** (BELGE: Anthropic) | active maintenance (BELGE: Codex for OSS) | 0 → 20 |
 | OpenSSF Criticality Score | ölçülmedi | **≥ 0.4** (BELGE: Anthropic) | — | Büyük olasılıkla altında (TAHMİN; genç + az bağımlı) |
 | OpenSSF Scorecard | Actions kaldırıldı; skor otomatik yenilenmiyor (ÖLÇÜLDÜ: workflow yok) | kritiklik ≠ scorecard (BELGE: Anthropic kritiklik der) | güvenlik sinyali (TAHMİN) | Elle veya CI geri gelirse |
-| Lisans | kod MIT; korpus [`DATA-LICENSE.md`](../DATA-LICENSE.md) (BELGE) | OSI-onaylı lisans zorunlu (BELGE: Anthropic şartları özeti) | OSI / public repo (BELGE: Codex for OSS) | ✅ kod; korpus ayrı |
+| Lisans | kod MIT; korpus [`DATA-LICENSE.md`](../DATA-LICENSE.md) (BELGE) | OSI-onaylı lisans zorunlu (BELGE: Anthropic şartları özeti) | public/open-source repo (BELGE: [Codex for OSS](https://developers.openai.com/community/codex-for-oss)) | ✅ kod; korpus ayrı |
 | SECURITY.md / lockfile | var; yayın yerelde ([YAYIN.md](YAYIN.md)) (ÖLÇÜLDÜ) | — | Codex Security adayı (TAHMİN) | ✅ yüzey; otomasyon zayıf |
 | CODE_OF_CONDUCT / GOVERNANCE / FUNDING | **yok** (ÖLÇÜLDÜ) | başvuru kalitesi (TAHMİN) | maintainer maturity (TAHMİN) | Eksik |
 | Yaş | ~14 gün (ilk commit 2026-11-26) (ÖLÇÜLDÜ) | GitHub hesap ≥2 yıl, kişi (BELGE: Anthropic şart özeti) | rolling review (BELGE: Codex for OSS) | Proje genç; hesap yaşı ayrı |
 | Teknik kalite kapıları | yönlendirme/atıf/bütçe/p95 ✅; Recall@5 ❌ (ÖLÇÜLDÜ: KALITE) | “önemli altyapı” hikâyesi (TAHMİN) | — | PLAN-OSS Faz 1–2 |
-| Başvuru paketi | [`BASVURU.md`](BASVURU.md) hazır (ÖLÇÜLDÜ) | form + EN metin (BELGE: Anthropic ≤500 kelime) | Codex formu doldurulabilir (BELGE: BASVURU §1) | Gönderim Lead onayı |
+| Başvuru paketi | [`BASVURU.md`](BASVURU.md) mevcut; gönderim kontrol listesi açık (ÖLÇÜLDÜ) | form + EN metin (BELGE: Anthropic ≤500 kelime) | Codex formu doldurulabilir (BELGE: BASVURU §1) | Gönderim Lead onayı |
 
 **Sonuç:** Sayısal maintainer track’e **hemen başvuru zayıf**. Gerçekçi yollar:
 
