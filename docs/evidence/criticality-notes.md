@@ -9,9 +9,13 @@ Tercih edilen araç: Go binary —
 
 ```bash
 # Token commit edilmez. stderr de dosyaya yazılsın (2>&1).
+# Go CLI: repo URL konumsal argüman (--repo değil).
+# -depsdev-disable: GCP/ADC (deps.dev bağımlı sayısı) olmadan koş;
+# skor bağımlı-sayısı sinyalini içermez — çıktıya bunu not edin.
 export GITHUB_AUTH_TOKEN="$(gh auth token)"   # veya PAT; echo / commit yok
 criticality_score \
-  --repo https://github.com/ihsansoycelik/hukuk-mcp \
+  -depsdev-disable \
+  https://github.com/ihsansoycelik/hukuk-mcp \
   > docs/evidence/criticality-YYYY-MM.txt 2>&1
 ```
 

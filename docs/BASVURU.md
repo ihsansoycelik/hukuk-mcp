@@ -46,7 +46,7 @@ Gönderim öncesi kontrol listesi (10 dk):
 ## 2. Serbest metin (EN) — diğer programlar için
 
 **Canonical metin:** [`GRANT-NARRATIVE.md`](GRANT-NARRATIVE.md) (Short + isteğe bağlı Anthropic
-ekı). Bu bölümde ikinci bir İngilizce blok tutulmaz; sapma olmasın diye yalnızca oraya bakın.
+eki). Bu bölümde ikinci bir İngilizce blok tutulmaz; sapma olmasın diye yalnızca oraya bakın.
 
 ## 3. Demo senaryosu (30 sn)
 

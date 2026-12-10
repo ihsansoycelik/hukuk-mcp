@@ -29,7 +29,7 @@ aşağıda “yalnız issue” diye işaretlenenler hariç.
 7. **Fixture — yeni tuzak sorusu önerisi** *(yalnız issue)*  
    Alan dışı bir soruyu eval/yönlendirme altın setine aday olarak issue’da yaz; kod PR’si yok.
 
-8. **PARAMETRE — kaynak URL’si boş mu?**  
+8. **PARAMETRE — kaynak URL’si boş mu?** *(yalnız issue)*  
    `packages/rules/src/parametreler.ts` içinde `kaynak_url` boş/şüpheli satırları listele
    (düzeltmeden); issue’ya tablo yapıştır.
 
