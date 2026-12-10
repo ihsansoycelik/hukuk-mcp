@@ -34,6 +34,9 @@ dallar:
           - "Araçta boya değişeni olduğu söylenmedi, sonradan öğrendim ne yapabilirim?"
           - "Servis aracı 2 aydır tamir edemiyor, iade isteyebilir miyim?"
           - "Arabanın direksiyon kutusu garantiden değişti ama arıza tekrarladı."
+          - "Sıfır aracın klima kompresörü teslimden iki hafta sonra bozuldu, satıcı 'kullanıcı hatası' diyor."
+          - "Galeri garantisindeyken vites kutusu üç kez söküldü, bedel iadesi isteyebilir miyim?"
+          - "Yeni aldığım otomobilde ABS uyarı lambası hiç sönmedi, değişim hakkım var mı?"
       - id: t/ayipli-mal/elektronik
         ad: Elektronik cihazda ayıp
         aciklama: Telefon, bilgisayar, televizyon gibi cihazlarda arıza, ayıp veya tekrarlayan servis.
@@ -181,6 +184,9 @@ dallar:
           - "Kargo 5 gün gecikti, cayma sürem uzar mı?"
           - "Telefonla yaptığım alışverişte cayma hakkım var mı?"
           - "14 gün geçti ama ürün ayıplı çıktı, iade alırlar mı?"
+          - "Online siparişi açmadan kargoyu reddetmek istiyorum, cayma sayılır mı?"
+          - "Mesafeli satışta cayma formunu doldurdum, satıcı 'özel üretim' diyerek reddediyor."
+          - "Uygulamadan aldığım kulaklığı sekizinci günde iade etmek istiyorum, kargo masrafı kime ait?"
       - id: t/mesafeli-sozlesme/teslimat-gecikmesi
         ad: Teslimatın gecikmesi veya hiç yapılmaması
         aciklama: Mesafeli satışta malın süresinde teslim edilmemesi; tüketicinin cayma veya tazminat hakları.

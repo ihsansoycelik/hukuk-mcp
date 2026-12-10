@@ -120,6 +120,9 @@ dallar:
           - "İstifa ettim, işsizlik ödeneği alamaz mıyım?"
           - "İŞKUR'a işsizlik ödeneği başvurusu için süre var mı, geç kaldım mı?"
           - "İşsizlik ödeneği alırken sağlık hizmetlerinden yararlanabilir miyim?"
+          - "Kısa çalışma sonrası işten çıkarıldım, işsizlik ödeneği prim günlerim silinir mi?"
+          - "İşsizlik ödeneği alırken kısmi süreli işe girersem ödenek kesilir mi?"
+          - "Yurt dışında çalışıp döndüm, Türkiye'deki primlerimle işsizlik ödeneği bağlanır mı?"
         maddeler: [m:4447/50, m:4447/51, m:4447/52, m:4447/54]
         kurallar: [issizlik_odenegi]
 

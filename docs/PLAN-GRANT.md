@@ -268,12 +268,12 @@ Sayıyı “hedefe yaklaştık” diye yuvarlama; ÖLÇÜLDÜ etiketi zorunlu.
 
 ## 11. Sıradaki somut işler
 
-1. ~~G0 dosyaları~~ (bu dilim: CoC, Governance, Funding, ROADMAP, SUPPORT, GRANT-NARRATIVE, evidence/)
-2. Criticality skorunu Lead yerelde ölçüp `docs/evidence/criticality-YYYY-MM.txt` ekle
-3. `docs/evidence/good-first-issues.md` maddelerini GitHub Issues olarak aç + etiketle
-4. Lead onayıyla **Codex for OSS** gönder (`BASVURU.md` §1 kontrol listesi)
-5. Demo 30 sn (`BASVURU.md` §3) + dizin kayıtları (`BASVURU.md` §4)
-6. Anthropic Claude for OSS (discretionary) — `GRANT-NARRATIVE.md` ile gönder
+1. ~~G0 dosyaları~~ (birleşti: #10)
+2. ~~GFI 1–4 + 10 (ontoloji örnekleri, teyit listesi, SUPPORT)~~ (G1 dilimi)
+3. Criticality skorunu Lead yerelde ölçüp `docs/evidence/criticality-YYYY-MM.txt` ekle
+4. Kalan GFI (5–9) GitHub Issues olarak aç + etiketle
+5. Lead: [`evidence/G0b-checklist.md`](evidence/G0b-checklist.md) — Codex + Claude formları
+6. Demo 30 sn (`BASVURU.md` §3) + dizin kayıtları (`BASVURU.md` §4)
 7. Mozilla / bir sonraki civic çağrı takvimini `evidence/` altında izleme notu
 
 ## 12. Başarı tanımı
