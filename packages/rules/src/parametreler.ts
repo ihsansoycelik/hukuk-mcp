@@ -146,7 +146,7 @@ export const KAYITLAR: readonly ParametreKaydi[] = Object.freeze([
     surum: "faiz-3095-m1-9.1",
   },
   {
-    // 7589/10 md. (RG 16/7/2026, yürürlük 31/7/2026): reeskont oranının %80'i.
+    // 7589/10 md. (kabul 16/7/2026; RG 31/7/2026, yürürlük 31/7/2026): reeskont %80'i.
     // 31.12.2025 reeskont oranı %38,75 → %31,00. TÜRETİLMİŞ değer.
     kural_id: "yasal_faiz",
     anahtar: "kanuni_oran",
