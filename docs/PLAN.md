@@ -7,6 +7,9 @@
 > Türk hukuku bağlamsal doğruluk kapısı: [`docs/PLAN-TR.md`](PLAN-TR.md) ·
 > [ADR-008](adr/ADR-008-tr-baglam-kapisi.md).
 > Açık kaynak keşif + dağıtım bütünlüğü: [`docs/PLAN-OSS.md`](PLAN-OSS.md).
+> Grant / maintainer programı yeterliliği: [`docs/PLAN-GRANT.md`](PLAN-GRANT.md).
+> Hazır başvuru metni (Codex for OSS vb.): [`docs/BASVURU.md`](BASVURU.md).
+> Kamu yol haritası: [`docs/ROADMAP.md`](ROADMAP.md).
 
 ## 1. Amaç, ilkeler ve başarı ölçütleri
 

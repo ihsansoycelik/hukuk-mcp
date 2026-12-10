@@ -113,6 +113,8 @@ Kira, iş hukuku (kıdem, ihbar), ceza ve aile hukuku kapsam dışı. Sunucu bun
 
 Ölçümler ve nasıl üretildikleri: [eval/README.md](eval/README.md). Benzer projelerle karşılaştırma:
 [docs/RAKIPLER.md](docs/RAKIPLER.md). Açık kaynak yol haritası: [docs/PLAN-OSS.md](docs/PLAN-OSS.md).
+Grant / maintainer programı planı: [docs/PLAN-GRANT.md](docs/PLAN-GRANT.md).
+Başvuru paketi: [docs/BASVURU.md](docs/BASVURU.md). Kamu yol haritası: [docs/ROADMAP.md](docs/ROADMAP.md).
 
 ### Gizlilik
 
@@ -141,8 +143,9 @@ karşı izlenir; yayın adımları [docs/YAYIN.md](docs/YAYIN.md) içinde.
 ### Lisans
 
 Kod MIT ([LICENSE](LICENSE)). Korpus için [DATA-LICENSE.md](DATA-LICENSE.md). Katkı:
-[CONTRIBUTING.md](CONTRIBUTING.md). Güvenlik açığı bildirimi: [SECURITY.md](SECURITY.md).
-Değişiklikler: [CHANGELOG.md](CHANGELOG.md).
+[CONTRIBUTING.md](CONTRIBUTING.md). Davranış: [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md).
+Yönetişim: [GOVERNANCE.md](GOVERNANCE.md). Destek: [SUPPORT.md](SUPPORT.md). Güvenlik:
+[SECURITY.md](SECURITY.md). Değişiklikler: [CHANGELOG.md](CHANGELOG.md).
 
 ---
 
@@ -176,6 +179,8 @@ timelines. Every citation is an id that exists in the database (`m:6502/11`, `k:
 
 Measurements and notes on similar projects (in Turkish): [docs/RAKIPLER.md](docs/RAKIPLER.md) and
 [bench/report.md](bench/report.md). Open-source roadmap: [docs/PLAN-OSS.md](docs/PLAN-OSS.md).
+Grant / maintainer-program plan: [docs/PLAN-GRANT.md](docs/PLAN-GRANT.md).
+Application pack: [docs/BASVURU.md](docs/BASVURU.md). Public roadmap: [docs/ROADMAP.md](docs/ROADMAP.md).
 
 ### Install
 
@@ -255,5 +260,6 @@ used only when the corpus is built.
 ### License
 
 Code: MIT ([LICENSE](LICENSE)). Corpus: [DATA-LICENSE.md](DATA-LICENSE.md). Contributing:
-[CONTRIBUTING.md](CONTRIBUTING.md). Security reports: [SECURITY.md](SECURITY.md). Changes:
-[CHANGELOG.md](CHANGELOG.md).
+[CONTRIBUTING.md](CONTRIBUTING.md). Code of conduct: [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md).
+Governance: [GOVERNANCE.md](GOVERNANCE.md). Support: [SUPPORT.md](SUPPORT.md). Security:
+[SECURITY.md](SECURITY.md). Changes: [CHANGELOG.md](CHANGELOG.md).

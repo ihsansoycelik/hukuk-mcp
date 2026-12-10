@@ -9,8 +9,13 @@ vermeye çalışır. En değerli katkı, yanlış bir yanıtı dayanağıyla bir
   karar künyesini veya Resmî Gazete sayısını ekleyin.
 - `good first issue` etiketli işler kod bilgisi az olanlar için ayrıldı. Çoğu ontolojiye
   (`packages/ontology/*.yaml`) örnek cümle veya kart eklemekten ibarettir.
+- **İlk PR:** [`docs/evidence/good-first-issues.md`](docs/evidence/good-first-issues.md)
+  listesinden bir madde seçin veya `Good first issue` şablonunu kullanın.
 - Avukat veya hukuk öğrencisiyseniz: `[teyit bekliyor]` etiketli kural parametrelerini ve
   kartları gözden geçirmek en büyük eksiğimiz.
+
+Davranış: [`CODE_OF_CONDUCT.md`](CODE_OF_CONDUCT.md). Destek: [`SUPPORT.md`](SUPPORT.md).
+Yönetişim: [`GOVERNANCE.md`](GOVERNANCE.md).
 
 ## Geliştirme
 

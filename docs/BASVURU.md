@@ -2,6 +2,10 @@
 
 > Tarih: 2026-12-09. Sayılar ÖLÇÜLDÜ (npm API, `git log`, `gh`) ya da BELGE etiketlidir.
 > Bu belge pazarlama metni değil, başvuruda kullanılacak kanıt ve metin kaynağıdır.
+> Çoklu program stratejisi, fazlar ve profesyonel OSS yüzeyi:
+> [`PLAN-GRANT.md`](PLAN-GRANT.md). Kopyala-yapıştır EN anlatı:
+> [`GRANT-NARRATIVE.md`](GRANT-NARRATIVE.md). Metrik anlık görüntüsü:
+> [`evidence/metrics-2026-12.md`](evidence/metrics-2026-12.md).
 
 ## 0. Durum (dürüst özet)
 
@@ -39,27 +43,10 @@ Gönderim öncesi kontrol listesi (10 dk):
 - [x] ~~`OPENAI_API_KEY` sırrını tanımlayın~~ Actions kaldırıldı, bu madde geçersiz. Eski not: (2026-12-09 itibarıyla repoda hiç sır tanımlı değil; `gh secret set OPENAI_API_KEY`, anahtarı sen gir): `codex-inceleme.yml` şu an sırsız sessizce atlanıyor. Programın "Codex ile PR incelemesi" kriterini canlı kanıtlamak için en az 1 PR'ın Codex yorumu olsun.
 - [ ] Başvuru sonrası bu belgenin bölüm 2'sini `docs/` altında bırakın (zaten burada).
 
-## 2. Serbest metin (EN, ~200 kelime) — diğer programlar için
+## 2. Serbest metin (EN) — diğer programlar için
 
-**Project.** hukuk-mcp is an offline, MIT-licensed MCP server for Turkish consumer law and
-social-security (SGK) questions. A user describes a situation in plain language; the server
-returns the relevant statute articles, rule-computed deadlines and monetary thresholds, the
-competent forum, a step-by-step path and example court decisions, all with resolvable
-citations (`m:6502/11`, `k:ygt-3hd-…`). No LLM is called at query time; the corpus (14 laws,
-5,266 articles, 3,018 Court of Cassation and appeals-court decisions) ships inside the npm
-package, p95 latency ≈ 22 ms.
-
-**Why it matters.** Turkish-language legal material is scattered across government sites with
-no machine-friendly access, and general LLMs routinely invent article numbers and deadlines.
-hukuk-mcp turns "compile, then read" into an auditable pipeline: a `dogrula` tool checks that
-every cited law and decision exists, and parameters not yet confirmed by a lawyer are labelled
-`[teyit bekliyor]` instead of presented as fact.
-
-**Maintenance.** Local corpus integrity gate before every release, benchmark and eval suites with published numbers (including weak ones:
-case-law Recall@5 is 50.1%, marked experimental), ADRs for every sourcing decision.
-
-**Use of credits.** Codex PR review on corpus/rule changes, issue triage from "wrong answer"
-reports into the golden set, and release automation.
+**Canonical metin:** [`GRANT-NARRATIVE.md`](GRANT-NARRATIVE.md) (Short + isteğe bağlı Anthropic
+eki). Bu bölümde ikinci bir İngilizce blok tutulmaz; sapma olmasın diye yalnızca oraya bakın.
 
 ## 3. Demo senaryosu (30 sn)
 

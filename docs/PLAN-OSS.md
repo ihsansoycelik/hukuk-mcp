@@ -3,6 +3,8 @@
 > Tarih: 2026-12-07. Sahibi: Lead + ürün. Bu belge `PLAN.md` / `PLAN-v0.3.md` /
 > `PLAN-BURO.md` / `PLAN-TR.md` üzerine **açık kaynak keşfedilebilirlik + sorunsuz
 > dağıtım** katmanını koyar. Sayılar ÖLÇÜLDÜ / BELGE / TAHMİN ile etiketlenir.
+> Anthropic / OpenAI / Google maintainer kredileri ve civic hibeler:
+> [`PLAN-GRANT.md`](PLAN-GRANT.md).
 
 ## 0. Tez
 
@@ -74,3 +76,4 @@ korpus varsayımı; ölçümsüz rakip gecikme iddiası; fixture skorunu gerçek
 3. BAM hedefli toplama + bozma cezası doğrulama (canlı korpus)
 4. Korpus büyüt + bağımsız Recall etiketi
 5. Demo 30 sn kanıt + README ölçüm otomasyonu
+6. Grant yüzeyi (CoC / Governance / başvuru kanıtı): [`PLAN-GRANT.md`](PLAN-GRANT.md) Faz G0
