@@ -9,6 +9,7 @@
 
 - [x] Davranış kuralları, yönetişim, destek, funding dosyası
 - [x] Grant stratejisi (`PLAN-GRANT.md`) + başvuru paketi (`BASVURU.md`)
+- [x] Ontoloji örnek cümle genişletmesi (GFI 1–3)
 - [~] Criticality: yöntem + başarısız Python koşusu kaydı; Go skoru bekleniyor
 - [~] GFI listesi: 5/10 madde repoda kapatıldı; kalanlar GitHub’da açılacak
 - [ ] 30 sn demo kaydı (storyboard: `BASVURU.md` §3)
@@ -17,7 +18,6 @@
 
 - Codex for OSS / Claude for OSS — Lead checklist: [`evidence/G0b-checklist.md`](evidence/G0b-checklist.md)
 - MCP dizin kayıtları (`BASVURU.md` §4)
-- Ontoloji örnek cümle genişletmesi (GFI 1–3 yapıldı)
 - Dış katkı: ara hedef ≥5 merged external PR
 - npm keşif (listeler, kısa yazı); indirme şişirme yok
 
@@ -40,15 +40,15 @@
 
 - [x] Code of conduct, governance, support, funding stub
 - [x] Grant strategy + application pack
+- [x] Ontology example expansions (GFI 1–3)
 - [~] Criticality: method documented; Go score still pending
 - [~] GFI list: 5/10 done in-repo; rest to open on GitHub
 - [ ] 30s demo recording (`BASVURU.md` §3)
 
 ### Next (G0b / G1)
 
-- Apply via [`evidence/G0b-checklist.md`](evidence/G0b-checklist.md)
+- Apply to Codex for OSS / Claude for OSS (lead checklist: [`evidence/G0b-checklist.md`](evidence/G0b-checklist.md))
 - MCP directory submissions
-- Ontology example expansions (GFI 1–3 done)
 - External contributors: interim ≥5 merged PRs
 - Discovery without metric gaming
 

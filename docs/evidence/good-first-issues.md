@@ -17,7 +17,8 @@ hesap açılmayan maddeleri issue yapıp `good first issue` + `help wanted` etik
 7. **Fixture — yeni tuzak sorusu önerisi** *(yalnız issue)*  
    Alan dışı bir soruyu eval/yönlendirme altın setine aday olarak issue’da yaz; kod PR’si yok.
 8. **PARAMETRE — kaynak URL’si boş mu?** *(yalnız issue)*  
-   `teyit-bekleyenler.md` tablosunda `kaynak_url` boş satır var mı diye bak; boşsa issue’ya yaz.
+   `packages/rules/src/parametreler.ts` içindeki **tüm** parametrelerde `kaynak_url`
+   boş/şüpheli satır var mı diye bak (yalnız `teyit-bekleyenler.md` değil); varsa issue’ya yaz.
 9. **demo.svg altyazı tutarlılığı**  
    `docs/demo.svg` ile README örnek sorusunun aynı olduğunu kontrol et; sapma varsa düzelt PR’si.
 10. ~~**SUPPORT — etiket sözlüğü örneği**~~ — **yapıldı**: SUPPORT.md’ye yeni katkımcı satırı

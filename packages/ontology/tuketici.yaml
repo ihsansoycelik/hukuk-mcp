@@ -186,7 +186,7 @@ dallar:
           - "14 gün geçti ama ürün ayıplı çıktı, iade alırlar mı?"
           - "Online siparişi açmadan kargoyu reddetmek istiyorum, cayma sayılır mı?"
           - "Mesafeli satışta cayma formunu doldurdum, satıcı 'özel üretim' diyerek reddediyor."
-          - "Uygulamadan aldığım kulaklığı sekizinci günde iade etmek istiyorum, kargo masrafı kime ait?"
+          - "Uygulamadan aldığım kulaklığı sekizinci günde iade edebilir miyim?"
       - id: t/mesafeli-sozlesme/teslimat-gecikmesi
         ad: Teslimatın gecikmesi veya hiç yapılmaması
         aciklama: Mesafeli satışta malın süresinde teslim edilmemesi; tüketicinin cayma veya tazminat hakları.

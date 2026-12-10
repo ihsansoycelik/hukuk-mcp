@@ -26,6 +26,7 @@ Yanlış veya eksik bir araç yanıtı görürseniz:
 | `yanit-kalitesi` | Kalite kapısına giden bildirim (yanlış-yanıt şablonu) |
 | `grant-story` | Başvuru / keşif kanıtı için izlenen iş |
 
-Yeni katkımcı: önce [Good first issue](.github/ISSUE_TEMPLATE/good-first-issue.md)
-şablonunu veya [`docs/evidence/good-first-issues.md`](docs/evidence/good-first-issues.md)
-listesini kullanın; yanlış yanıt için ayrı şablon (`yanlis-yanit.md`) vardır.
+Yeni katkımcı: açık iş için [`docs/evidence/good-first-issues.md`](docs/evidence/good-first-issues.md)
+listesine bakın. Yeni GFI önermek için
+[Good first issue formu](https://github.com/ihsansoycelik/hukuk-mcp/issues/new?template=good-first-issue.md);
+yanlış yanıt için [yanlış-yanıt formu](https://github.com/ihsansoycelik/hukuk-mcp/issues/new?template=yanlis-yanit.md).
