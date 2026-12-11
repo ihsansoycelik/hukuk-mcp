@@ -296,13 +296,16 @@ Sayıyı “hedefe yaklaştık” diye yuvarlama; ÖLÇÜLDÜ etiketi zorunlu.
 ## 11. Sıradaki somut işler
 
 1. ~~G0 dosyaları~~ (CoC, Governance, Funding, ROADMAP, SUPPORT, GRANT-NARRATIVE, evidence/)
-2. ~~Uygulama sırası + evidence (applications, listings, kalite özeti, 15 GFI, `data/ornekler`)~~ (bu dilim)
-3. Criticality skorunu Lead yerelde ölçüp `docs/evidence/criticality-YYYY-MM.txt` ekle
-4. `good-first-issues.md` (15) maddelerini GitHub Issues olarak aç + etiketle
-5. Lead: **Codex for OSS** gönder → tarihi `evidence/applications.md` yaz
-6. Demo 30 sn (`BASVURU.md` §3) + dizin formları (`evidence/listings.md`)
-7. Anthropic Claude for OSS (takdir) — Faz 2–3 sonrası; `GRANT-NARRATIVE.md`
-8. Mozilla / NLnet / GH Secure Fund — sahip kararları (§0b Faz 6); NLnet’te ajan payı uyarısı
+2. ~~Uygulama sırası + evidence (applications, listings, kalite özeti, 15 GFI, `data/ornekler`)~~
+3. ~~Faz 2–3 ajan dilimi: konut tetikleyici, `y:` ADR-009, override, Docker/Smithery stub,
+   klinik çağrı, teyit listesi, bump-version~~ (bu dilim)
+4. Criticality skorunu Lead yerelde ölçüp `docs/evidence/criticality-YYYY-MM.txt` ekle
+5. `good-first-issues.md` (15) maddelerini GitHub Issues olarak aç + etiketle
+6. Lead: **Codex for OSS** gönder → tarihi `evidence/applications.md` yaz
+7. Demo 30 sn (`BASVURU.md` §3) + dizin form Submit (`listing-forms.md`)
+8. Anthropic Claude for OSS (takdir) — Faz 2–3 sonrası; `GRANT-NARRATIVE.md`
+9. Mozilla / NLnet / GH Secure Fund — sahip kararları (§0b Faz 6); NLnet’te ajan payı uyarısı
+10. Recall@5 için ham korpus + bağımsız etiket (Faz 3 kapısı; bu ortamda engelli)
 
 ## 12. Başarı tanımı
 

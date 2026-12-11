@@ -210,7 +210,18 @@ export function olusturSunucu(corpus: CorpusPort, kural: KuralPort): McpServer {
         return withPaket(govde, a.id);
       }
 
-      return metin(hataMetni({ kod: "KIMLIK_COZULEMEDI", mesaj: `tanınmayan kimlik: ${input.id}`, sonraki_adim: "k:, m:, t/ veya s/ düğüm, a: ile başlayan bir kimlik verin" }));
+      if (tur === "yonetmelik") {
+        // ADR-009: kimlik biçimi tanınır; korpus tabanı henüz yok → sessiz uydurma yok.
+        return metin(
+          hataMetni({
+            kod: "KIMLIK_COZULEMEDI",
+            mesaj: `yönetmelik tabanı henüz korpusta yok: ${kimlik}`,
+            sonraki_adim: "kanun maddesi (m:…) kullanın veya ADR-009 yol haritasını izleyin",
+          }),
+        );
+      }
+
+      return metin(hataMetni({ kod: "KIMLIK_COZULEMEDI", mesaj: `tanınmayan kimlik: ${input.id}`, sonraki_adim: "k:, m:, y:, t/ veya s/ düğüm, a: ile başlayan bir kimlik verin" }));
     },
   );
 

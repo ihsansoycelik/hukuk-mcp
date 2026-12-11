@@ -6,6 +6,17 @@ Bu projede GitHub Actions kullanılmıyor. Yayın yerelde, elle yapılır. Kontr
 Korpus yerelde derlenir: kaynak sitelere 1 istek/sn ile erişiyoruz (ADR-001) ve tam toplama saatler
 sürer. Derlenen `data/build/hukuk.db` git'e girmez, sürüme `hukuk.db.gz` olarak eklenir.
 
+## Aylık 0.3.x ritmi (PLAN-GRANT Faz 3)
+
+Hedef: ayda en az bir yama/minor (`0.3.x`). CHANGELOG’da “ne değişti, hangi karar eklendi”
+yazılır. Yayın yoksa bile `docs/evidence/metrics-YYYY-MM.md` güncellenir.
+
+```bash
+# Sürüm numarası (dört manifest): package.json, server.json, plugin, mcpb
+node scripts/bump-version.ts 0.3.0
+# sonra CHANGELOG Unreleased → [0.3.0] - YYYY-MM-DD
+```
+
 ## Her sürümde
 
 ```bash
@@ -15,8 +26,7 @@ pnpm build:data                # data/build/hukuk.db ve atıf grafiği
 pnpm check:korpus --profil yayin data/build/hukuk.db
 pnpm check                     # typecheck, testler, kabul testi
 
-# 2) Sürüm numarasını dört yerde artır: package.json, server.json (.version ve
-#    .packages[].version), .claude-plugin/plugin.json, mcpb/manifest.json.
+# 2) Sürüm: node scripts/bump-version.ts X.Y.Z
 #    CHANGELOG.md'de "Yayımlanmamış" bölümünü yeni sürüm başlığına taşı.
 git commit -am "release: vX.Y.Z"
 git tag vX.Y.Z && git push origin main vX.Y.Z

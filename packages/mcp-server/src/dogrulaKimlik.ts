@@ -76,6 +76,17 @@ export function dogrulaId(corpus: CorpusPort, id: string): Atif {
     return { ham, tur: "dugum", kimlik: kimlik ?? id, durum: "YOK", aciklama: "böyle düğüm yok" };
   }
 
+  if (tur === "yonetmelik") {
+    // ADR-009: biçim geçerli; satır yok → KAPSAM (uydurma madde üretme).
+    return {
+      ham,
+      tur: "yonetmelik",
+      kimlik: kimlik ?? id,
+      durum: "KAPSAM",
+      aciklama: "yönetmelik kimliği tanındı; y: tabanı henüz korpusta yok (ADR-009)",
+    };
+  }
+
   return {
     ham,
     tur: id.startsWith("k:") ? "karar" : "madde",

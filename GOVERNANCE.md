@@ -23,6 +23,8 @@ bu belgede tanımlanır. İlk yanıt sözü: **72 saat** (aşağıda).
 - Hedef: ilk yanıt **72 saat** içinde (TAHMİN-SLA, ölçülünce güncellenir).
 - `yanlış veya eksik yanıt` şablonlu issue’lar kalite kapısına girer; uydurma düzeltme yok.
 - Bot / otomatik PR’lar insan incelemesi olmadan birleştirilmez.
+- Aylık katkı günü / klinik çağrı metni: [`docs/evidence/clinic-call.md`](docs/evidence/clinic-call.md)
+  (dış gönderim Lead onayı).
 
 ## Sürüm
 

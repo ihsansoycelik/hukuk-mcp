@@ -1,0 +1,6 @@
+{
+  "_readme": "karar_id -> dugum_id curated overrides. Keys starting with _ are ignored. Applied after pipeline.routing.assign (KALITE triage). Empty until real karar ids are curated.",
+  "_ornek": {
+    "k:ygt-4hd-YYYY-E-YYYY-K": "t/ayipli-mal/arac"
+  }
+}

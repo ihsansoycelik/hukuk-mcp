@@ -1,0 +1,10 @@
+node_modules
+data/raw
+data/build/*.db
+data/build/*.db-*
+.git
+dist-npm
+*.mcpb
+.env
+.env.*
+*.log

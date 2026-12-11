@@ -10,6 +10,7 @@
 > Grant / maintainer programı yeterliliği + **uygulama sırası**: [`docs/PLAN-GRANT.md`](PLAN-GRANT.md) (§0b).
 > Hazır başvuru metni (Codex for OSS vb.): [`docs/BASVURU.md`](BASVURU.md).
 > Kanıt paketi: [`docs/evidence/`](evidence/).
+> Yönetmelik kimliği: [ADR-009](adr/ADR-009-yonetmelik-kimlik.md).
 > Kamu yol haritası: [`docs/ROADMAP.md`](ROADMAP.md).
 
 ## 1. Amaç, ilkeler ve başarı ölçütleri

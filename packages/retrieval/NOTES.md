@@ -171,9 +171,11 @@ disk cache and are printed by the test every run.
    words far apart can outrank a topically closer short decision. BM25 length
    normalisation helps but does not solve this.
 3. **Ontology mapping quality.** `dugum_id` is populated by the pipeline. Two
-   4. HD `ret` decisions match `ayıplı mal bedel iadesi zamanaşımı` and are
-   pipeline-tagged `t/ayipli-mal/konut`; retrieval cannot know that a human
-   would call them unrelated. Branch filters are only as good as this mapping.
+   4. HD `ret` decisions match `ayıplı mal bedel iadesi zamanaşımı` and were
+   pipeline-tagged `t/ayipli-mal/konut` when the leaf trigger list included the
+   generic token `sözleşme` (fixed 2026-12-11: trigger narrowed; triage overrides
+   via `data/build/dugum-override.json`). Branch filters are only as good as this
+   mapping; remaining mis-tags need curated overrides + rebuild.
 4. **Router generic-query tie.** A query that names only a branch ("ayıplı mal
    bedel iadesi") returns sibling leaves with close scores (by design it asks
    for disambiguation). There is no branch-level card for the server to use.

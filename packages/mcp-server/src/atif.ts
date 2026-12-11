@@ -76,7 +76,7 @@ const MULGA_TAKMA: Array<{ no: string; desen: string }> = [
 
 export interface Atif {
   ham: string;
-  tur: "madde" | "karar" | "kanun" | "dugum";
+  tur: "madde" | "yonetmelik" | "karar" | "kanun" | "dugum";
   kimlik: string | null;
   durum: AtifDurum;
   aciklama: string;
