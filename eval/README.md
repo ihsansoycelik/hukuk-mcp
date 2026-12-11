@@ -12,6 +12,7 @@ Run everything with `pnpm eval` (routing/rules/citations, then the variant table
 | `search-lay.jsonl` | 27 | lay decision queries, dev | see below |
 | `search-lay-holdout.jsonl` | 20 | lay decision queries, holdout 1 | see below |
 | `search-lay-holdout2.jsonl` | 40 | lay decision queries, holdout 2 | see below |
+| `search-lay-holdout3.jsonl` | 41 | lay decision queries, holdout 3 (frozen 2026-12-12, before the vocabulary expansion) | see below |
 | `madde-atif.jsonl` | about 250 | set A: statute-article retrieval | the decision's own citations |
 
 Lay sets: `kavram` is the phrase the collector searched on bedesten (`sorgu` in decisions.jsonl). A decision is
@@ -35,7 +36,7 @@ the default variant (`+ köprü`) at least 65%, exit code 1 otherwise. Outputs: 
 
 Synonym tables and weights are tuned only on the dev set. The two holdout sets are never used while tuning.
 holdout2 was written before reading `esanlam.ts` or the other lay sets (one slip: the first lines of holdout 1
-were seen, see the report). Add new holdout sets rather than reusing a set that has guided a change.
+were seen, see the report). Add new holdout sets rather than reusing a set that has guided a change. Holdout 2 has been read since (its misses were inspected on 2026-12-12), treat it as a second dev set; holdout 3 is the clean one.
 
 ## Latest results
 
