@@ -1,0 +1,41 @@
+{"id": "m01", "kavram": "ayıplı mal", "sorgu": "yeni aldığım televizyonun ekranında çizgiler çıktı"}
+{"id": "m02", "kavram": "ayıplı mal", "sorgu": "dizüstü bilgisayarım garanti içinde iki kez şarj olmadı"}
+{"id": "m03", "kavram": "ayıplı mal", "sorgu": "aldığım koltuğun kumaşı bir ayda soldu ve yırtıldı"}
+{"id": "m04", "kavram": "ayıplı hizmet", "sorgu": "kuaför saçımı boyadı ama dökülmeye başladı"}
+{"id": "m05", "kavram": "ayıplı hizmet", "sorgu": "internet kurulumu yapıldı fakat hat sürekli kopuyor"}
+{"id": "m06", "kavram": "ayıplı hizmet", "sorgu": "düğün fotoğrafçısı albümü geç verdi, çekimlerin çoğu bozuk çıktı"}
+{"id": "m07", "kavram": "gizli ayıp", "sorgu": "ikinci elden aldığım dairenin duvarında küf çıktı, ilanda yazmıyordu"}
+{"id": "m08", "kavram": "gizli ayıp", "sorgu": "satın aldığım ev yağmurda su alıyor, önceden belli değildi"}
+{"id": "m09", "kavram": "bedel iadesi", "sorgu": "yanlış ürün geldi, kargoyu geri verdim ama ödemem yatmadı"}
+{"id": "m10", "kavram": "bedel iadesi", "sorgu": "siparişimi iptal ettim, mağaza hesabıma parayı göndermedi"}
+{"id": "m11", "kavram": "cayma hakkı", "sorgu": "internetten aldığım montu giymeden iki gün sonra göndermek istedim"}
+{"id": "m12", "kavram": "cayma hakkı", "sorgu": "telefonda satış temsilcisi konuştu, onayladım sonra pişman oldum"}
+{"id": "m13", "kavram": "cayma hakkı", "sorgu": "kapıya gelen bir şirket bulaşık makinesi sattı, fikrimi değiştirdim"}
+{"id": "m14", "kavram": "mesafeli sözleşme", "sorgu": "sitede ürün stokta yazıyordu, ödeme sonrası yok dediler"}
+{"id": "m15", "kavram": "mesafeli sözleşme", "sorgu": "ödeme yaptım ama satıcı kampanya fiyatını kabul etmedi"}
+{"id": "m16", "kavram": "haksız şart", "sorgu": "sözleşmede fiyatı tek taraflı artırabileceklerini yazmışlar"}
+{"id": "m17", "kavram": "haksız şart", "sorgu": "okul kaydında hiçbir koşulda para iadesi yok diye madde koymuşlar"}
+{"id": "m18", "kavram": "haksız şart", "sorgu": "sözleşmeden çıkarsam çok yüksek ceza ödeyeceğim yazıyor"}
+{"id": "m19", "kavram": "abonelik sözleşmesi", "sorgu": "dijital platform üyeliğimi kapattım ama kartımdan çekmeye devam etti"}
+{"id": "m20", "kavram": "abonelik sözleşmesi", "sorgu": "cep telefonu hattını kapattım yine de fatura gönderiyorlar"}
+{"id": "m21", "kavram": "abonelik sözleşmesi", "sorgu": "kablolu yayın paketinden çıkmak istedim, taahhüt parası istediler"}
+{"id": "m22", "kavram": "kaçak elektrik", "sorgu": "elektrik idaresi sayacı söküp götürdü, ben usulsüz kullanmadım"}
+{"id": "m23", "kavram": "kaçak elektrik", "sorgu": "eve taşınmadan önce kalan borç için bana tutanak tuttular"}
+{"id": "m24", "kavram": "uçuş iptali", "sorgu": "havayolu seferimi erteledi, yeni saat işime yaramadı ve ücreti geri vermiyor"}
+{"id": "m25", "kavram": "bagaj kaybı", "sorgu": "uçakta bavulum kayboldu, firma çok düşük bir bedel önerdi"}
+{"id": "m26", "kavram": "ikinci el araç", "sorgu": "galeriden aldığım arabanın kilometresi düşürülmüş çıktı"}
+{"id": "m27", "kavram": "ikinci el araç", "sorgu": "satın aldığım aracın ağır hasar geçirdiği sonradan ortaya çıktı"}
+{"id": "m28", "kavram": "ikinci el araç", "sorgu": "ikinci el otomobilin motoru ilk haftada bozuldu"}
+{"id": "m29", "kavram": "paket tur", "sorgu": "tatilde kaldığım otel vaat edilenden çok kötü çıktı"}
+{"id": "m30", "kavram": "paket tur", "sorgu": "tur şirketi programdaki gezilerin yarısını yapmadı"}
+{"id": "m31", "kavram": "devre tatil", "sorgu": "tatil mülkü satışında toplantıdan sonra baskıyla imza attırdılar"}
+{"id": "m32", "kavram": "devre tatil", "sorgu": "tatil hakkı paketinden vazgeçtim ama yıllık aidat istiyorlar"}
+{"id": "m33", "kavram": "tüketici kredisi", "sorgu": "bankadan kredi çektim, erken kapatırken fazladan masraf kesildi"}
+{"id": "m34", "kavram": "garanti belgesi", "sorgu": "ürünün garanti belgesi verilmediği için servis onarımı kabul etmedi"}
+{"id": "m35", "kavram": "garanti belgesi", "sorgu": "garanti süresi içinde arıza çıktı, servis ücret istedi"}
+{"id": "m36", "kavram": "işsizlik ödeneği", "sorgu": "işten çıkarıldım, ödenek bağlamadılar"}
+{"id": "m37", "kavram": "iş kazası bildirimi", "sorgu": "iş yerinde düştüm, işveren kazayı kuruma bildirmedi"}
+{"id": "m38", "kavram": "hizmet tespiti", "sorgu": "sigortasız çalıştım, geçmiş yıllarım kayıtlarda görünmüyor"}
+{"id": "m39", "kavram": "yersiz ödeme", "sorgu": "kurum yanlışlıkla fazla maaş yatırmış, şimdi geri istiyor"}
+{"id": "m40", "kavram": "ön ödemeli konut", "sorgu": "inşaat başlamadan ev aldım, müteahhit teslim etmedi"}
+{"id": "m41", "kavram": "tüketici hakem heyeti", "sorgu": "şikayetimi kaymakamlıktaki heyete götürdüm, karar vermediler"}
