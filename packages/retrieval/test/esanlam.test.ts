@@ -18,3 +18,18 @@ test("halk dili Türk hukuk terimine köprülenir", () => {
 test("eşleşmeyen sorgu boş ek üretir", () => {
   assert.equal(hukukTerimleri("xyzqwert asdfgh"), "");
 });
+
+test("ürün, hizmet ve satış biçimi kalıpları mahkeme diline köprülenir", () => {
+  assert.match(hukukTerimleri("buzdolabım soğutmuyor"), /ayıplı mal/);
+  assert.match(hukukTerimleri("kuaför saçımı bozdu"), /ayıplı hizmet/);
+  assert.match(hukukTerimleri("iade parası hesabıma yatmadı"), /bedel iadesi/);
+  assert.match(hukukTerimleri("kapıya gelen satıcıdan aldım"), /cayma hakkı/);
+  assert.match(hukukTerimleri("sayacı söküp götürdüler"), /kaçak elektrik/);
+  assert.match(hukukTerimleri("arabanın kilometresi düşürülmüş"), /ikinci el araç/);
+  assert.match(hukukTerimleri("evde küf çıktı"), /gizli ayıp/);
+  assert.match(hukukTerimleri("üyeliğimi kapattım ama fatura gönderiyor"), /abonelik/);
+});
+
+test("kısa sözcükler tam sözcük olarak eşleşir, ek sözcük içinde tetiklenmez", () => {
+  assert.doesNotMatch(hukukTerimleri("pilot kararı"), /ayıplı mal/);
+});

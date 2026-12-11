@@ -7,6 +7,18 @@ Korpus tarihi her sürümün notunda yazar.
 
 ## [Yayımlanmamış]
 
+### Değişti
+
+- Halk dili → mahkeme dili köprüsü (`esanlam.ts`) 21 yeni satırla genişletildi: ürün ve hizmet türleri,
+  para iadesi kalıpları, kapıdan ve telefonla satış, sayaç tutanağı, araç ayıbı, gizli ayıp.
+  Halk dili karar aramada Hit@5, dondurulmuş yeni ayrı sette (holdout3, 41 sorgu) %70,7 → %90,2;
+  holdout2'de %60,5 → %76,3 (holdout2 sonradan incelendi, ikinci geliştirme seti sayılır).
+  Geliştirme ve holdout1 isabetleri aynı kaldı, P@5 1 ile 2 puan düştü.
+
+### Eklendi
+
+- `eval/golden/search-lay-holdout3.jsonl`: 41 halk dili sorgu, köprü genişletilmeden önce yazıldı ve donduruldu.
+
 ## [0.3.0] - 2026-12-11
 
 ### Eklendi
