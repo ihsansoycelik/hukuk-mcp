@@ -7,6 +7,8 @@ Korpus tarihi her sürümün notunda yazar.
 
 ## [Yayımlanmamış]
 
+## [0.3.0] - 2026-12-11
+
 ### Eklendi
 
 - ADR-009: yönetmelik kimliği `y:<slug>/<madde>`; `dogrula`/`derinles` biçimi tanır,
@@ -49,6 +51,36 @@ Korpus tarihi her sürümün notunda yazar.
 - Resmî Gazete izleyicisi yalnız fihrist kayıtlarına bakar ve kanunu adıyla da tanır. Önceki
   sürüm sayfadaki yıl seçicisi yüzünden her gün 2004 (İİK) eşleşmesi veriyordu.
 
+### MCP yüzeyi
+- Her araçta `title` ve `annotations` (`readOnlyHint`, `idempotentHint`, `destructiveHint: false`,
+  `openWorldHint: false`). Araç sırası sabit.
+- `hukuk_sor`, `hesapla` ve `dogrula` metnin yanında `structuredContent` döner. JSON Schema'lar
+  `sema://cikti` kaynağındadır; `tools/list` token bütçesi için `outputSchema` taşımaz.
+- `ara` yanıtına `STRATEJİ` satırı (hangi genişletme adımıyla bulundu), sonuç yoksa denenen adımlar
+  ve sonraki öneri. `hukuk_sor` başlığında `NEDEN tetik` gerekçesi.
+
+### Zaman ve atıf
+- Madde değişiklik tarihleri (`Değişik`, `Ek`, `Mülga`, `İptal`). `derinles` son değişikliği gösterir;
+  değişmiş bir madde `as_of` ya da `id@YYYY-MM-DD` olmadan açılmaz (`PARAMETRE_GUNCEL_DEGIL`).
+- `hesapla` olaydan sonra değişmiş dayanak madde için uyarı verir.
+- Karar → madde atıf grafiği: `derinles` bir maddeye en çok dayanan kararları listeler.
+- Temyiz zinciri: BAM kararına bağlantılı Yargıtay incelemesi (bozma, onama) eklenir.
+- Mülga kanun tablosu: `dogrula` 818, 4077, 1086, 743, 506, 1479, 5434, 6762, 765 sayılı kanunlara
+  atıfı `MÜLGA KANUN` olarak işaretler ve yerini alan kanunu söyler. Madde karşılığı verilmez.
+
+### Büro profili
+- `hukuk_sor.mod=buro`: kısa sorun, kural ve dayanak, kimlik listesi.
+- `paket_onceki` / `paket` ile istemci taraflı araştırma paketi; `dogrula` paket dışı atıfı
+  `PAKET_DISI` yapar, `alintilar` ile alıntı ve sayı doğrular (`ICERIK_UYUSMUYOR`, `SAYI_UYUSMUYOR`).
+
+### Ölçüm ve veri
+- `pnpm eval` yönlendirme, arama ve atıf bütünlüğü kapılarını tek komutla ve varyant tablosuyla basar.
+- Türk hukuku bağlam kapısı (bozma, GSS, köprü, Resmî Gazete). ADR-007 ve ADR-008.
+
+### Bilinen sınırlar
+- İçtihat arama Recall@5 hedefin altında; ölçüm yöntemi ve nedenler `docs/KALITE.md` içinde.
+- Korpus yalnız güncel metni taşır; eski madde metni yoktur.
+
 ## [0.2.0] - 2026-11-26
 
 İlk herkese açık sürüm.
@@ -58,5 +90,6 @@ Korpus tarihi her sürümün notunda yazar.
 - Pakete gömülü korpus: 14 kanun, 5.266 madde, 3.018 Yargıtay ve BAM kararı.
 - npm (`npx -y hukuk-mcp`), Claude Desktop için `.mcpb`, Claude Code eklentisi, MCP Registry kaydı.
 
-[Yayımlanmamış]: https://github.com/ihsansoycelik/hukuk-mcp/compare/v0.2.0...HEAD
+[Yayımlanmamış]: https://github.com/ihsansoycelik/hukuk-mcp/compare/v0.3.0...HEAD
+[0.3.0]: https://github.com/ihsansoycelik/hukuk-mcp/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/ihsansoycelik/hukuk-mcp/releases/tag/v0.2.0

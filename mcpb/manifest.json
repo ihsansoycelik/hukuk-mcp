@@ -2,7 +2,7 @@
   "manifest_version": "0.2",
   "name": "hukuk-mcp",
   "display_name": "Türk Hukuku (tüketici + SGK)",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Turkish law MCP server: consumer law and SGK. Türk tüketici hukuku ve SGK sorularına kaynaklı, süreleri kuralla hesaplanmış yanıt; atıf denetimi. Çevrimdışı.",
   "long_description": "hukuk-mcp, 14 kanun ve Yargıtay/BAM kararlarından derlenmiş yerel bir korpusla çalışır. Sorgu anında internete çıkmaz, üretken model kullanmaz. Hukuki danışmanlık değildir.",
   "author": { "name": "Ihsan Soycelik", "url": "https://github.com/ihsansoycelik" },

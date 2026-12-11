@@ -45,7 +45,7 @@ import {
 } from "./render.ts";
 
 declare const __HUKUK_VERSION__: string | undefined;
-export const SURUM = typeof __HUKUK_VERSION__ === "string" ? __HUKUK_VERSION__ : "0.2.0";
+export const SURUM = typeof __HUKUK_VERSION__ === "string" ? __HUKUK_VERSION__ : "0.3.0";
 
 const TALIMAT =
   "Türk hukuku asistanı (tüketici + sosyal güvenlik). Önce hukuk_sor çağır; yanıt yetmezse derinles ile kimlik aç; " +
