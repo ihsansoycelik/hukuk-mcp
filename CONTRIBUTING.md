@@ -6,11 +6,14 @@ vermeye çalışır. En değerli katkı, yanlış bir yanıtı dayanağıyla bir
 ## Nereden başlanır
 
 - Yanlış yanıt gördüyseniz "Yanlış veya eksik yanıt" şablonuyla issue açın. Kanun maddesini,
-  karar künyesini veya Resmî Gazete sayısını ekleyin.
+  karar künyesini veya Resmî Gazete sayısını ekleyin. Maintainer fixture yazar; adınız
+  `CHANGELOG` teşekkür satırında geçebilir.
+- **Kod bilmeden:** [`data/ornekler/`](data/ornekler/README.md) altına vatandaş dilinde tek
+  satır soru ekleyin (kişisel veri yok) ve PR açın.
 - `good first issue` etiketli işler kod bilgisi az olanlar için ayrıldı. Çoğu ontolojiye
   (`packages/ontology/*.yaml`) örnek cümle veya kart eklemekten ibarettir.
 - **İlk PR:** [`docs/evidence/good-first-issues.md`](docs/evidence/good-first-issues.md)
-  listesinden bir madde seçin veya `Good first issue` şablonunu kullanın.
+  (15 madde) listesinden birini seçin veya `Good first issue` şablonunu kullanın.
 - Avukat veya hukuk öğrencisiyseniz: `[teyit bekliyor]` etiketli kural parametrelerini ve
   kartları gözden geçirmek en büyük eksiğimiz.
 

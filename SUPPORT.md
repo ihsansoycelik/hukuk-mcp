@@ -21,9 +21,11 @@ Yanlış veya eksik bir araç yanıtı görürseniz:
 
 | Etiket | Anlam |
 | --- | --- |
-| `good first issue` | Az kod; ontoloji / örnek cümle / çeviri |
+| `good first issue` | Az kod; ontoloji / örnek cümle / çeviri / `data/ornekler` |
 | `help wanted` | Maintainer yardım ister |
 | `yanit-kalitesi` | Kalite kapısına giden bildirim (yanlış-yanıt şablonu) |
 | `grant-story` | Başvuru / keşif kanıtı için izlenen iş |
 
-Hazır konu listesi: [`docs/evidence/good-first-issues.md`](docs/evidence/good-first-issues.md).
+Yeni katkımcı: önce [`data/ornekler/`](data/ornekler/README.md) veya
+[`good-first-issues.md`](docs/evidence/good-first-issues.md); yanlış araç yanıtı için
+yanlış-yanıt şablonu. İlk yanıt hedefi: 72 saat ([`GOVERNANCE.md`](GOVERNANCE.md)).

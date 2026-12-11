@@ -4,6 +4,15 @@
 > a second full English block. Expand or trim per program; do not invent metrics.
 > Numbers stay tagged ÖLÇÜLDÜ / BELGE / TAHMİN in `PLAN-GRANT.md`.
 
+## Elevator (one paragraph) — copy for About / social
+
+hukuk-mcp is an MIT-licensed MCP server that answers Turkish consumer and social security
+law questions with resolvable citations to statutes and court decisions. It never calls an
+LLM on the query path, runs offline, and sends no telemetry. It brings verifiable Turkish
+law into Claude, Codex, Cursor and VS Code with one `npx` command, where general models are
+weakest. Quality is measured in a public bench: 97% routing accuracy, 22 ms p95
+(case-law Recall@5 is 50.1% and marked experimental).
+
 ## Short (~200 words) — default
 
 **Project.** hukuk-mcp is an offline, MIT-licensed MCP server for Turkish consumer law and

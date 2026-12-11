@@ -1,11 +1,12 @@
 # hukuk-mcp — grant ve profesyonel OSS olgunluk planı
 
-> Tarih: 2026-12-09. Sahibi: Lead + ürün.
+> Tarih: 2026-12-11 (sıra güncellemesi; boşluk analizi çekirdeği 2026-12-09). Sahibi: Lead + ürün.
 > Bu belge `PLAN-OSS.md` (keşif + dağıtım) üstüne **fon / kredi programı yeterliliği**
 > katmanını koyar. **Hazır başvuru metni ve form alanları:** [`BASVURU.md`](BASVURU.md)
 > (Codex for OSS + serbest metin). Bu dosya strateji, boşluk, faz ve çoklu program haritasıdır;
 > `BASVURU.md` gönderim anındaki kanıt paketidir. Sayılar ÖLÇÜLDÜ / BELGE / TAHMİN ile
 > etiketlenir. Program koşulları değişebilir; başvuru öncesi resmi sayfa yeniden okunur.
+> Kanıt klasörü: [`evidence/`](evidence/).
 
 ## 0. Tez (tek cümle)
 
@@ -13,6 +14,32 @@ hukuk-mcp teknik olarak “ciddi MCP” görünüyor; grant programları ise **e
 (indirme, bağımlılık, dış katkı, kritik altyapı, ölçülmüş etki) arıyor. Önce profesyonel
 açık kaynak yüzeyi + çekim, sonra başvuru; metriği şişirmek programların açıkça red
 gerekçesidir.
+
+## 0b. Uygulama sırası (2026-12-11) — kapılar
+
+Öncelik: portföyde başvurulabilir tek proje. Hedef sırası (değiştirme):
+
+1. **Codex for OSS** (hemen, dürüst sayılarla) → reddedilirse ~8 hafta sonra yeni sayılarla tekrar
+2. **Claude for OSS takdir** (G1 / keşif sonrası)
+3. **Mozilla / NLnet nakit** (pilot kanıtı ile; NLnet ajan payı nedeniyle sahip kararı)
+4. **Claude sayısal kapı** (20 dış katkıcı, 12 ay)
+
+| Faz | Odak | Çıkış kapısı | Kanıt |
+| --- | --- | --- | --- |
+| **1** Codex başvurusu | About, EN README, evidence, form | Form gönderildi + tarih `evidence/applications.md` | `BASVURU` §1 |
+| **2** Keşif / dağıtım | Dizinler, demo 30 sn, EN+TR yazı, tek paylaşım | 4 hafta: npm ≥ 2k, ★ ≥ 50 (hedef, TAHMİN) | `evidence/listings.md` |
+| **3** Kalite borcu | Recall@5 %50→%85; `y:`; sürüm ritmi; SECURITY | KALITE tüm kapılar yeşil | `evidence/kalite-ozet-*.md` |
+| **4** Dış katkıcı | 15 GFI, `data/ornekler`, klinik çağrı, all-contributors | hf 8 ≥5, hf 24 ≥12, hf 52 ≥20 dış PR | `good-first-issues.md` |
+| **5** Kapsam | kira → 4857 → İİK (yalnız Faz 3 yeşilse) | Alan başına ADR + bench | ADR |
+| **6** Nakit paket | Mozilla / NLnet / GH Secure Fund | Pilot + dosya | `applications.md` |
+| **7** Claude OSS | Takdir (~hf 8); sayısal (20 katkı) | Gönderim kaydı | `GRANT-NARRATIVE.md` |
+
+**G0 (profesyonel yüzey) tamam** (2026-12): CoC, GOVERNANCE, FUNDING, ROADMAP, SUPPORT,
+issue şablonları, GRANT-NARRATIVE. Açık sahip işleri: criticality yerelde, GFI’ları GitHub’da
+açmak, 30 sn demo kaydı, dizin formları, Codex form gönderimi.
+
+Kime yarar: vatandaş / avukat / öğrenci / legal-tech — `npx -y hukuk-mcp`; ajan geliştiriciler
+için halüsinasyonsuz, kimliği çözülebilir atıf örneği.
 
 ## 1. Ne “kazanılabilir”? — program türleri
 
@@ -40,22 +67,22 @@ Resmi girişler (BELGE; tarih 2026-12-09):
 
 ## 2. Bugünkü durum (boşluk analizi)
 
-Ölçüm anı: **2026-12-09**. Kaynak: GitHub API + npm downloads API + depo dosyaları (ÖLÇÜLDÜ).
+Ölçüm anı: **2026-12-11** (önceki tablo 2026-12-09). Kaynak: GitHub API + npm downloads API + depo dosyaları (ÖLÇÜLDÜ). Aylık kopya: [`evidence/metrics-2026-12.md`](evidence/metrics-2026-12.md).
 
 | Sinyal | Bugün | Anthropic eşiği (ör.) | OpenAI sinyali | Boşluk |
 | --- | --- | --- | --- | --- |
 | GitHub ★ / fork | **0 / 0** (ÖLÇÜLDÜ) | resmi sayfada ★ eşiği yok (BELGE: [claude for oss](https://claude.com/contact-sales/claude-for-oss)); ekosistem etkisi anlatılır | “widely used” (BELGE: [Codex for OSS](https://developers.openai.com/community/codex-for-oss)) | Keşif sıfır |
-| npm indirme | **~546 / 30g**; **73 / 7g** (ÖLÇÜLDÜ) | **200.000** / ay birleşik (BELGE: aynı Anthropic sayfa) | kullanım (BELGE: Codex for OSS) | ~370× aylık |
+| npm indirme | **560 / 30g** (ÖLÇÜLDÜ) | **200.000** / ay birleşik (BELGE: aynı Anthropic sayfa) | kullanım (BELGE: Codex for OSS) | ~350× aylık |
 | Dependent repos / packages | ~0 (TAHMİN; MCP runtime, kütüphane değil) | 500 repo **veya** 100 paket (BELGE: Anthropic) | ecosystem importance (BELGE: Codex for OSS) | Yok |
 | Dış katkıda bulunan (merged PR, 12 ay) | **0 gerçek dış** (ÖLÇÜLDÜ; cursoragent/bot + sahip) | **20 unique external** (BELGE: Anthropic) | active maintenance (BELGE: Codex for OSS) | 0 → 20 |
-| OpenSSF Criticality Score | ölçülmedi | **≥ 0.4** (BELGE: Anthropic) | — | Büyük olasılıkla altında (TAHMİN; genç + az bağımlı) |
+| OpenSSF Criticality Score | koşu başarısız; skor yok (`evidence/criticality-2026-12.txt`) | **≥ 0.4** (BELGE: Anthropic) | — | Lead yerelde yeniden dener |
 | OpenSSF Scorecard | Actions kaldırıldı; skor otomatik yenilenmiyor (ÖLÇÜLDÜ: workflow yok) | kritiklik ≠ scorecard (BELGE: Anthropic kritiklik der) | güvenlik sinyali (TAHMİN) | Elle veya CI geri gelirse |
 | Lisans | kod MIT; korpus [`DATA-LICENSE.md`](../DATA-LICENSE.md) (BELGE) | OSI-onaylı lisans zorunlu (BELGE: Anthropic şartları özeti) | public/open-source repo (BELGE: [Codex for OSS](https://developers.openai.com/community/codex-for-oss)) | ✅ kod; korpus ayrı |
-| SECURITY.md / lockfile | var; yayın yerelde ([YAYIN.md](YAYIN.md)) (ÖLÇÜLDÜ) | — | Codex Security adayı (TAHMİN) | ✅ yüzey; otomasyon zayıf |
-| CODE_OF_CONDUCT / GOVERNANCE / FUNDING | **yok** (ÖLÇÜLDÜ) | başvuru kalitesi (TAHMİN) | maintainer maturity (TAHMİN) | Eksik |
-| Yaş | ~14 gün (ilk commit 2026-11-26) (ÖLÇÜLDÜ) | GitHub hesap ≥2 yıl, kişi (BELGE: Anthropic şart özeti) | rolling review (BELGE: Codex for OSS) | Proje genç; hesap yaşı ayrı |
-| Teknik kalite kapıları | yönlendirme/atıf/bütçe/p95 ✅; Recall@5 ❌ (ÖLÇÜLDÜ: KALITE) | “önemli altyapı” hikâyesi (TAHMİN) | — | PLAN-OSS Faz 1–2 |
-| Başvuru paketi | [`BASVURU.md`](BASVURU.md) mevcut; gönderim kontrol listesi açık (ÖLÇÜLDÜ) | form + EN metin (BELGE: Anthropic ≤500 kelime) | Codex formu doldurulabilir (BELGE: BASVURU §1) | Gönderim Lead onayı |
+| SECURITY.md / lockfile | var; yayın yerelde ([YAYIN.md](YAYIN.md)); provenance notu eklendi (ÖLÇÜLDÜ) | — | Codex Security adayı (TAHMİN) | ✅ yüzey; otomasyon zayıf |
+| CODE_OF_CONDUCT / GOVERNANCE / FUNDING | **var** (G0, ÖLÇÜLDÜ) | başvuru kalitesi (TAHMİN) | maintainer maturity (TAHMİN) | ✅ |
+| Yaş | ~15 gün (ilk commit 2026-11-26) (ÖLÇÜLDÜ) | GitHub hesap ≥2 yıl, kişi (BELGE: Anthropic şart özeti) | rolling review (BELGE: Codex for OSS) | Proje genç; hesap yaşı ayrı |
+| Teknik kalite kapıları | yönlendirme/atıf/bütçe/p95 ✅; Recall@5 ❌ (ÖLÇÜLDÜ: KALITE) | “önemli altyapı” hikâyesi (TAHMİN) | — | Faz 3 / PLAN-OSS |
+| Başvuru paketi | [`BASVURU.md`](BASVURU.md) + `evidence/applications.md` (ÖLÇÜLDÜ) | form + EN metin (BELGE: Anthropic ≤500 kelime) | Codex formu doldurulabilir (BELGE: BASVURU §1) | **Gönderim Lead** |
 
 **Sonuç:** Sayısal maintainer track’e **hemen başvuru zayıf**. Gerçekçi yollar:
 
@@ -268,18 +295,27 @@ Sayıyı “hedefe yaklaştık” diye yuvarlama; ÖLÇÜLDÜ etiketi zorunlu.
 
 ## 11. Sıradaki somut işler
 
-1. ~~G0 dosyaları~~ (bu dilim: CoC, Governance, Funding, ROADMAP, SUPPORT, GRANT-NARRATIVE, evidence/)
-2. Criticality skorunu Lead yerelde ölçüp `docs/evidence/criticality-YYYY-MM.txt` ekle
-3. `docs/evidence/good-first-issues.md` maddelerini GitHub Issues olarak aç + etiketle
-4. Lead onayıyla **Codex for OSS** gönder (`BASVURU.md` §1 kontrol listesi)
-5. Demo 30 sn (`BASVURU.md` §3) + dizin kayıtları (`BASVURU.md` §4)
-6. Anthropic Claude for OSS (discretionary) — `GRANT-NARRATIVE.md` ile gönder
-7. Mozilla / bir sonraki civic çağrı takvimini `evidence/` altında izleme notu
+1. ~~G0 dosyaları~~ (CoC, Governance, Funding, ROADMAP, SUPPORT, GRANT-NARRATIVE, evidence/)
+2. ~~Uygulama sırası + evidence (applications, listings, kalite özeti, 15 GFI, `data/ornekler`)~~ (bu dilim)
+3. Criticality skorunu Lead yerelde ölçüp `docs/evidence/criticality-YYYY-MM.txt` ekle
+4. `good-first-issues.md` (15) maddelerini GitHub Issues olarak aç + etiketle
+5. Lead: **Codex for OSS** gönder → tarihi `evidence/applications.md` yaz
+6. Demo 30 sn (`BASVURU.md` §3) + dizin formları (`evidence/listings.md`)
+7. Anthropic Claude for OSS (takdir) — Faz 2–3 sonrası; `GRANT-NARRATIVE.md`
+8. Mozilla / NLnet / GH Secure Fund — sahip kararları (§0b Faz 6); NLnet’te ajan payı uyarısı
 
 ## 12. Başarı tanımı
 
 Bu plan “bir günde grant” vaat etmez. Başarı:
 
-- **Kısa:** G0 tamam; A/B başvuruları dürüst kanıtla gönderilmiş; en az 5 dış katkı.
+- **Kısa:** G0 tamam; Codex başvurusu dürüst kanıtla gönderilmiş; en az 5 dış katkı.
 - **Orta:** En az bir A veya B programından abonelik/kredi; npm ve katkı eğrisi yukarı.
 - **Uzun:** Sayısal Anthropic eşiği **veya** nakit civic hibe **veya** ölçülmüş kurumsal pilot — üçünden biri, uydurma metrik olmadan.
+
+## 13. Sahip kararları (ajan yapamaz)
+
+- Codex formunu göndermek (paket hazır).
+- Dış mesajlar: klinik / dernek / fakülte katkı çağrısı.
+- NLnet’e başvurulup başvurulmayacağı (commit geçmişinde ajan payı).
+- Profil README sabitleme (`ihsansoycelik/ihsansoycelik`).
+- GitHub Topics ince ayarı (`turkish`, `law`, `typescript` isteğe bağlı).

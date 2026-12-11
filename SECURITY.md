@@ -32,3 +32,10 @@ Yalnız npm'deki en son sürüm güvenlik düzeltmesi alır.
 ## Tedarik zinciri
 
 - Bağımlılıklar `pnpm-lock.yaml` ile sabitlenir. Yayın yerelde, elle yapılır ([docs/YAYIN.md](docs/YAYIN.md)).
+- npm hesapta **2FA** zorunlu tutulur (sahip).
+- `npm publish --provenance` bu ortamda / yerel akışta henüz bağlanmadı; bağlandığında
+  `YAYIN.md` ve sürüm notuna yazılır. Provenance yok diye “imzasız paket güvenli” iddiası
+  kurulmaz.
+- Güvenlik bildirim kanalı: yukarıdaki GitHub Security Advisory formu. İlk yanıt hedefi
+  7 gün; kanalın canlı olduğu Lead tarafından periyodik smoke ile doğrulanır
+  (`docs/evidence/applications.md` veya ayrı not — kişisel veri yok).

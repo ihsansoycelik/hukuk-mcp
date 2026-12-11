@@ -1,30 +1,30 @@
 # Başvuru paketi: Codex for OSS ve benzeri programlar
 
-> Tarih: 2026-12-09. Sayılar ÖLÇÜLDÜ (npm API, `git log`, `gh`) ya da BELGE etiketlidir.
+> Tarih: 2026-12-11. Sayılar ÖLÇÜLDÜ (npm API, `git log`, `gh`) ya da BELGE etiketlidir.
 > Bu belge pazarlama metni değil, başvuruda kullanılacak kanıt ve metin kaynağıdır.
-> Çoklu program stratejisi, fazlar ve profesyonel OSS yüzeyi:
-> [`PLAN-GRANT.md`](PLAN-GRANT.md). Kopyala-yapıştır EN anlatı:
+> Çoklu program stratejisi ve **uygulama sırası**:
+> [`PLAN-GRANT.md`](PLAN-GRANT.md) §0b. Kopyala-yapıştır EN anlatı:
 > [`GRANT-NARRATIVE.md`](GRANT-NARRATIVE.md). Metrik anlık görüntüsü:
 > [`evidence/metrics-2026-12.md`](evidence/metrics-2026-12.md).
+> Gönderim günlüğü: [`evidence/applications.md`](evidence/applications.md).
 
 ## 0. Durum (dürüst özet)
 
 | Gösterge | Değer | Kaynak |
 | --- | --- | --- |
-| Proje yaşı | 14 gün (ilk commit 2026-11-26) | `git log` |
-| npm indirme (son hafta) | 73 | npm API |
+| Proje yaşı | ~15 gün (ilk commit 2026-11-26) | `git log` |
+| npm indirme (30 gün) | 560 | npm API (2026-12-11) |
 | Yıldız / fork | 0 / 0 | `gh repo view` |
 | Sürüm | 0.2.0 (npm, MCP Registry `server.json`) | `npm view` |
-| Tedarik zinciri | SECURITY.md, lockfile ile sabit bağımlılıklar (Actions kullanılmıyor) | `SECURITY.md` |
-| Kalite | Rota/kural/atıf ölçülü; içtihat Recall@5 %50,1 | `docs/KALITE.md` |
+| Tedarik zinciri | SECURITY.md, lockfile; yayın yerelde (Actions yok) | `SECURITY.md`, `YAYIN.md` |
+| Kalite | Rota/kural/atıf/bütçe/p95 ✅; içtihat Recall@5 %50,1 ❌ | `KALITE.md`, `evidence/kalite-ozet-2026-12.md` |
 
 Sonuç: "yaygın kullanılan proje" ölçütünü **karşılamıyor**. Program sayfası şunu söylüyor:
 "projeniz ölçütlere uymuyor ama ekosistemde önemli bir rol oynuyorsa yine başvurun ve
-nedenini açıklayın." Bu yüzden argüman "büyüklük" değil **"boşluk + kanıt + bakım disiplini"**.
-Aşağıdaki Codex formunda serbest metin alanı **yok** (Ad, Soyad, E-posta, GitHub kullanıcı adı,
-depo URL'si, rol). Argüman bu yüzden README'nin ilk ekranında ve repo "About" alanında
-görünmeli; değerlendirici oraya bakar. Serbest metin soran programlarda (Claude for OSS,
-GitHub fonları, NLnet) bölüm 2 kullanılır.
+nedenini açıklayın." Argüman "büyüklük" değil **"boşluk + kanıt + bakım disiplini"**.
+Codex formunda serbest metin alanı **yok**. Argüman README'nin **ilk (EN) ekranında** ve
+repo About alanında görünmeli. Serbest metin soran programlarda bölüm 2 /
+`GRANT-NARRATIVE.md` kullanılır.
 
 ## 1. Codex for OSS formu (6 alan)
 
@@ -33,20 +33,29 @@ GitHub fonları, NLnet) bölüm 2 kullanılır.
 | Ad / Soyad / E-posta | Kendi bilgileriniz. E-posta **ChatGPT hesabınızla** aynı olmalı |
 | GitHub kullanıcı adı | `ihsansoycelik` (profil herkese açık olmalı) |
 | Depo URL'si | `https://github.com/ihsansoycelik/hukuk-mcp` |
-| Rol | Birincil proje yöneticisi |
+| Rol | primary maintainer (birincil proje yöneticisi) |
 
-Gönderim öncesi kontrol listesi (10 dk):
+Gönderim öncesi kontrol listesi:
 
-- [ ] GitHub profili public, profil README'si var (`ihsansoycelik/ihsansoycelik`), hukuk-mcp sabitlenmiş.
-- [x] Repo "About": açıklama ve konu etiketleri zaten var; site alanı npm sayfasına ayarlandı. İsteğe bağlı: `legal-tech`, `typescript` etiketi.
-- [ ] README ilk ekranda: ne yapar, `npx -y hukuk-mcp`, demo, **Codex'te kullanım** (zaten var).
-- [x] ~~`OPENAI_API_KEY` sırrını tanımlayın~~ Actions kaldırıldı, bu madde geçersiz. Eski not: (2026-12-09 itibarıyla repoda hiç sır tanımlı değil; `gh secret set OPENAI_API_KEY`, anahtarı sen gir): `codex-inceleme.yml` şu an sırsız sessizce atlanıyor. Programın "Codex ile PR incelemesi" kriterini canlı kanıtlamak için en az 1 PR'ın Codex yorumu olsun.
-- [ ] Başvuru sonrası bu belgenin bölüm 2'sini `docs/` altında bırakın (zaten burada).
+- [ ] GitHub profili public; profil README'sinde hukuk-mcp sabitlenmiş (`ihsansoycelik/ihsansoycelik`).
+- [x] Repo About: açıklama + homepage npm. Topics: mcp, model-context-protocol, legal-tech, … İsteğe bağlı ek: `turkish`, `law`, `typescript`.
+- [x] README ilk ekran EN: ne yapar, 3 satır kurulum, demo SVG, **no LLM on query path** rozeti.
+- [x] `docs/evidence/`: metrik, kalite özeti (Recall gap açık), listings, applications iskeleti.
+- [x] Actions / secret iddiası yok (yerel yayın; `YAYIN.md`).
+- [ ] Form gönderildi → tarihi [`evidence/applications.md`](evidence/applications.md) yaz.
 
 ## 2. Serbest metin (EN) — diğer programlar için
 
-**Canonical metin:** [`GRANT-NARRATIVE.md`](GRANT-NARRATIVE.md) (Short + isteğe bağlı Anthropic
-eki). Bu bölümde ikinci bir İngilizce blok tutulmaz; sapma olmasın diye yalnızca oraya bakın.
+**Canonical metin:** [`GRANT-NARRATIVE.md`](GRANT-NARRATIVE.md). Bu bölümde ikinci bir
+İngilizce blok tutulmaz.
+
+Kısa omurga (plan taslağıyla uyumlu):
+
+> hukuk-mcp is an MIT-licensed MCP server that answers Turkish consumer and social security
+> law questions with resolvable citations to statutes and court decisions. It never calls an
+> LLM on the query path, runs offline, and sends no telemetry. It brings verifiable Turkish
+> law into Claude, Codex, Cursor and VS Code with one `npx` command, where general models are
+> weakest. Quality is measured in a public bench: 97% routing accuracy, 22 ms p95.
 
 ## 3. Demo senaryosu (30 sn)
 
@@ -58,44 +67,28 @@ tweet'e koyun; repoya büyük ikili eklemeyin.
 
 | Sn | Ekran | Altyazı |
 | --- | --- | --- |
-| 0-4 | Boş Claude Code/Codex penceresi, `codex mcp add hukuk -- npx -y hukuk-mcp` ya da README'deki `claude mcp add` satırı çalışıyor | "Tek komutla kurulum, API anahtarı yok" |
-| 4-10 | Soru yapıştırılır: "Bayiden aldığım sıfır arabanın şanzımanı 3 ayda 4 kez arıza yaptı, paramı geri alabilir miyim? 250.000 TL, teslim 1 Haziran 2026" | "Sıradan bir tüketici sorusu" |
-| 10-20 | `hukuk_sor` çağrısı, ÖZET + KURALLAR akar: `gorevli_merci: tuketici_mahkemesi`, `arabuluculuk_dava_sarti: gerekli`, `ayip_zamanasimi: 01.06.2028` | "Süreler ve eşikler kural motoruyla hesaplanır, LLM tahmin etmez" |
-| 20-26 | `derinles` ile `m:6502/11` açılır; madde metni görünür | "Her atıf tıklanabilir kaynak" |
-| 26-30 | `dogrula` ile uydurma madde numarası verilir, `YOK` döner | "Uydurma atıf yakalanır. github.com/ihsansoycelik/hukuk-mcp" |
+| 0-4 | `claude mcp add hukuk -- npx -y hukuk-mcp` veya Codex toml | "Tek komutla kurulum, API anahtarı yok" |
+| 4-10 | Soru: "Bayiden aldığım sıfır arabanın şanzımanı 3 ayda 4 kez arıza yaptı…" | "Sıradan bir tüketici sorusu" |
+| 10-20 | `hukuk_sor` → ÖZET + KURALLAR (merci, arabuluculuk, zamanaşımı) | "Süreler kural motoruyla; LLM tahmin etmez" |
+| 20-26 | `derinles` `m:6502/11` | "Her atıf tıklanabilir kaynak" |
+| 26-30 | `dogrula` uydurma madde → `YOK` | "Uydurma atıf yakalanır" |
 
-Kanıt kuralı: çıktı **gerçek** olmalı; `scripts/demo-svg.ts` zaten gerçek sunucu çıktısı
-üretiyor, kayıtta aynı sorgu kullanılsın ki README'deki SVG ile birebir tutsun. 26-30. saniyedeki
-`dogrula` örneğini kayıttan önce bir kez çalıştırıp çıktısını doğrulayın (bu belgede çıktıyı
-çalıştırmadım).
+Kanıt: `scripts/demo-svg.ts` ile aynı sorgu. Durum: storyboard hazır; **kayıt Lead**.
 
-## 4. Dizin ve katalog kayıt listesi
+## 4. Dizin ve katalog
 
-Durum sütunu depo içinden doğrulanabilenleri gösterir; "doğrula" olanları gönderirken
-sitede kontrol edin.
+Canlı tablo: [`evidence/listings.md`](evidence/listings.md). Özet:
 
-| Hedef | Durum | Yapılacak |
-| --- | --- | --- |
-| npm | Yayında 0.2.0; `keywords`, `repository`, `homepage` yayın manifestinde (`scripts/build-npm.ts`) zaten var | Yapılacak bir şey yok |
-| Resmî MCP Registry | `server.json` var, `yayin.yml` yayınlıyor | Registry'de görünürlüğü doğrulayın (`io.github.ihsansoycelik/hukuk-mcp`) |
-| Glama | Sayfa var, rozet README'de | Kalite puanındaki eksikleri kapatın (açıklama, araç şeması) |
-| punkpeye/awesome-mcp-servers | PR #22301 açık, kontroller geçti (`check-submission` SUCCESS), birleştirilebilir, etiketler `valid-name`, `has-glama` | Glama botu kalite puanı istedi: Glama sayfasında puanın göründüğünü doğrulayın |
-| Claude Code eklenti pazarı | `marketplace.json` var | Resmî dizine ayrıca başvuru formu varsa gönderin (doğrula) |
-| Smithery | Yok | Siteden ekleyin; stdio için biçim (Dockerfile / yeni TS akışı) doğrulanmadan dosya eklenmedi |
-| mcp.so | Yok | Siteden "Submit" |
-| PulseMCP | Yok | Siteden "Submit"; Registry'den otomatik de çekebilir (doğrula) |
-| mcpservers.org | Yok | Siteden "Submit" |
-| Cursor Directory / LobeHub MCP | Yok | Kaynak: kendi gönderim formları (doğrula) |
-| Docker MCP Catalog | Yok | Dockerfile gerekir; HTTP modu (`--http`) var, ama önce talep olup olmadığına bakın |
-| Türkçe topluluklar | Yok | Donanım Haber, r/Turkey ve r/mcp, LinkedIn hukuk-teknoloji, Webrazzi, X Türkçe dev. 1 gönderi + demo GIF |
-
-Sıra önerisi: önce kendi deponuzun kapsamındaki eksikler (npm alanları, Smithery,
-awesome PR yanıtı), sonra form gönderimleri, en son topluluk duyurusu (demo hazır olmadan
-duyurmayın, ilk izlenim tek sefer).
+| Hedef | Durum |
+| --- | --- |
+| npm 0.2.0 | ✅ |
+| MCP Registry / Glama | ✅ / doğrula |
+| awesome-mcp-servers #22301 | açık |
+| Smithery, mcp.so, PulseMCP, Docker Catalog | gönderilmedi |
 
 ## 5. Başvuru sonrası (2-4 hafta)
 
-1. Her dizin kaydı bir bağlantı ve 1 kullanıcı kanalı demektir; indirme sayısını haftalık yazın.
-2. 3-5 gerçek kullanıcıdan (avukat, tüketici hakem heyeti, hukuk kliniği) bir cümlelik alıntı alıp README "Kim kullanıyor" bölümüne koyun.
-3. İçtihat Recall@5'i %70'e çıkarın, sonucu `KALITE.md`'ye işleyin.
-4. İkinci dalga: Claude for OSS, GitHub Secure Open Source Fund, NLnet NGI Zero (bölüm 2 metni).
+1. Her dizin kaydı → `listings.md` URL; npm haftalık `metrics-YYYY-MM.md`.
+2. 3–5 kullanıcı cümlesi (izinli) → README (kişisel veri yok).
+3. Recall@5 ara hedef %70 → `KALITE.md` + `kalite-ozet-*.md`.
+4. İkinci dalga: Claude for OSS takdir, GH Secure Fund, NLnet (sahip kararı).
