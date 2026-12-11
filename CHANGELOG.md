@@ -9,6 +9,11 @@ Korpus tarihi her sürümün notunda yazar.
 
 ### Eklendi
 
+- Grant uygulama sırası (`PLAN-GRANT` §0b): Codex → keşif → kalite → dış katkı kapıları;
+  `docs/evidence/applications.md`, `listings.md`, `kalite-ozet-2026-12.md`.
+- Kod bilmeden katkı yolu: `data/ornekler/` (tek satır vatandaş sorusu).
+- 15 good-first-issue taslağı; README EN-öncelikli ilk ekran + no-LLM rozeti;
+  all-contributors iskeleti.
 - Büro modu: `hukuk_sor` için `mod=buro`; okunan atıfları taşıyan paket, `dogrula` ile paket dışı
   atıf (`PAKET_DISI`) ve alıntı doğrulaması.
 - Tarihe göre okuma: `derinles` için `as_of` ya da `m:6502/12@2026-01-01` biçimi. Değişiklik görmüş

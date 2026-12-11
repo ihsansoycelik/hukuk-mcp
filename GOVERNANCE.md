@@ -8,7 +8,8 @@
 | Katkıda bulunan | herkes (PR / issue) | Öneri; birleştirme yok |
 
 Şimdilik tek maintainer modeli. İkinci bir triage / inceleme rolü, düzenli dış katkı
-(PLAN-GRANT G1: ≥5 merged external PR) geldikten sonra bu belgede tanımlanır.
+(PLAN-GRANT Faz 4: ≥5 merged external PR; hedef ~3. aktif dış katkıcı) geldikten sonra
+bu belgede tanımlanır. İlk yanıt sözü: **72 saat** (aşağıda).
 
 ## Karar alma
 

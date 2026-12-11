@@ -71,9 +71,10 @@ korpus varsayımı; ölçümsüz rakip gecikme iddiası; fixture skorunu gerçek
 
 ## 4. Sıradaki işler
 
-1. ~~Paket / DB bütünlük kapısı~~ (bu PR)
-2. ~~Soğuk başlangıç tavanı + PAYLASIM.md~~ (bu PR)
-3. BAM hedefli toplama + bozma cezası doğrulama (canlı korpus)
-4. Korpus büyüt + bağımsız Recall etiketi
-5. Demo 30 sn kanıt + README ölçüm otomasyonu
-6. Grant yüzeyi (CoC / Governance / başvuru kanıtı): [`PLAN-GRANT.md`](PLAN-GRANT.md) Faz G0
+1. ~~Paket / DB bütünlük kapısı~~ 
+2. ~~Soğuk başlangıç tavanı + PAYLASIM.md~~ 
+3. ~~Grant G0 + uygulama sırası + evidence / EN README~~ ([`PLAN-GRANT.md`](PLAN-GRANT.md) §0b)
+4. BAM hedefli toplama + bozma cezası doğrulama (canlı korpus)
+5. Korpus büyüt + bağımsız Recall etiketi (Faz 3 kapısı)
+6. Demo 30 sn kayıt (Lead) + dizin formları (`evidence/listings.md`)
+7. Codex for OSS gönderimi (Lead; `evidence/applications.md`)

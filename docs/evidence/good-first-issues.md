@@ -1,10 +1,11 @@
-# Good first issue taslakları (10)
+# Good first issue taslakları (15)
 
 GitHub Issues yazma yetkisi bu ajan oturumunda yok (`gh` salt okunur). Lead veya yetkili
 hesap bunları açıp `good first issue` + `help wanted` etiketlesin. Çoğu madde tek PR’lık iş;
 aşağıda “yalnız issue” diye işaretlenenler hariç.
 
 Şablon: [`.github/ISSUE_TEMPLATE/good-first-issue.md`](../../.github/ISSUE_TEMPLATE/good-first-issue.md).
+Kod bilmeden katkı: [`data/ornekler/`](../../data/ornekler/README.md) — tek satır örnek soru.
 
 1. **Ontoloji — ayıplı mal örnek cümle**  
    `packages/ontology/tuketici.yaml` içinde `t/ayipli-mal` (veya alt yaprak) için 3 yeni
@@ -39,3 +40,22 @@ aşağıda “yalnız issue” diye işaretlenenler hariç.
 10. **SUPPORT — etiket sözlüğü örneği**  
     `SUPPORT.md` etiket tablosuna bir satırlık “yeni katkımcıya hangi şablon” notu ekle
     (anlam değişmeden netlik).
+
+11. **Örnek soru — `data/ornekler/` tek satır**  
+    `data/ornekler/tuketici.md` veya `sgk.md` dosyasına vatandaş dilinde bir soru satırı ekle
+    (kişisel veri yok). `pnpm check` gerekmez; incelemeci fixture’a taşıyabilir.
+
+12. **Kart çevirisi EN — bir kart özeti**  
+    `packages/ontology/cards` içinden bir kartın kısa EN özetini `docs/evidence/` altına
+    markdown olarak ekle (kart kimliği + 2–3 cümle); hukuki değer uydurma.
+
+13. **Yanlış yanıt → CHANGELOG adı** *(yalnız issue + isteğe bağlı PR)*  
+    Yanlış yanıt issue’su aç; düzeltmeyi maintainer yazar. İsteğe bağlı: adınızı
+    `CHANGELOG.md` “Teşekkür” satırına ekleyen küçük PR (maintainer onayından sonra).
+
+14. **Ontoloji — abonelik iptali örnek cümle**  
+    `tuketici.yaml` abonelik/üyelik yaprağına 2 doğal dil soru.
+
+15. **Liste — `listings.md` bir URL doğrula**  
+    `docs/evidence/listings.md` satırlarından birini tarayıcıda kontrol et; kırık/eksikse
+    durum sütununu güncelleyen PR.
