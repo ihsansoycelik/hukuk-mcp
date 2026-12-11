@@ -19,6 +19,9 @@ vermeye çalışır. En değerli katkı, yanlış bir yanıtı dayanağıyla bir
 
 Davranış: [`CODE_OF_CONDUCT.md`](CODE_OF_CONDUCT.md). Destek: [`SUPPORT.md`](SUPPORT.md).
 Yönetişim: [`GOVERNANCE.md`](GOVERNANCE.md).
+Klinik / katkı günü taslağı (dış mesaj sahip onayıyla):
+[`docs/evidence/clinic-call.md`](docs/evidence/clinic-call.md).
+`[teyit bekliyor]` listesi: [`docs/evidence/teyit-bekleyenler.md`](docs/evidence/teyit-bekleyenler.md).
 
 ## Geliştirme
 

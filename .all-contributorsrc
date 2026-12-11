@@ -1,0 +1,20 @@
+{
+  "projectName": "hukuk-mcp",
+  "projectOwner": "ihsansoycelik",
+  "repoType": "github",
+  "repoHost": "https://github.com",
+  "files": ["README.md"],
+  "imageSize": 64,
+  "commit": false,
+  "commitConvention": "angular",
+  "contributors": [
+    {
+      "login": "ihsansoycelik",
+      "name": "İhsan Soyçelik",
+      "avatar_url": "https://avatars.githubusercontent.com/u/44748435?v=4",
+      "profile": "https://github.com/ihsansoycelik",
+      "contributions": ["code", "doc", "maintenance"]
+    }
+  ],
+  "contributorsPerLine": 7
+}

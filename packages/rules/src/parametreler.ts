@@ -127,9 +127,11 @@ export const KAYITLAR: readonly ParametreKaydi[] = Object.freeze([
     deger: 14,
     gecerlilik_bas: "2014-05-28",
     gecerlilik_bit: null,
-    kaynak_url: RG.kanun6502,
+    // 14 gün 6502 m.48 + Mesafeli Sözleşmeler Yönetmeliği m.7; sayı yönetmelikte
+    // de yazılı. Dayanak kimlikleri kuralda m:6502/48@… kalır (ADR-009).
+    kaynak_url: RG.mesafeliYonetmelik,
     durum: "teyit_bekliyor",
-    surum: "cayma-6502-m48.1",
+    surum: "cayma-6502-m48.2",
   },
 
   /* ---------------------------- 3095 — faiz ------------------------------ */

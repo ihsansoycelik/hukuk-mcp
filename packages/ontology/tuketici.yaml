@@ -67,7 +67,9 @@ dallar:
       - id: t/ayipli-mal/konut
         ad: Konut veya tatil amaçlı taşınmazda ayıp
         aciklama: Konut ve tatil amaçlı taşınmazlarda ayıplı ifa; beş yıllık özel zamanaşımı ve teslim sonrası gizli ayıplar. Ticari amaçlı alımlar kapsam dışıdır.
-        tetikleyiciler: [konut, daire, ev, taşınmaz, villa, yazlık, tapu, iskân, inşaat, kaba inşaat, sözleşme]
+        # "sözleşme" bilinçli olarak yok: genel ayıp/bedel iadesi metinlerini konuta
+        # çekiyordu (KALITE / retrieval NOTES §4.3). Taşınmaz ipuçları zorunlu.
+        tetikleyiciler: [konut, daire, ev, taşınmaz, villa, yazlık, tapu, iskân, inşaat, kaba inşaat, müteahhit]
         ornek_sorgular:
           - "Yeni aldığım dairede duvarlar nem yapıyor, müteahhit ilgilenmiyor."
           - "Yazlıkta tesisat patladı, teslimden 2 yıl sonra ortaya çıktı."

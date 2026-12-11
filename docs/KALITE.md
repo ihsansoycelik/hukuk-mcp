@@ -65,7 +65,11 @@ bu kapıya bağımlı değildir: yönlendirme + kart + kural üçlüsü kendi ka
   çözümleniyor; kozmetik. Değiştirmek altın setlerdeki karar kimliklerini kıracağı için
   bilinçli olarak dokunulmadı.
 - **`y:` (yönetmelik) dayanakları** korpusta yok; sunucu bunları `[+1 ikincil mevzuat]`
-  diye sayıyor, çözülemeyen kimlik üretmiyor.
+  diye sayıyor, çözülemeyen kimlik üretmiyor. Kimlik biçimi ADR-009 ile tanınır;
+  `dogrula(y:…)` → `KAPSAM` (uydurma yok). Taban doldurma açık.
+- **Konut tetikleyici (2026-12-11):** `t/ayipli-mal/konut` içinden genel `sözleşme`
+  çıkarıldı; `data/build/dugum-override.json` ile triage. Tam Recall yeniden ölçümü
+  gerçek korpus rebuild ister.
 - **`karar.dugum_id` bir yönlendirme sezgiseli**, hukuki tespit değil. Yanlış etiketlenmiş
   kararlar `KARARLAR`/`ara` sonuçlarına sızabilir; düzeltmesi triage aşamasında olur.
 - **GSS `odeme_suresi_son` (kapandı, PLAN-TR P0-D).** `HukukSorInput.odeme_suresi_son`

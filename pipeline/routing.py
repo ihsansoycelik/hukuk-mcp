@@ -71,3 +71,30 @@ def assign(metin: str, dugumler: list[dict]) -> str | None:
             if candidate:
                 return candidate
     return None
+
+
+def load_overrides(path) -> dict[str, str]:
+    """Load curated karar_id -> dugum_id map; ignore keys starting with ``_``."""
+    import json
+    from pathlib import Path
+
+    p = Path(path)
+    if not p.is_file():
+        return {}
+    raw = json.loads(p.read_text(encoding="utf-8"))
+    if not isinstance(raw, dict):
+        return {}
+    out: dict[str, str] = {}
+    for k, v in raw.items():
+        if str(k).startswith("_"):
+            continue
+        if isinstance(v, str) and v.startswith(("t/", "s/")):
+            out[str(k)] = v
+    return out
+
+
+def apply_override(karar_id: str, dugum_id: str | None, overrides: dict[str, str]) -> str | None:
+    """Curated override wins over heuristic assign (KALITE triage)."""
+    if karar_id in overrides:
+        return overrides[karar_id]
+    return dugum_id

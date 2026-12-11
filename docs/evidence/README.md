@@ -9,6 +9,9 @@ Kişisel veri, gerçek vaka, API anahtarı **yok**. Başvuru ekine konacak tarih
 | `applications.md` | Codex / Claude / Mozilla / NLnet gönderim günlüğü |
 | `listings.md` | MCP dizin URL’leri ve gönderim durumu |
 | `good-first-issues.md` | GitHub’da açılacak / açılmış GFI taslakları (15) |
+| `teyit-bekleyenler.md` | `teyit_bekliyor` parametre listesi (değer değişmez) |
+| `clinic-call.md` | Klinik / katkı günü dış mesaj taslağı |
+| `listing-forms.md` | Dizin Submit kopyala-yapıştır alanları |
 | `criticality-*.txt` | Criticality koşu günlüğü |
 | `criticality-notes.md` | Criticality yöntem notu |
 

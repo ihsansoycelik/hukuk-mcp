@@ -36,7 +36,11 @@ from pipeline.layers import (  # noqa: E402
     summarize_karar,
 )
 from pipeline.parse import karar as karar_parse  # noqa: E402
-from pipeline.routing import assign as assign_dugum  # noqa: E402
+from pipeline.routing import (  # noqa: E402
+    apply_override,
+    assign as assign_dugum,
+    load_overrides,
+)
 from pipeline.parse.mevzuat import decode_html, parse_law  # noqa: E402
 from pipeline.tokens import TokenCounter  # noqa: E402
 from pipeline.trtext_py import fts_key  # noqa: E402
@@ -249,10 +253,15 @@ def build(no_fetch: bool = False) -> dict:
         raise RuntimeError("ontology/card integrity failed: " + "; ".join(ontology_problems[:20]))
 
     # Route each decision to a leaf so hukuk_sor can pull same-branch precedents.
+    # Curated overrides (data/build/dugum-override.json) win over the heuristic.
+    overrides = load_overrides(ROOT / "data" / "build" / "dugum-override.json")
     for r in rows:
-        r["dugum_id"] = assign_dugum(r["metin"], dugumler)
+        r["dugum_id"] = apply_override(
+            r["id"], assign_dugum(r["metin"], dugumler), overrides)
     routed = sum(1 for r in rows if r["dugum_id"])
-    print(f"[build] decision routing: {routed}/{len(rows)} assigned to a dugum", flush=True)
+    n_ov = sum(1 for r in rows if r["id"] in overrides)
+    print(f"[build] decision routing: {routed}/{len(rows)} assigned to a dugum"
+          f" (overrides={n_ov})", flush=True)
 
     # 5. compose the database atomically
     DB_PATH.parent.mkdir(parents=True, exist_ok=True)

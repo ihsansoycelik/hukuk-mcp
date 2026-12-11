@@ -167,13 +167,18 @@ export interface DugumKaydi {
 
 export const ID_PATTERNS = {
   madde: /^m:\d+\/\d+/,
+  /** Yönetmelik maddesi: `y:<slug>/<madde_no>` — korpus tabanı ADR-009. */
+  yonetmelik: /^y:[a-z0-9-]+\/\d+/,
   karar: /^k:[a-z0-9-]+$/,
   dugum: /^(t|s)\//,
   arguman: /^a:/,
 } as const;
 
-export function idTuru(id: string): "madde" | "karar" | "dugum" | "arguman" | "bilinmiyor" {
+export function idTuru(
+  id: string,
+): "madde" | "yonetmelik" | "karar" | "dugum" | "arguman" | "bilinmiyor" {
   if (ID_PATTERNS.madde.test(id)) return "madde";
+  if (ID_PATTERNS.yonetmelik.test(id)) return "yonetmelik";
   if (ID_PATTERNS.karar.test(id)) return "karar";
   if (ID_PATTERNS.dugum.test(id)) return "dugum";
   if (ID_PATTERNS.arguman.test(id)) return "arguman";
@@ -240,7 +245,7 @@ export const DogrulaCikti = nesne({
   atiflar: z.array(
     nesne({
       ham: z.string(),
-      tur: z.enum(["madde", "karar", "kanun", "dugum"]),
+      tur: z.enum(["madde", "yonetmelik", "karar", "kanun", "dugum"]),
       kimlik: z.string().nullable(),
       durum: z.enum([
         "DOGRU",

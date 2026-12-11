@@ -1,0 +1,23 @@
+# Smithery listing stub — do NOT submit from CI; owner submits via smithery.ai.
+# Runtime: stdio MCP via npx (corpus inside the npm package).
+name: hukuk-mcp
+description: >
+  Turkish consumer law and SGK MCP server. Offline, cited answers, no LLM on
+  the query path. Install: npx -y hukuk-mcp
+runtime: node
+startCommand:
+  type: stdio
+  configSchema:
+    type: object
+    properties: {}
+  commandFunction: |-
+    (config) => ({ command: 'npx', args: ['-y', 'hukuk-mcp'] })
+keywords:
+  - turkish-law
+  - consumer-rights
+  - sgk
+  - mcp
+  - offline
+license: MIT
+homepage: https://www.npmjs.com/package/hukuk-mcp
+repository: https://github.com/ihsansoycelik/hukuk-mcp

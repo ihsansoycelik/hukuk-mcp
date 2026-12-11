@@ -16,23 +16,26 @@
 
 ### Sonra (Faz 2 — keşif)
 
-- Dizin kayıtları (`evidence/listings.md`): Smithery, mcp.so, PulseMCP, …
-- 30 sn demo kaydı (`BASVURU.md` §3)
-- EN + TR kısa yazı (`docs/yazilar/`)
-- Tek kanal paylaşım (spam yok)
+- [x] Dizin stub’ları: `smithery.yaml`, `Dockerfile`, `listing-forms.md`
+- [ ] Form Submit (Lead): Smithery, mcp.so, PulseMCP, …
+- [ ] 30 sn demo kaydı (`BASVURU.md` §3)
+- [x] EN + TR yazı + community blurbs (`docs/yazilar/`)
+- [ ] Tek kanal paylaşım (spam yok; Lead)
 - Ara hedef (TAHMİN): npm ≥ 2.000 / 30g, ★ ≥ 50
 
 ### Kalite (Faz 3)
 
-- İçtihat Recall@5 %50,1 → ≥ %70 ara → ≥ %85 kapı (`KALITE.md`)
-- `arguman` / BAM / yönetmelik (`y:`) tabanı
-- Aylık 0.3.x sürüm ritmi; SECURITY iletişim testi
+- [x] Konut tetikleyici daraltma + `dugum-override` + ADR-009 `y:` iskeleti
+- [ ] İçtihat Recall@5 %50,1 → ≥ %70 ara → ≥ %85 (korpus + bağımsız etiket)
+- [ ] `arguman` / BAM / yönetmelik satır doldurma (ham veri)
+- [x] Aylık 0.3.x ritmi dokümantasyonu (`YAYIN.md`, `bump-version.ts`)
 
 ### Katkı (Faz 4)
 
-- `data/ornekler/` kod bilmeden katkı
-- 8. hafta ≥ 5 dış merged PR (hedef)
-- all-contributors tablosu README’de
+- [x] `data/ornekler/` + klinik çağrı taslağı + `teyit-bekleyenler.md`
+- [ ] 15 GFI GitHub’da açılması (Lead)
+- [ ] 8. hafta ≥ 5 dış merged PR (hedef)
+- [x] `.all-contributorsrc` iskeleti
 
 ### Bilinçli dışarıda
 
@@ -54,23 +57,26 @@
 
 ### Next (Phase 2 — discovery)
 
-- Directory listings (`evidence/listings.md`)
-- 30s demo recording
-- Short EN + TR posts (`docs/yazilar/`)
-- One community share (no spam)
+- [x] Listing stubs (`smithery.yaml`, `Dockerfile`, `listing-forms.md`)
+- [ ] Owner submits directory forms
+- [ ] 30s demo recording
+- [x] EN + TR posts + community blurbs
+- [ ] One community share (owner)
 - Interim targets (estimate): npm ≥ 2k / 30d, ★ ≥ 50
 
 ### Quality (Phase 3)
 
-- Case-law Recall@5 50.1% → ≥ 70% interim → ≥ 85% gate
-- `arguman` / BAM / regulation (`y:`) base
-- Monthly 0.3.x cadence; SECURITY channel test
+- [x] Konut trigger narrow + dugum-override + ADR-009 `y:` skeleton
+- [ ] Recall@5 50.1% → ≥ 70% → ≥ 85% (needs corpus + labels)
+- [ ] Fill `arguman` / BAM / `y:` rows (raw data)
+- [x] Monthly 0.3.x cadence docs (`YAYIN.md`, bump script)
 
 ### Contributors (Phase 4)
 
-- Code-free path: `data/ornekler/`
-- Week 8 ≥ 5 external merged PRs (target)
-- all-contributors table in README
+- [x] `data/ornekler/` + clinic-call draft + teyit list
+- [ ] Open 15 GFIs on GitHub (owner)
+- [ ] Week 8 ≥ 5 external merged PRs (target)
+- [x] `.all-contributorsrc` skeleton
 
 ### Out of scope on purpose
 
