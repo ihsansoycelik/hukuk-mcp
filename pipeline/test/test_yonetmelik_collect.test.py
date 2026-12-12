@@ -25,6 +25,9 @@ class YonetmelikToplayici(unittest.TestCase):
         self.assertFalse(y.valid_page(b"<html>ErrorPage</html>"))
         self.assertFalse(y.valid_page(("<p>no articles here</p>" + "x" * 2000).encode("windows-1254")))
 
+    def test_utf16_page_is_valid(self):
+        self.assertTrue(y.valid_page(b"\xff\xfe" + _GOVDE.encode("utf-16-le")))
+
     def test_registry_slugs_are_ids_and_numbers_are_digits(self):
         for slug, meta in y.YONETMELIKLER.items():
             self.assertEqual(slug, slug.lower())

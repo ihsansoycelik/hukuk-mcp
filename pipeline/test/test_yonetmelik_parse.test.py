@@ -20,6 +20,8 @@ _SAMPLE = """<html><body>
 <p>BEŞİNCİ</p><p>BÖLÜM</p><p>Çeşitli</p><p>ve Son Hükümler</p>
 <p>Yürürlükten kaldırılan</p><p>yönetmelik</p>
 <p>MADDE 4 &#8722; (1) Eski yönetmelik</p><p>kaldırılmıştır.</p>
+<p>Geçiş hükmü</p><p>GEÇİCİ MADDE</p><p>2 – (Ek:RG-4/11/2023-32359) (1) İkinci geçici madde.</p>
+<p>GEÇİCİ MADDE 3</p><p>– (Ek:RG-1/1/2025-1) (1) Üçüncü geçici madde.</p>
 <p>GEÇİCİ MADDE 1- (Ek:RG-4/11/2023-32359) (1) Eski sözleşmeler bu maddeden etkilenmez.</p>
 </body></html>""".encode("windows-1254")
 
@@ -32,7 +34,7 @@ class YonetmelikAyristirici(unittest.TestCase):
     def test_title_and_article_count(self):
         self.assertEqual(self.r["ad"], "ÖRNEK SÖZLEŞMELER YÖNETMELİĞİ")
         self.assertEqual([(x["gecici"], x["madde_no"]) for x in self.r["maddeler"]],
-                         [(False, "1"), (False, "2"), (False, "3"), (False, "3/A"), (False, "4"), (True, "1")])
+                         [(False, "1"), (False, "2"), (False, "3"), (False, "3/A"), (False, "4"), (True, "2"), (True, "3"), (True, "1")])
 
     def test_wrapped_lines_are_joined_and_titles_found(self):
         self.assertEqual(self.m[(False, "1")]["baslik"], "Amaç")
@@ -50,12 +52,28 @@ class YonetmelikAyristirici(unittest.TestCase):
         self.assertEqual(self.m[(False, "4")]["baslik"], "Yürürlükten kaldırılan yönetmelik")
         self.assertEqual(self.m[(False, "4")]["metin"], "(1) Eski yönetmelik kaldırılmıştır.")
 
+    def test_heading_wrapped_between_the_word_and_the_number(self):
+        self.assertEqual(self.m[(True, "2")]["baslik"], "Geçiş hükmü")
+        self.assertEqual(self.m[(True, "2")]["metin"], "(Ek:RG-4/11/2023-32359) (1) İkinci geçici madde.")
+        self.assertNotIn("GEÇİCİ", self.m[(False, "4")]["metin"])
+
+    def test_heading_wrapped_after_the_number(self):
+        self.assertEqual(self.m[(True, "3")]["metin"], "(Ek:RG-1/1/2025-1) (1) Üçüncü geçici madde.")
+        self.assertNotIn("GEÇİCİ MADDE 3", self.m[(True, "2")]["metin"])
+
     def test_dash_variants(self):
         self.assertIn((False, "4"), self.m)  # U+2212 minus sign
 
     def test_amendment_marks_stay_in_the_text(self):
         self.assertIn("(Değişik:RG-24/5/2025-32909)", self.m[(False, "3")]["metin"])
         self.assertIn("(Ek:RG-4/11/2023-32359)", self.m[(True, "1")]["metin"])
+
+    def test_utf16_pages_with_bom_parse_the_same(self):
+        html = _SAMPLE.decode("windows-1254")
+        for enc in ("utf-16", "utf-16-be"):
+            raw = (b"\xff\xfe" + html.encode("utf-16-le")) if enc == "utf-16" else (b"\xfe\xff" + html.encode("utf-16-be"))
+            self.assertEqual(parse(raw), self.r, enc)
+        self.assertEqual(parse(b"\xef\xbb\xbf" + html.encode("utf-8")), self.r)
 
     def test_pages_without_articles_are_rejected(self):
         with self.assertRaises(ValueError):
