@@ -77,14 +77,18 @@ export function dogrulaId(corpus: CorpusPort, id: string): Atif {
   }
 
   if (tur === "yonetmelik") {
-    // ADR-009: biçim geçerli; satır yok → KAPSAM (uydurma madde üretme).
-    return {
-      ham,
-      tur: "yonetmelik",
-      kimlik: kimlik ?? id,
-      durum: "KAPSAM",
-      aciklama: "yönetmelik kimliği tanındı; y: tabanı henüz korpusta yok (ADR-009)",
-    };
+    const k = kimlik ?? id;
+    // ADR-009: only rows in the corpus are confirmed; nothing is invented.
+    if (asof) {
+      return { ham, tur: "yonetmelik", kimlik: k, durum: "KAPSAM", aciklama: "yönetmeliklerin tarihli sürümleri korpusta tutulmuyor; yalnız güncel hâl doğrulanır, resmî kaynaktan teyit edin" };
+    }
+    const m = corpus.maddeGetir(k);
+    if (m) return { ham, tur: "yonetmelik", kimlik: m.id, durum: "DOGRU", aciklama: `${m.baslik ?? ""} | ${m.kaynak_url}` };
+    const mevzuat = k.match(/^(y:[^/]+)\//)?.[1] ?? "";
+    if (mevzuat && (corpus.maddeNumaralari?.(mevzuat) ?? []).length > 0) {
+      return { ham, tur: "yonetmelik", kimlik: k, durum: "YOK", aciklama: maddeYokAciklama(corpus, mevzuat) };
+    }
+    return { ham, tur: "yonetmelik", kimlik: k, durum: "KAPSAM", aciklama: "bu yönetmelik korpusta yok; gerçek olabilir ama doğrulanamadı, resmî arama ile teyit edin" };
   }
 
   return {

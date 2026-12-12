@@ -1,6 +1,6 @@
 # ADR-009 — Yönetmelik kimliği (`y:`) ve korpus tabanı
 
-- **Durum:** Kabul edildi (iskelet); korpus doldurma açık
+- **Durum:** Kabul edildi; korpus dolu (2026-12-12): 14 tüketici yönetmeliği, 313 madde
 - **Tarih:** 2026-12-11
 - **Karar:** Yönetmelik maddeleri `y:<slug>/<madde_no>` kimliği taşır. Sorgu yolu
   biçimi tanır; satır yoksa uydurmaz (`KAPSAM` / `KIMLIK_COZULEMEDI`). İlk adaylar:
@@ -31,3 +31,13 @@ mevzuat]` diye sayıyordu. Grant Faz 3 `y:` tabanı ister.
 - `dogrula(y:…)` → `KAPSAM` (taban yokken); taban gelince `DOGRU`/`YOK`.
 - `derinles(y:…)` → açık hata; sessiz L1 yok.
 - Schema `DogrulaCikti.atiflar[].tur` değerine `yonetmelik` eklendi.
+
+## Uygulama notu (2026-12-12)
+
+- Kimlik: `y:<slug>/<no>`; ek madde `12/A` → `12A`, geçici → `gecici-N` (kanunlarla aynı kural).
+- `dogrula`: satır varsa DOGRU, yönetmelik var ama madde yoksa YOK (son madde numarasıyla), yönetmelik korpusta
+  yoksa KAPSAM. `@tarih` ekli kimlik KAPSAM: tarihli sürümler tutulmuyor.
+- `derinles`: değişiklik işaretli madde `as_of` olmadan açılmaz (PARAMETRE_GUNCEL_DEGIL). `as_of` ile açılırsa
+  güncel metin ve "sürüm geçmişi korpusta yok" uyarısı döner; değişiklik tarihleri metindeki `(Değişik:RG-…)`
+  işaretlerinden okunur.
+- Sınır: yönetmelik metinleri tek sürümdür (güncel). Tarihli sürüm için resmî kaynağa gidilir.

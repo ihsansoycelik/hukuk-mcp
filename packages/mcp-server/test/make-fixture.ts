@@ -147,6 +147,14 @@ const m11 = "(1) Malın ayıplı olduğu hâllerde tüketici seçimlik hakların
 insMadde.run("m:6502/11", "6502", "11", "Ayıplı mal", m11, "(Değişik:24/3/2022-7392/6 md.)", "https://www.mevzuat.gov.tr/MevzuatMetin/1.5.6502.htm", tok(m11));
 const m12 = "(1) Satıcı ayıplı maldan sorumludur.";
 insMadde.run("m:6502/12", "6502", "12", "Satıcının sorumluluğu", m12, null, "https://www.mevzuat.gov.tr/MevzuatMetin/1.5.6502.htm", tok(m12));
+// regulation (ADR-009): one changed and one unchanged article
+db.prepare("INSERT OR REPLACE INTO mevzuat (id, tur, ad, kabul_tarihi, rg_tarih, rg_sayi, kaynak_url) VALUES (?,?,?,?,?,?,?)").run(
+  "y:ornek-yonetmelik", "yonetmelik", "Örnek Yönetmelik", null, null, null, "https://www.mevzuat.gov.tr/mevzuat?MevzuatNo=1&MevzuatTur=7&MevzuatTertip=5",
+);
+const y1 = "(Değişik:RG-24/5/2025-32909) (1) Tüketici on dört gün içinde cayabilir.";
+insMadde.run("y:ornek-yonetmelik/1", "y:ornek-yonetmelik", "1", "Cayma hakkı", y1, "(Değişik:RG-24/5/2025-32909)", "https://www.mevzuat.gov.tr/mevzuat?MevzuatNo=1&MevzuatTur=7&MevzuatTertip=5", tok(y1));
+const y2 = "(1) Satıcı bilgilendirme yapar.";
+insMadde.run("y:ornek-yonetmelik/2", "y:ornek-yonetmelik", "2", "Bilgilendirme", y2, null, "https://www.mevzuat.gov.tr/mevzuat?MevzuatNo=1&MevzuatTur=7&MevzuatTertip=5", tok(y2));
 const insDeg = db.prepare(
   "INSERT INTO madde_degisiklik (madde_id, fikra, tur, tarih, kanun_no, kanun_madde, ham) VALUES (?,?,?,?,?,?,?)",
 );

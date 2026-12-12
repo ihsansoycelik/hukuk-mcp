@@ -168,7 +168,7 @@ export interface DugumKaydi {
 export const ID_PATTERNS = {
   madde: /^m:\d+\/\d+/,
   /** Yönetmelik maddesi: `y:<slug>/<madde_no>` — korpus tabanı ADR-009. */
-  yonetmelik: /^y:[a-z0-9-]+\/\d+/,
+  yonetmelik: /^y:[a-z0-9-]+\/(?:\d+[A-Z]?|(?:gecici|ek)-\d+[A-Z]?)/,
   karar: /^k:[a-z0-9-]+$/,
   dugum: /^(t|s)\//,
   arguman: /^a:/,
