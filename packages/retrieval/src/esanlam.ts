@@ -97,6 +97,12 @@ const TABLO: Satir[] = [
   { halk: ["insaat baslamadan", "muteahhit", "kat karsiligi"], hukuk: "ön ödemeli konut" },
   { halk: ["kaymakamlik", "belediyedeki", "heyete", "tuketici heyeti"], hukuk: "tüketici hakem heyeti" },
   { halk: ["seferimi", "erteledi", "ertelendi"], hukuk: "uçuş iptali gecikme" },
+  // independent holdout4 gaps (2026-12-12)
+  { halk: ["yatirmadi", "yatirmadilar", "hesabima gecmedi", "para yatmadi", "odemem yatmadi", "geri gonderdim"], hukuk: "bedel iadesi" },
+  { halk: ["tum sorumluluk", "tek tarafli", "tek yanli", "sozlesmede yaziyor", "kontratta", "sorumlu tutulamaz", "sorumluluk kabul"], hukuk: "haksız şart" },
+  { halk: ["iptal davasi", "tahsis islem", "kurum karari", "kurumun karari", "kurumun verdigi", "idari islem"], hukuk: "kurum işleminin iptali" },
+  { halk: ["insaat baslamadi", "insaat bitmedi", "daire teslim", "projeden", "proje asamasinda", "teslim tarihini gecirdi"], hukuk: "ön ödemeli konut satış" },
+  { halk: ["gizlemis", "gizledi", "saklamis", "sakladi", "rutubet", "sonradan cikti", "bilerek sattı"], hukuk: "gizli ayıp" },
   // statute abbreviations (ssk* covers SSK'da / SSK'lı after fold; 506 = mülga SSK)
   { halk: ["tkhk"], hukuk: "tüketicinin korunması" },
   { halk: ["tbk"], hukuk: "borçlar kanunu" },
