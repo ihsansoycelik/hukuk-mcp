@@ -96,15 +96,26 @@ def fetch(slug: str, limiter: RateLimiter | None = None, force: bool = False) ->
     return {"slug": slug, "no": no, "path": path.name, "cached": False}
 
 
-def collect(force: bool = False) -> tuple[list[dict], list[str]]:
+def collect(force: bool = False, allow_fetch: bool = True) -> tuple[list[dict], list[str]]:
+    """Fetch (or, with ``allow_fetch=False``, only reuse the cache of) every registered regulation."""
     limiter = RateLimiter()
     found: list[dict] = []
     missing: list[str] = []
-    for slug in YONETMELIKLER:
+    for slug, meta in YONETMELIKLER.items():
+        if not allow_fetch:
+            path = cache_path(meta["no"])
+            if path.exists() and valid_page(path.read_bytes()):
+                found.append({"slug": slug, "no": meta["no"], "path": path.name, "cached": True})
+            else:
+                missing.append(slug)
+            continue
         try:
             rec = fetch(slug, limiter=limiter, force=force)
         except Exception as exc:  # noqa: BLE001 - one bad page must not stop the rest
             print(f"[yonetmelik] {slug}: unexpected error: {exc}", flush=True)
             rec = None
-        (found if rec else missing).append(rec or slug)
+        if rec:
+            found.append(rec)
+        else:
+            missing.append(slug)
     return found, missing
