@@ -25,3 +25,4 @@ dist-npm/
 eval/fixtures/bench.db
 bench/results/*.db
 *.mcpb
+eval/ab/results-*
