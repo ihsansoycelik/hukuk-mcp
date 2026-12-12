@@ -3,7 +3,7 @@ from __future__ import annotations
 
 import unittest
 
-from pipeline.parse.yonetmelik import parse
+from pipeline.parse.yonetmelik import kayit, parse
 
 _SAMPLE = """<html><body>
 <p>ÖRNEK SÖZLEŞMELER YÖNETMELİĞİ</p>
@@ -78,6 +78,27 @@ class YonetmelikAyristirici(unittest.TestCase):
     def test_pages_without_articles_are_rejected(self):
         with self.assertRaises(ValueError):
             parse("<p>Başlık</p><p>Sadece metin</p>".encode("windows-1254"))
+
+
+class YonetmelikKaydi(unittest.TestCase):
+    def setUp(self):
+        self.k = kayit("ornek", "20237", "Örnek Sözleşmeler Yönetmeliği", _SAMPLE)
+        self.ids = [a.id for a in self.k.articles]
+
+    def test_law_record_fields(self):
+        self.assertEqual((self.k.id, self.k.tur, self.k.ad), ("y:ornek", "yonetmelik", "Örnek Sözleşmeler Yönetmeliği"))
+        self.assertEqual(self.k.kaynak_url, "https://www.mevzuat.gov.tr/mevzuat?MevzuatNo=20237&MevzuatTur=7&MevzuatTertip=5")
+
+    def test_ids_follow_the_statute_convention(self):
+        self.assertEqual(self.ids, ["y:ornek/1", "y:ornek/2", "y:ornek/3", "y:ornek/3A", "y:ornek/4",
+                                    "y:ornek/gecici-2", "y:ornek/gecici-3", "y:ornek/gecici-1"])
+        self.assertEqual(len(set(self.ids)), len(self.ids))
+
+    def test_amendment_note_is_detected(self):
+        by = {a.id: a for a in self.k.articles}
+        self.assertIn("RG-24/5/2025-32909", by["y:ornek/3"].degisiklik)
+        self.assertIsNone(by["y:ornek/1"].degisiklik)
+        self.assertEqual([a.sira for a in self.k.articles], list(range(len(self.ids))))
 
 
 if __name__ == "__main__":

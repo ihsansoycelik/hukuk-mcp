@@ -1,7 +1,10 @@
 """Unit tests for the regulation collector helpers (no network)."""
 from __future__ import annotations
 
+import tempfile
 import unittest
+from pathlib import Path
+from unittest import mock
 
 from pipeline.collect import yonetmelik as y
 
@@ -33,6 +36,19 @@ class YonetmelikToplayici(unittest.TestCase):
             self.assertEqual(slug, slug.lower())
             self.assertNotIn(" ", slug)
             self.assertTrue(meta["no"].isdigit() and meta["ad"])
+
+
+    def test_offline_collect_uses_only_the_cache(self):
+        with tempfile.TemporaryDirectory() as d, \
+                mock.patch.object(y, "CACHE_DIR", Path(d)), \
+                mock.patch.object(y, "_http_get", side_effect=AssertionError("network used")):
+            found, missing = y.collect(allow_fetch=False)
+            self.assertEqual(found, [])
+            self.assertEqual(sorted(missing), sorted(y.YONETMELIKLER))
+            first = next(iter(y.YONETMELIKLER.values()))["no"]
+            (Path(d) / f"7.5.{first}.htm").write_bytes(_GOVDE.encode("windows-1254"))
+            found, _ = y.collect(allow_fetch=False)
+            self.assertEqual([f["no"] for f in found], [first])
 
 
 if __name__ == "__main__":

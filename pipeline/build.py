@@ -28,6 +28,7 @@ if str(ROOT) not in sys.path:
 
 from pipeline import ingest, ontology  # noqa: E402
 from pipeline.collect import laws as law_collector  # noqa: E402
+from pipeline.collect import yonetmelik as yonetmelik_collector  # noqa: E402
 from pipeline.layers import (  # noqa: E402
     fit_article_summaries,
     fit_summaries,
@@ -42,6 +43,7 @@ from pipeline.routing import (  # noqa: E402
     load_overrides,
 )
 from pipeline.parse.mevzuat import decode_html, parse_law  # noqa: E402
+from pipeline.parse.yonetmelik import kayit as yonetmelik_kayit  # noqa: E402
 from pipeline.tokens import TokenCounter  # noqa: E402
 from pipeline.trtext_py import fts_key  # noqa: E402
 
@@ -88,6 +90,17 @@ def load_laws(no_fetch: bool = False) -> tuple[list, list[str], list[dict]]:
             "warnings": law.warnings[:10],
             "status": "ok",
         })
+    # consumer regulations (ADR-009): a missing one is reported, never fatal
+    y_found, y_missing = yonetmelik_collector.collect(allow_fetch=not no_fetch)
+    for rec in y_found:
+        meta = yonetmelik_collector.YONETMELIKLER[rec["slug"]]
+        law = yonetmelik_kayit(rec["slug"], meta["no"], meta["ad"],
+                               (yonetmelik_collector.CACHE_DIR / rec["path"]).read_bytes())
+        parsed.append(law)
+        manifest.append({"id": law.id, "ad": law.ad, "articles": len(law.articles),
+                         "url": law.kaynak_url, "warnings": law.warnings[:10], "status": "ok"})
+    for slug in y_missing:
+        manifest.append({"id": f"y:{slug}", "articles": 0, "warnings": [], "status": "missing-yonetmelik"})
     return parsed, missing, manifest
 
 

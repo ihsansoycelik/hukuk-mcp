@@ -12,6 +12,8 @@ from __future__ import annotations
 import html
 import re
 
+from pipeline.parse.mevzuat import Article, LawRecord, _detect_degisiklik
+
 _DASH = "[-–—−]"
 _HEAD = re.compile(r"^(?:\([^)]*\)\s*)?(GEÇİCİ\s+|EK\s+)?MADDE\s+(\d+(?:/[A-ZÇĞİÖŞÜ])?)\s*" + _DASH + r"\s*(.*)$", re.IGNORECASE)
 _BOLUM = re.compile(r"\bBÖLÜM$", re.IGNORECASE)
@@ -87,3 +89,25 @@ def parse(raw: bytes) -> dict:
         maddeler.append({"madde_no": m.group(2), "gecici": bool(m.group(1) and m.group(1).strip().upper() == "GEÇİCİ"),
                          "baslik": baslik, "metin": re.sub(r"\s+", " ", body)})
     return {"ad": L[0], "maddeler": maddeler}
+
+
+def _kimlik_no(madde: dict) -> str:
+    """``12/A`` -> ``12A``; transitional -> ``gecici-1`` (same convention as statutes)."""
+    no = madde["madde_no"].replace("/", "")
+    return f"gecici-{no}" if madde["gecici"] else no
+
+
+def kayit(slug: str, mevzuat_no: str, ad: str, raw: bytes) -> LawRecord:
+    """A ``LawRecord`` (tur ``yonetmelik``) ready for ``ingest.insert_laws``; ids are ``y:<slug>/<no>``."""
+    articles: list[Article] = []
+    seen: set[str] = set()
+    for m in parse(raw)["maddeler"]:
+        uid = f"y:{slug}/{_kimlik_no(m)}"
+        if uid in seen:
+            continue
+        seen.add(uid)
+        articles.append(Article(id=uid, madde_no=_kimlik_no(m), baslik=m["baslik"] or None, metin=m["metin"],
+                                degisiklik=_detect_degisiklik(m["metin"]), sira=len(articles)))
+    return LawRecord(id=f"y:{slug}", tur="yonetmelik", ad=ad, kabul_tarihi=None, rg_tarih=None, rg_sayi=None,
+                     kaynak_url=f"https://www.mevzuat.gov.tr/mevzuat?MevzuatNo={mevzuat_no}&MevzuatTur=7&MevzuatTertip=5",
+                     articles=articles)
