@@ -15,15 +15,33 @@ import re
 _DASH = "[-–—−]"
 _HEAD = re.compile(r"^(?:\([^)]*\)\s*)?(GEÇİCİ\s+|EK\s+)?MADDE\s+(\d+(?:/[A-ZÇĞİÖŞÜ])?)\s*" + _DASH + r"\s*(.*)$", re.IGNORECASE)
 _BOLUM = re.compile(r"\bBÖLÜM$", re.IGNORECASE)
+_WORD_ONLY = re.compile(r"^(?:\([^)]*\)\s*)?(?:GEÇİCİ\s+|EK\s+)?MADDE(?:\s+\d+(?:/[A-ZÇĞİÖŞÜ])?)?$", re.IGNORECASE)
 _ORDINAL = re.compile(r"^[A-ZÇĞİÖŞÜ]+$")
 
 
+def decode_page(raw: bytes) -> str:
+    """Pages come as windows-1254 (most) or UTF-16 / UTF-8 with a byte order mark (some, 2026-12)."""
+    if raw[:2] in (b"\xff\xfe", b"\xfe\xff"):
+        return raw.decode("utf-16", "replace")
+    if raw[:3] == b"\xef\xbb\xbf":
+        return raw.decode("utf-8-sig", "replace")
+    return raw.decode("windows-1254", "replace")
+
+
 def _lines(raw: bytes) -> list[str]:
-    text = raw.decode("windows-1254", "replace")
+    text = decode_page(raw)
     text = re.sub(r"(?i)</(?:p|div|h[1-6]|li|tr|table)\s*>", "\n", text)
     text = re.sub(r"<[^>]+>", "", text)
     out = [re.sub(r"\s+", " ", html.unescape(l).replace("\xa0", " ")).strip() for l in text.split("\n")]
-    return [l for l in out if l]
+    out = [l for l in out if l]
+    # "GEÇİCİ MADDE" or "MADDE 5" alone on a line: the rest of the heading sits on the next one
+    merged: list[str] = []
+    for l in out:
+        if merged and _WORD_ONLY.match(merged[-1]):
+            merged[-1] = merged[-1] + " " + l
+        else:
+            merged.append(l)
+    return merged
 
 
 def _is_title(line: str) -> bool:

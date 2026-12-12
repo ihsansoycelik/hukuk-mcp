@@ -15,6 +15,7 @@ import re
 import time
 from pathlib import Path
 
+from ..parse.yonetmelik import decode_page
 from .laws import RateLimiter, _http_get, _sha256
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -24,9 +25,23 @@ BASE = "https://www.mevzuat.gov.tr/MevzuatMetin/yonetmelik"
 TUR = 7
 TERTIP = 5
 
-#: slug -> official title and mevzuat number. Add a row to collect another one.
+#: slug -> official title and mevzuat number. Numbers come from the Ministry of Trade listing
+#: (ticaret.gov.tr, 6502 sayılı Kanun mevzuatı, read 2026-12-12). Add a row to collect another one.
 YONETMELIKLER: dict[str, dict[str, str]] = {
     "mesafeli-sozlesmeler": {"no": "20237", "ad": "Mesafeli Sözleşmeler Yönetmeliği"},
+    "abonelik-sozlesmeleri": {"no": "20480", "ad": "Abonelik Sözleşmeleri Yönetmeliği"},
+    "devre-tatil": {"no": "20442", "ad": "Devre Tatil ve Uzun Süreli Tatil Hizmeti Sözleşmeleri Yönetmeliği"},
+    "garanti-belgesi": {"no": "19782", "ad": "Garanti Belgesi Yönetmeliği"},
+    "haksiz-sartlar": {"no": "19798", "ad": "Tüketici Sözleşmelerindeki Haksız Şartlar Hakkında Yönetmelik"},
+    "is-yeri-disinda": {"no": "20444", "ad": "İş Yeri Dışında Kurulan Sözleşmeler Yönetmeliği"},
+    "konut-finansmani": {"no": "20793", "ad": "Konut Finansmanı Sözleşmeleri Yönetmeliği"},
+    "on-odemeli-konut": {"no": "20238", "ad": "Ön Ödemeli Konut Satışları Hakkında Yönetmelik"},
+    "paket-tur": {"no": "20446", "ad": "Paket Tur Sözleşmeleri Yönetmeliği"},
+    "satis-sonrasi-hizmetler": {"no": "19783", "ad": "Satış Sonrası Hizmetler Yönetmeliği"},
+    "taksitle-satis": {"no": "20447", "ad": "Taksitle Satış Sözleşmeleri Hakkında Yönetmelik"},
+    "tuketici-hakem-heyetleri": {"no": "39730", "ad": "Tüketici Hakem Heyetleri Yönetmeliği"},
+    "tuketici-kredisi": {"no": "20767", "ad": "Tüketici Kredisi Sözleşmeleri Yönetmeliği"},
+    "yenilenmis-urunler": {"no": "34788", "ad": "Yenilenmiş Ürünlerin Satışı Hakkında Yönetmelik"},
 }
 
 _ERROR = re.compile(r"ErrorPage|Mevzuat\s+Bilgi\s+Sistemi", re.IGNORECASE)
@@ -47,7 +62,7 @@ def valid_page(raw: bytes) -> bool:
     """A real regulation page: not the site error page, and it has numbered articles."""
     if len(raw) < 1500:
         return False
-    text = raw.decode("windows-1254", "replace")
+    text = decode_page(raw)
     if _ERROR.search(text[:4000]):
         return False
     plain = re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", text))
