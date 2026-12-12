@@ -13,6 +13,7 @@ Run everything with `pnpm eval` (routing/rules/citations, then the variant table
 | `search-lay-holdout.jsonl` | 20 | lay decision queries, holdout 1 | see below |
 | `search-lay-holdout2.jsonl` | 40 | lay decision queries, holdout 2 | see below |
 | `search-lay-holdout3.jsonl` | 41 | lay decision queries, holdout 3 (frozen 2026-12-12, before the vocabulary expansion) | see below |
+| `search-lay-holdout4.jsonl` | 54 | lay decision queries, independent set (2026-12-12): ASCII spelling, keyword, question and narrative registers, written without reading the bridge table. Baseline Hit@5 76.9%; it became a dev set once the bridge was extended (82.7%), so treat that figure as tuned | see below |
 | `madde-atif.jsonl` | about 250 | set A: statute-article retrieval | the decision's own citations |
 
 Lay sets: `kavram` is the phrase the collector searched on bedesten (`sorgu` in decisions.jsonl). A decision is

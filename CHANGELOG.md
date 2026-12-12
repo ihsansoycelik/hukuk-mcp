@@ -9,6 +9,9 @@ Korpus tarihi her sürümün notunda yazar.
 
 ### Değişti
 
+- Bağımsız halk dili seti (holdout4, 54 sorgu; aksansız yazım, anahtar kelime, soru ve anlatı kalıpları) eklendi.
+  Köprü tablosuna bakmadan yazıldığı için ilk ölçüm kendi yazdığım setlerden daha düşüktü: Hit@5 %76,9
+  (holdout3'te %90,2). Beş yeni köprü satırıyla %82,7; bu rakam ayarlanmıştır. Diğer setler değişmedi.
 - Halk dili → mahkeme dili köprüsü (`esanlam.ts`) 21 yeni satırla genişletildi: ürün ve hizmet türleri,
   para iadesi kalıpları, kapıdan ve telefonla satış, sayaç tutanağı, araç ayıbı, gizli ayıp.
   Halk dili karar aramada Hit@5, dondurulmuş yeni ayrı sette (holdout3, 41 sorgu) %70,7 → %90,2;

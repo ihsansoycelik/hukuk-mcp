@@ -30,6 +30,14 @@ test("ürün, hizmet ve satış biçimi kalıpları mahkeme diline köprülenir"
   assert.match(hukukTerimleri("üyeliğimi kapattım ama fatura gönderiyor"), /abonelik/);
 });
 
+test("bağımsız holdout4 boşlukları: aksansız yazım dahil", () => {
+  assert.match(hukukTerimleri("parami hala yatirmadilar"), /bedel iadesi/);
+  assert.match(hukukTerimleri("sozlesmede tum sorumluluk bende yaziyor"), /haksız şart/);
+  assert.match(hukukTerimleri("sgk nin verdigi karar icin iptal davasi"), /kurum işleminin iptali/);
+  assert.match(hukukTerimleri("insaat baslamadi, projeden daire aldim"), /ön ödemeli konut/);
+  assert.match(hukukTerimleri("satici kusuru gizlemis"), /gizli ayıp/);
+});
+
 test("kısa sözcükler tam sözcük olarak eşleşir, ek sözcük içinde tetiklenmez", () => {
   assert.doesNotMatch(hukukTerimleri("pilot kararı"), /ayıplı mal/);
 });
