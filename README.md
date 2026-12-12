@@ -29,7 +29,7 @@ args = ["-y", "hukuk-mcp"]
 ![hukuk_sor answering a recurring gearbox defect in a new car, with cited articles](docs/demo.svg)
 
 Trimmed from real server output (`node scripts/demo-svg.ts`). Answers are in Turkish.
-Corpus in the package: 14 statutes, 5,266 articles, 3,018 Court of Cassation and BAM
+Corpus in the package: 14 statutes and 14 consumer regulations, 5,579 articles, 3,018 Court of Cassation and BAM
 decisions (as of 26 November 2026). Steady-state p95 ≈ 22 ms; routing top-1 97.4%
 (ÖLÇÜLDÜ). Case-law Recall@5 is **50.1%** — the one open quality gate (`docs/KALITE.md`).
 
@@ -127,7 +127,7 @@ hukuk-mcp, tüketici hukuku ve SGK için bir MCP sunucusudur. Olayı anlatırsı
 haklarınızı, sürelerinizi, başvuracağınız merciyi ve kaynak maddeleri tek yanıtta verir.
 
 İnternetsiz çalışır ve **sorgu sırasında LLM çağırmaz**. Süreleri ve parasal sınırları kural
-motoru hesaplar. Korpus pakete gömülü: 14 kanun, 5.266 madde, 3.018 Yargıtay ve BAM kararı
+motoru hesaplar. Korpus pakete gömülü: 14 kanun ve 14 tüketici yönetmeliği, 5.579 madde, 3.018 Yargıtay ve BAM kararı
 (26 Kasım 2026 itibarıyla).
 
 ```bash
@@ -220,7 +220,7 @@ Kira, iş hukuku (kıdem, ihbar), ceza ve aile hukuku kapsam dışı.
 
 - Korpus tüm içtihat değil. Yanıttaki kararlar örnektir.
 - Bazı parametreler `[teyit bekliyor]`: kaynaklı ama avukat onayından geçmedi.
-- Yönetmelikler (`y:`) henüz yok. Kararların tam metni saklanmaz.
+- Yönetmelikler (`y:`): 14 tüketici yönetmeliği, 313 madde (Mesafeli Sözleşmeler, Tüketici Kredisi, Paket Tur ve diğerleri). Yalnız güncel hâl tutulur; sürüm geçmişi yok. Kararların tam metni saklanmaz.
 - `dogrula` yalnız atfın varlığını bakar.
 - Yanıtlar korpus tarihine kadar geçerlidir. **Hukuki danışmanlık değildir.**
 

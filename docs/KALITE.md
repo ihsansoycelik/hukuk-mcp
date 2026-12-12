@@ -64,9 +64,8 @@ bu kapıya bağımlı değildir: yönlendirme + kart + kural üçlüsü kendi ka
 - **BAM kimliklerinde fazlalık:** `k:bam-ist-bam-12hd-…` (iki kez "bam"). Kimlikler kararlı ve
   çözümleniyor; kozmetik. Değiştirmek altın setlerdeki karar kimliklerini kıracağı için
   bilinçli olarak dokunulmadı.
-- **`y:` (yönetmelik) dayanakları** korpusta yok; sunucu bunları `[+1 ikincil mevzuat]`
-  diye sayıyor, çözülemeyen kimlik üretmiyor. Kimlik biçimi ADR-009 ile tanınır;
-  `dogrula(y:…)` → `KAPSAM` (uydurma yok). Taban doldurma açık.
+- **`y:` (yönetmelik) dayanakları** korpusta (14 yönetmelik, 313 madde; ADR-009). `dogrula(y:…)` satır varsa `DOGRU`,
+  yönetmelik var madde yoksa `YOK`, yönetmelik korpusta yoksa `KAPSAM`. Yalnız güncel hâl tutulur; tarihli sürüm istenirse bu söylenir.
 - **Konut tetikleyici (2026-12-11):** `t/ayipli-mal/konut` içinden genel `sözleşme`
   çıkarıldı; `data/build/dugum-override.json` ile triage. Tam Recall yeniden ölçümü
   gerçek korpus rebuild ister.

@@ -7,6 +7,10 @@ Korpus tarihi her sürümün notunda yazar.
 
 ## [Yayımlanmamış]
 
+### Eklendi
+
+- Yönetmelik tabanı (`y:`, ADR-009): 14 tüketici yönetmeliği, 313 madde (Mesafeli Sözleşmeler, Tüketici Kredisi, Paket Tur, Abonelik, Devre Tatil, Garanti Belgesi, Haksız Şartlar ve diğerleri). `dogrula` ve `derinles` `y:<slug>/<no>` kimliklerini çözer; değişiklik işaretli madde `as_of` olmadan açılmaz, sürüm geçmişi yoktur ve bu açıkça söylenir. Madde aramasında yönetmelik maddeleri de çıkar. Korpus 5.579 madde.
+
 ### Değişti
 
 - Bağımsız halk dili seti (holdout4, 54 sorgu; aksansız yazım, anahtar kelime, soru ve anlatı kalıpları) eklendi.

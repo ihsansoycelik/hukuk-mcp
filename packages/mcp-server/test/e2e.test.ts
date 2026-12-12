@@ -159,6 +159,31 @@ test("derinles resolves a statute article", async () => {
   await c.close();
 });
 
+test("derinles opens a regulation article (y:), with the ADR-009 as_of rule", async () => {
+  const c = await baglan();
+  try {
+    const ok = await c.callTool({ name: "derinles", arguments: { id: "y:ornek-yonetmelik/2", butce: 500 } });
+    const okT = textOf(ok as never);
+    assert.match(okT, /y:ornek-yonetmelik\/2/);
+    assert.match(okT, /Satıcı bilgilendirme yapar/);
+    assert.match(okT, /KAYNAK https:\/\/www\.mevzuat\.gov\.tr/);
+    // amended article: no silent current text without as_of
+    const blocked = await c.callTool({ name: "derinles", arguments: { id: "y:ornek-yonetmelik/1", butce: 500 } });
+    assert.match(textOf(blocked as never), /PARAMETRE_GUNCEL_DEGIL|hangi sürüm/);
+    // with as_of: text plus an explicit statement that regulation versions are not kept
+    const r = await c.callTool({ name: "derinles", arguments: { id: "y:ornek-yonetmelik/1", as_of: "2020-01-01", butce: 500 } });
+    const t = textOf(r as never);
+    assert.match(t, /cayabilir/);
+    assert.match(t, /AS_OF 01\.01\.2020/);
+    assert.match(t, /yönetmelik.*sürüm|sürüm.*yönetmelik/i);
+    // a regulation that is not in the corpus is an error, not an invented article
+    const yok = await c.callTool({ name: "derinles", arguments: { id: "y:olmayan/1", butce: 500 } });
+    assert.match(textOf(yok as never), /KIMLIK_COZULEMEDI/);
+  } finally {
+    await c.close();
+  }
+});
+
 test("dogrula rejects a fabricated citation", async () => {
   const c = await baglan();
   const r = await c.callTool({ name: "dogrula", arguments: { id: "k:ygt-99hd-2021-1-2022-2" } });

@@ -124,9 +124,9 @@ export function olusturSunucu(corpus: CorpusPort, kural: KuralPort): McpServer {
         return yapili(butceyeSikistir(`${govde}\n${paketSatiri(paket)}`, butce), { paket });
       };
 
-      if (tur === "madde") {
+      if (tur === "madde" || tur === "yonetmelik") {
         const m = corpus.maddeGetir(kimlik, asof ?? undefined);
-        if (!m) return metin(hataMetni({ kod: "KIMLIK_COZULEMEDI", mesaj: `madde bulunamadı: ${input.id}`, sonraki_adim: "kimliği dogrula ile kontrol edin" }));
+        if (!m) return metin(hataMetni({ kod: "KIMLIK_COZULEMEDI", mesaj: `${tur === "yonetmelik" ? "yönetmelik maddesi" : "madde"} bulunamadı: ${input.id}`, sonraki_adim: "kimliği dogrula ile kontrol edin" }));
         const degisiklikler = corpus.degisiklikler?.(m.id) ?? [];
         const degismis = degisiklikler.length > 0 || Boolean(m.degisiklik);
         // AGENTS.md §1.5 / PLAN-BURO A1: changed article without as_of → no silent current text.
@@ -140,7 +140,9 @@ export function olusturSunucu(corpus: CorpusPort, kural: KuralPort): McpServer {
           );
         }
         const dg = degisiklikSatirlari(degisiklikler);
-        const asofSatir = asOfUyariSatirlari(corpus, m.id, asof);
+        const asofSatir = tur === "yonetmelik" && asof
+          ? [`AS_OF ${trTarih(asof)} | yönetmeliklerin sürüm geçmişi korpusta tutulmuyor; güncel hâl gösteriliyor, değişiklik tarihleri metindeki işaretlerde — olay tarihindeki metni resmî kaynaktan teyit edin`]
+          : asOfUyariSatirlari(corpus, m.id, asof);
         const dayanan = corpus.maddeyeDayananKararlar?.(m.id, 3) ?? [];
         const dayananSatiri = dayanan.length
           ? `DAYANAN KARARLAR ${corpus.maddeyeDayananSayisi?.(m.id) ?? dayanan.length} karar | ${dayanan.join(" | ")}`
@@ -208,17 +210,6 @@ export function olusturSunucu(corpus: CorpusPort, kural: KuralPort): McpServer {
           .filter(Boolean)
           .join("\n");
         return withPaket(govde, a.id);
-      }
-
-      if (tur === "yonetmelik") {
-        // ADR-009: kimlik biçimi tanınır; korpus tabanı henüz yok → sessiz uydurma yok.
-        return metin(
-          hataMetni({
-            kod: "KIMLIK_COZULEMEDI",
-            mesaj: `yönetmelik tabanı henüz korpusta yok: ${kimlik}`,
-            sonraki_adim: "kanun maddesi (m:…) kullanın veya ADR-009 yol haritasını izleyin",
-          }),
-        );
       }
 
       return metin(hataMetni({ kod: "KIMLIK_COZULEMEDI", mesaj: `tanınmayan kimlik: ${input.id}`, sonraki_adim: "k:, m:, y:, t/ veya s/ düğüm, a: ile başlayan bir kimlik verin" }));
