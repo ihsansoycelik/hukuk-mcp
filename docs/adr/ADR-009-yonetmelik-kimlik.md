@@ -19,8 +19,9 @@ mevzuat]` diye sayıyordu. Grant Faz 3 `y:` tabanı ister.
    (mevzuat No / RG bağlantısı `parametreler.ts` `RG.*` ve ileride `mevzuat` tablosu).
 2. **As-of:** Kanun maddeleriyle aynı; değişiklik görmüş yönetmelik maddesinde
    `as_of` yoksa metin dönülmez (AGENTS.md §1.5).
-3. **Toplama:** `pipeline/collect/laws.py` genişlemesi (`MevzuatTur=7` vb.) ADR-001
-   tavanına uyarak; bu ADR iskeleti satır olmadan da geçerlidir.
+3. **Toplama:** `pipeline/collect/yonetmelik.py` (2026-12-12): `laws.py` ile aynı sözleşme (saniyede 1 istek,
+   önbellek), adres `MevzuatMetin/yonetmelik/7.<tertip>.<mevzuat_no>.htm` (canlı doğrulandı). Slug → mevzuat no
+   tablosu dosyada; ilk satır Mesafeli Sözleşmeler Yönetmeliği (20237). Ayrıştırma ve `y:` satırları sonraki adım.
 4. **Parametre:** `cayma_suresi.sure_gun` `kaynak_url` = Mesafeli Sözleşmeler
    Yönetmeliği; dayanak kimlikleri kuralda `m:6502/48@…` kalır (vatandaşa kanun
    atfı).
