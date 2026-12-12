@@ -27,3 +27,4 @@ bench/results/*.db
 *.mcpb
 eval/ab/results-*
 data/build/*
+eval/ab/res/
