@@ -4,7 +4,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { DerinlesInput } from "@hukuk/schema";
-import { asOfCoz, asOfUyariSatirlari } from "../src/zaman.ts";
+import { asOfCoz, asOfUyariSatirlari, yonetmelikAsOfSatirlari } from "../src/zaman.ts";
 import type { CorpusPort, DegisiklikKaydi } from "../src/ports.ts";
 
 test("şema: as_of ISO alanı parse edilir", () => {
@@ -37,4 +37,30 @@ test("asOfUyariSatirlari: as_of sonrası değişiklik varsa açıkça söyler, e
   assert.deepEqual(asOfUyariSatirlari(corpus, "m:6502/48", null), []);
   const belirsiz = asOfUyariSatirlari(corpus, "m:6502/99", "2020-01-01");
   assert.match(belirsiz[0]!, /değişiklik geçmişi belirsiz/);
+});
+
+test("yonetmelikAsOfSatirlari: metindeki RG işaretlerinden as_of sonrası değişiklikleri sayar", () => {
+  const metin = "(Değişik:RG-23/8/2022-31932)(1) Birinci. (2) (Ek:RG-24/5/2025-32909) İkinci. (3) (Mülga:RG-4/11/2023-32359)";
+  const u = yonetmelikAsOfSatirlari(metin, "2020-01-01");
+  assert.equal(u.length, 2);
+  assert.match(u[0]!, /AS_OF 01\.01\.2020/);
+  assert.match(u[0]!, /sürüm geçmişi korpusta tutulmuyor/);
+  assert.match(u[1]!, /3 değişiklik/);
+  assert.match(u[1]!, /23\.08\.2022 \(RG 31932\)/);
+  assert.match(u[1]!, /04\.11\.2023 \(RG 32359\)/);
+  assert.match(u[1]!, /24\.05\.2025 \(RG 32909\)/);
+  assert.ok(u[1]!.indexOf("2022") < u[1]!.indexOf("2023") && u[1]!.indexOf("2023") < u[1]!.indexOf("2025"), "tarih sırasıyla");
+});
+
+test("yonetmelikAsOfSatirlari: yalnız as_of'tan sonrakiler; sonrası yoksa bunu söyler; işaret yoksa belirsiz der", () => {
+  const metin = "(Değişik:RG-23/8/2022-31932)(1) Birinci. (2) (Ek:RG-24/5/2025-32909) İkinci.";
+  const u = yonetmelikAsOfSatirlari(metin, "2023-01-01");
+  assert.match(u[1]!, /1 değişiklik/);
+  assert.match(u[1]!, /24\.05\.2025/);
+  assert.doesNotMatch(u[1]!, /23\.08\.2022/);
+  const sonra = yonetmelikAsOfSatirlari(metin, "2026-01-01");
+  assert.match(sonra[1]!, /sonra değişiklik işareti yok/);
+  const isaretsiz = yonetmelikAsOfSatirlari("(1) Düz metin.", "2020-01-01");
+  assert.match(isaretsiz[1]!, /değişiklik işareti yok.*belirsiz|belirsiz/);
+  assert.deepEqual(yonetmelikAsOfSatirlari(metin, null), []);
 });

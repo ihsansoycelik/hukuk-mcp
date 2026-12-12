@@ -175,7 +175,8 @@ test("derinles opens a regulation article (y:), with the ADR-009 as_of rule", as
     const t = textOf(r as never);
     assert.match(t, /cayabilir/);
     assert.match(t, /AS_OF 01\.01\.2020/);
-    assert.match(t, /yönetmelik.*sürüm|sürüm.*yönetmelik/i);
+    assert.match(t, /sürüm geçmişi korpusta tutulmuyor/);
+    assert.match(t, /1 değişiklik 01\.01\.2020 tarihinden sonra yapılmış: 24\.05\.2025 \(RG 32909\)/);
     // a regulation that is not in the corpus is an error, not an invented article
     const yok = await c.callTool({ name: "derinles", arguments: { id: "y:olmayan/1", butce: 500 } });
     assert.match(textOf(yok as never), /KIMLIK_COZULEMEDI/);
