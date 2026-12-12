@@ -4,7 +4,7 @@ import { extract } from "./cites.ts";
 const JUDGE = process.argv.includes("--judge") ? process.argv[process.argv.indexOf("--judge") + 1] : "claude-opus-5-5";
 const DIR = process.argv.includes("--dir") ? process.argv[process.argv.indexOf("--dir") + 1] : "eval/ab/results";
 const key = process.env.ANTHROPIC_API_KEY!;
-const sc = new Map(readFileSync("eval/ab/scenarios.jsonl", "utf8").trim().split("\n").map(l => JSON.parse(l)).map(s => [s.id, s]));
+const sc = new Map(readFileSync(process.env.AB_SET ?? "eval/ab/scenarios.jsonl", "utf8").trim().split("\n").map(l => JSON.parse(l)).map(s => [s.id, s]));
 async function api(body: any): Promise<any> {
   for (let t = 0; t < 4; t++) {
     const r = await fetch("https://api.anthropic.com/v1/messages", { method: "POST", headers: { "x-api-key": key, "anthropic-version": "2023-06-01", "content-type": "application/json" }, body: JSON.stringify(body) });

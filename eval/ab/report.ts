@@ -1,6 +1,6 @@
 import { readFileSync, readdirSync } from "node:fs";
 const DIR = process.argv[2] ?? "eval/ab/results";
-const sc = new Map(readFileSync("eval/ab/scenarios.jsonl", "utf8").trim().split("\n").map(l => JSON.parse(l)).map(s => [s.id, s]));
+const sc = new Map(readFileSync(process.env.AB_SET ?? "eval/ab/scenarios.jsonl", "utf8").trim().split("\n").map(l => JSON.parse(l)).map(s => [s.id, s]));
 const rows: string[] = [];
 const pct = (a: number, b: number) => b ? `${(100 * a / b).toFixed(0)}% (${a}/${b})` : "-";
 for (const f of readdirSync(DIR).filter(f => f.startsWith("judged-")).sort()) {

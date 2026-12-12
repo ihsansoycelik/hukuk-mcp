@@ -7,6 +7,16 @@ Korpus tarihi her sürümün notunda yazar.
 
 ## [Yayımlanmamış]
 
+### Düzeltildi
+- Geçici ve ek madde kimlikleri (m:5510/gecici-31) derinles ile açılamıyordu (260 madde). Kimlik deseni düzeltildi.
+- hukuk_sor 400 karakterden uzun anlatımı reddediyordu; artık kesip işler. Düşük güvenli eşleşmede boş menü yerine etiketli içerik döner.
+- hesapla: kural adı normalize edilir, yaygın girdi adları eşlenir, yanlış kuralda en yakın kural ve örnek girdi önerilir, tarih sırası doğrulanır.
+- derinles: serbest madde atfı (6502/11) çözülür; as_of verilmeyen değişmiş maddede hata yerine etiketli güncel metin döner (ADR-010). ara: madde satırı soruyla eşleşen bölümü gösterir.
+- Araç açıklamaları ve TALİMAT: süre, tutar, merci ve künyenin hafızadan verilmemesini açıkça ister. Hakem heyeti düğümüne tetikleyici eklendi.
+
+### Ölçüm
+- eval/ab: aynı model, araçlı ve araçsız kol karşılaştırması; sağlamlık testi (fuzz.ts, LLM kullanmaz). 3 taze sette gerçek doğruluğu artırdı (ayrıntı ADR-010 ve eval/ab/sets).
+
 ### Eklendi
 
 - `derinles(y:…, as_of)`: yönetmelik maddesindeki `RG-gün/ay/yıl-sayı` işaretlerinden "bu tarihten sonra N değişiklik yapılmış: tarih (RG sayı)" satırı eklenir; işaret yoksa geçmişin belirsiz olduğu söylenir.

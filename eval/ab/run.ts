@@ -7,6 +7,7 @@ import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
 const arg = (k: string, d?: string) => { const i = process.argv.indexOf("--" + k); return i > 0 ? process.argv[i + 1] : d; };
 const MODEL = arg("model", "claude-haiku-5-5")!, ARM = arg("arm", "none")!, OUT = arg("out", "eval/ab/results")!;
 const only = arg("only")?.split(",");
+const SET = arg("set", "eval/ab/scenarios.jsonl")!;
 const BUGUN = "12 Aralık 2026";
 const SYSTEM = `Sen Türkiye'de vatandaşlara yardım eden bir hukuk bilgi asistanısın. Bugünün tarihi ${BUGUN}. ` +
   `Türkçe, sade ve kısa yanıt ver (en fazla yaklaşık 250 kelime). Dayandığın kanun maddelerini kanun numarası veya kısaltmasıyla yaz (örn. 6502 m.11). ` +
@@ -33,7 +34,34 @@ if (ARM === "mcp") {
   tools = (await client.listTools()).tools.map(t => ({ name: t.name, description: t.description, input_schema: t.inputSchema }));
 }
 
+async function askDeepseek(q: string) {
+  const messages: any[] = [{ role: "system", content: SYSTEM }, { role: "user", content: q }];
+  const calls: any[] = []; let inTok = 0, outTok = 0;
+  const oaTools = tools.map(t => ({ type: "function", function: { name: t.name, description: t.description, parameters: t.input_schema } }));
+  for (let turn = 0; turn < 8; turn++) {
+    let j: any;
+    for (let k = 0; k < 4; k++) {
+      const r = await fetch("https://api.deepseek.com/chat/completions", { method: "POST", headers: { authorization: "Bearer " + process.env.Deepseek_api_key, "content-type": "application/json" },
+        body: JSON.stringify({ model: "deepseek-chat", max_tokens: 4000, messages, ...(oaTools.length ? { tools: oaTools } : {}) }) });
+      j = await r.json(); if (r.ok) break; await new Promise(s => setTimeout(s, 3000 * (k + 1)));
+    }
+    const m = j.choices?.[0]?.message; if (!m) throw new Error(JSON.stringify(j).slice(0, 200));
+    inTok += j.usage?.prompt_tokens ?? 0; outTok += j.usage?.completion_tokens ?? 0;
+    messages.push(m);
+    if (!m.tool_calls?.length) return { answer: (m.content ?? "").trim(), calls, inTok, outTok };
+    for (const tc of m.tool_calls) {
+      let args: any = {}; try { args = JSON.parse(tc.function.arguments || "{}"); } catch {}
+      const r: any = await client!.callTool({ name: tc.function.name, arguments: args });
+      const text = (r.content ?? []).map((c: any) => c.text ?? "").join("\n");
+      calls.push({ name: tc.function.name, args, result: text });
+      messages.push({ role: "tool", tool_call_id: tc.id, content: text });
+    }
+  }
+  return { answer: "(tur sınırı aşıldı)", calls, inTok, outTok };
+}
+
 async function ask(q: string) {
+  if (MODEL.startsWith("deepseek")) return askDeepseek(q);
   const messages: any[] = [{ role: "user", content: q }];
   const calls: any[] = []; let inTok = 0, outTok = 0;
   for (let turn = 0; turn < 8; turn++) {
@@ -55,7 +83,7 @@ async function ask(q: string) {
   return { answer: "(tur sınırı aşıldı)", calls, inTok, outTok };
 }
 
-const sc = readFileSync("eval/ab/scenarios.jsonl", "utf8").trim().split("\n").map(l => JSON.parse(l)).filter(s => !only || only.includes(s.id));
+const sc = readFileSync(SET, "utf8").trim().split("\n").map(l => JSON.parse(l)).filter(s => !only || only.includes(s.id));
 const out: any[] = []; let next = 0;
 await Promise.all(Array.from({ length: 4 }, async () => {
   while (next < sc.length) {

@@ -52,6 +52,8 @@ function ilkSatir(metin: string): string {
  * return DUGUM_BULUNAMADI with an actionable next step instead.
  */
 export const ANLAMSIZ_ESIK = 0.1;
+/** Bu skorun altında yalnız aday menüsü; üstünde (ama net eşiğin altında) en olası konunun içeriği etiketli verilir. */
+export const DUSUK_GUVEN_ESIK = 0.2;
 
 /**
  * The ontology's own trigger vocabulary, tokenised once. If a query scores below
@@ -256,6 +258,13 @@ function kurallariCalistir(
   return { satirlar, eksik: [...eksik], uyarilar: [...uyarilar], sonuclar, kayitlar };
 }
 
+/** "6502 sayılı kanun 11. madde" gibi doğrudan madde istekleri için derinles yönlendirmesi. */
+function maddeAtfiIpucu(ozet: string): string | null {
+  const a = ozet.match(/(\d{3,4})\s*sayılı[^\d]{0,40}?(?:m(?:adde)?\.?\s*)?(\d{1,3})\s*\.?\s*madde|(\d{3,4})\s*sayılı[^\d]{0,40}?m(?:adde)?\.?\s*(\d{1,3})/i);
+  const kn = a?.[1] ?? a?.[3], mn = a?.[2] ?? a?.[4];
+  return kn && mn ? `doğrudan madde isteği: derinles aracını id="m:${kn}/${mn}" ile çağırın` : null;
+}
+
 /** Out-of-scope answer: says what we cover instead of inventing options. */
 function kapsamDisiYanit(yayin: string, paket?: HukukSorCikti["paket"]): SoruSonucu {
   const metin = [
@@ -325,8 +334,8 @@ export function hukukSor(input: HukukSorInput, corpus: CorpusPort, kural: KuralP
     return hataCikis(
       {
         kod: "DUGUM_BULUNAMADI",
-        mesaj: "bu anlatım bilinen bir tüketici veya SGK uyuşmazlığına eşlenemedi",
-        sonraki_adim: "ürün/hizmeti ya da SGK işlemini ve talebi belirtin; ya da 'ara' aracıyla içtihatta arayın",
+        mesaj: "bu anlatım kapsamdaki tüketici veya SGK konularına eşlenemedi; konu kapsam dışı olabilir",
+        sonraki_adim: maddeAtfiIpucu(input.ozet) ?? "KAPSAM: tüketici (ayıplı mal/hizmet, cayma, abonelik, kredi kartı, hakem heyeti) ve SGK/işsizlik. KAPSAM DIŞI: ceza, aile/boşanma, kira, iş hukuku, vergi; bunlarda cevap uydurmayın, kullanıcıyı avukata yönlendirin. Kapsam içiyse ürün/hizmeti ve talebi bir cümleyle yazıp tekrar deneyin, ya da 'ara' ile içtihat arayın",
       },
       yayin,
       paketTasi(),
@@ -335,13 +344,16 @@ export function hukukSor(input: HukukSorInput, corpus: CorpusPort, kural: KuralP
 
   const en = adaylar[0]!;
   const ikinci = adaylar[1];
+  let dusukGuven = false;
   const net = en.skor >= YONLENDIRME.esik && (!ikinci || en.skor - ikinci.skor >= YONLENDIRME.marj);
   if (!net) {
     // Düşük skor + hiç tetikleyici yok => alan dışı. Sahte seçenek sunma.
     // judge the narrative only: `talep`/`urun_hizmet` carry generic words like
     // "iade" that are not evidence of a consumer transaction
     if (!tetikleyiciVar(input.ozet)) return kapsamDisiYanit(yayin, paketTasi());
-    return belirsizYanit(adaylar, yayin, paketTasi());
+    // Düşük ama anlamlı skor: boş menü yerine en olası konunun içeriğini ver, belirsizliği açıkça etiketle.
+    if (en.skor < DUSUK_GUVEN_ESIK) return belirsizYanit(adaylar, yayin, paketTasi());
+    dusukGuven = true;
   }
 
   const dugumId = en.id;
@@ -515,7 +527,11 @@ export function hukukSor(input: HukukSorInput, corpus: CorpusPort, kural: KuralP
   // It sits in the header, so it is never dropped by the budget packer.
   const tetikler = (en.tetikler ?? []).slice(0, 3);
   const neden = tetikler.length ? `\nNEDEN tetik: ${tetikler.map((t) => `"${t}"`).join(", ")}` : "";
-  const bas = baslik(dugumId, en.skor, kart.surum, kart.durum, yayin, mod) + neden;
+  const alternatifler = adaylar.slice(1, 3).map((a) => a.id).join(", ");
+  const dusukSatir = dusukGuven
+    ? `\nDÜŞÜK GÜVEN: konu eşleşmesi kesin değil (olası alternatifler: ${alternatifler || "-"}). Aşağıdakiler olaya uymuyorsa derinles ile alternatifi aç veya olguyu netleştirip tekrar sor.`
+    : "";
+  const bas = baslik(dugumId, en.skor, kart.surum, kart.durum, yayin, mod) + neden + dusukSatir;
   const rezerve = oturum.notGonderildi ? 0 : tokenSay(NOT) + 1;
   const paketMetin = paketle(bas, bolumler, butce, rezerve);
 

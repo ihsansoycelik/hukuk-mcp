@@ -24,6 +24,7 @@ import { dugumBul, tumDugumler, surum as ontolojiSurum } from "@hukuk/ontology";
 import { paketle, tokenSay, butceyeSikistir } from "./budget.ts";
 import { atifOzeti, atifRaporu, bozulmaUyarisi, type Atif } from "./atif.ts";
 import { dogrulaId, dogrulaKunye, kunyeToId } from "./dogrulaKimlik.ts";
+import { ORNEK_GIRDI } from "@hukuk/rules";
 
 export { kunyeToId };
 import { paketBirlestir, paketDisiIsle } from "./paket.ts";
@@ -48,9 +49,53 @@ declare const __HUKUK_VERSION__: string | undefined;
 export const SURUM = typeof __HUKUK_VERSION__ === "string" ? __HUKUK_VERSION__ : "0.3.0";
 
 const TALIMAT =
-  "Türk hukuku asistanı (tüketici + sosyal güvenlik). Önce hukuk_sor çağır; yanıt yetmezse derinles ile kimlik aç; " +
+  "Türk hukuku asistanı (tüketici + sosyal güvenlik). Süre, tutar sınırı, merci, madde numarası ve karar künyesini ASLA hafızadan verme: " +
+  "bunlar yıllık değişir ve uydurma riski yüksektir; cevaptan önce bu sunucuyu çağır. Önce hukuk_sor çağır; yanıt yetmezse derinles ile kimlik aç; " +
   "konu eşleşmezse ara ile içtihat tara. Yanıtı kullanıcıya sade Türkçeyle aktar, kimlikleri koru. " +
   "Büro için hukuk_sor mod=buro; atıf whitelist paket round-trip ile dogrula; alıntı için dogrula(alintilar).";
+
+/** Modelin sık tahmin ettiği girdi adlarını gerçek şema adlarına çevirir; eksik tarihleri bugun ile doldurur. */
+function girdiDuzelt(kuralId: string, g: Record<string, unknown>, bugun: string): Record<string, unknown> {
+  const o: Record<string, unknown> = { ...g };
+  const al = (hedef: string, ...kaynaklar: string[]) => { if (o[hedef] === undefined) for (const k of kaynaklar) if (o[k] !== undefined) { o[hedef] = o[k]; break; } };
+  al("uyusmazlik_degeri_tl", "tutar_tl", "tutar", "uyusmazlik_tutari_tl", "deger_tl", "deger");
+  al("teslim_tarihi", "teslim", "satin_alma_tarihi", "alis_tarihi");
+  if (kuralId === "gorevli_merci" && o.basvuru_tarihi === undefined) o.basvuru_tarihi = (o.bugun as string) ?? bugun;
+  if ((kuralId === "ayip_zamanasimi" || kuralId === "arabuluculuk_dava_sarti") && o.dava_tarihi === undefined) o.dava_tarihi = (o.bugun as string) ?? bugun;
+  return o;
+}
+
+/** Madde metninden sorguyla en çok örtüşen pencereyi seçer (başı değil), kelime kökü eşleşmesiyle. */
+function ilgiliParca(metin: string, sorgu: string, boy: number): string {
+  const m = metin.replace(/\s+/g, " ").replace(/\((?:Değişik|Ek|İptal|Mülga)[^)]*\)\s*/g, "");
+  if (m.length <= boy) return m;
+  const kokler = [...new Set(sorgu.toLocaleLowerCase("tr").split(/[^\p{L}\p{N}]+/u).filter((w) => w.length >= 4).map((w) => w.slice(0, 5)))];
+  const dusuk = m.toLocaleLowerCase("tr");
+  let en = 0, enSkor = -1;
+  for (let i = 0; i + boy <= m.length + 40; i += 40) {
+    const pencere = dusuk.slice(i, i + boy);
+    const skor = kokler.reduce((a, k) => a + (pencere.includes(k) ? 1 : 0), 0);
+    if (skor > enSkor) { enSkor = skor; en = i; }
+  }
+  return (en > 0 ? "…" : "") + m.slice(en, en + boy) + (en + boy < m.length ? "…" : "");
+}
+
+/** Model kural adını tahmin ederse en yakın gerçek kurala yönlendir. */
+function kuralOner(ad: string): string | null {
+  const a = ad.toLowerCase();
+  const harita: [RegExp, string][] = [[/hakem|merci|parasal|sinir|sınır|mahkeme/, "gorevli_merci"], [/zamana|ayip|ayıp/, "ayip_zamanasimi"], [/cayma/, "cayma_suresi"], [/arabulu/, "arabuluculuk_dava_sarti"],
+    [/issizlik|işsizlik/, "issizlik_odenegi"], [/saglik|sağlık/, "sgk_saglik_hakki"], [/faiz/, "yasal_faiz"], [/sure|süre|son_gun/, "sure_son_gun"], [/kaza/, "is_kazasi_bildirim"]];
+  return harita.find(([re]) => re.test(a))?.[1] ?? null;
+}
+
+/** Serbest yazılmış madde atfını kanonik kimliğe çevirir: "6502/11", "6502 sayılı kanun m. 11", "M:6502/11 ". */
+function kimlikDuzelt(id: string): string {
+  let s = id.trim();
+  if (/^[MYKTSA][:/]/.test(s) && !/^[a-z]/.test(s)) s = s[0]!.toLowerCase() + s.slice(1);
+  const a = s.match(/^(\d{3,4})\s*[\/.]\s*(\d{1,3}[A-Za-z]?)$/) ?? s.match(/^(\d{3,4})\s*sayılı[^\d]{0,40}?(?:m(?:adde)?\.?\s*)?(\d{1,3})(?:\.\s*madde)?\s*$/i);
+  if (a) s = `m:${a[1]}/${a[2]}`;
+  return s;
+}
 
 function metin(t: string) {
   return { content: [{ type: "text" as const, text: t }] };
@@ -92,13 +137,13 @@ export function olusturSunucu(corpus: CorpusPort, kural: KuralPort): McpServer {
     {
       title: "Hukuki soru (tek çağrı)",
       description:
-        "Tüketici veya SGK uyuşmazlığını tek çağrıda yanıtlar.",
+        "Tüketici (ayıplı mal, cayma, hakem heyeti) ve SGK/işsizlik soruları: haklar, süreler, güncel sınırlar, merci, kimlikli atıf. Cevaptan önce çağır.",
       inputSchema: HukukSorInput.shape,
       annotations: SALT_OKUNUR,
     },
     async (args) => {
       const input = HukukSorInput.parse(args);
-      input.ozet = input.ozet.slice(0, 400);
+      input.ozet = input.ozet.slice(0, 1200);
       const sonuc = hukukSor(input, corpus, kural, oturum);
       return yapili(sonuc.metin, sonuc.yapisal);
     },
@@ -108,7 +153,7 @@ export function olusturSunucu(corpus: CorpusPort, kural: KuralPort): McpServer {
     "derinles",
     {
       title: "Kimlik aç",
-      description: "Bir kimliğin ayrıntısını açar.",
+      description: "m:, y:, k:, t/ kimliğinin tam metnini açar. Kanun metnini hafızadan alıntılama.",
       inputSchema: DerinlesInput.shape,
       annotations: SALT_OKUNUR,
     },
@@ -117,7 +162,9 @@ export function olusturSunucu(corpus: CorpusPort, kural: KuralPort): McpServer {
       const butce = input.butce ?? 900;
       const yayin = corpus.yayinSurumu();
       // as_of alanı veya "m:6502/12@2026-01-01" eki (alan ezer)
-      const { kimlik, asof } = asOfCoz(input.id, input.as_of);
+      const girdiId = (/^(ygt|bam|ilk)-/.test(kimlikDuzelt(input.id)) ? `k:${kimlikDuzelt(input.id)}` : kimlikDuzelt(input.id))
+        .replace(/^(m:\d+)\/(gecici|ek)[\s/_-]*(?:madde[\s_-]*)?(\d+)/i, (_, a, b, c) => `${a}/${String(b).toLowerCase()}-${c}`);
+      const { kimlik, asof } = asOfCoz(girdiId, input.as_of);
       const tur = idTuru(kimlik);
       const withPaket = (govde: string, okunanId: string) => {
         const paket = paketBirlestir(paketCoz(input.paket_onceki), { okunan: [okunanId], as_of: asof ?? null, aktif_surum: yayin }, yayin);
@@ -126,19 +173,13 @@ export function olusturSunucu(corpus: CorpusPort, kural: KuralPort): McpServer {
 
       if (tur === "madde" || tur === "yonetmelik") {
         const m = corpus.maddeGetir(kimlik, asof ?? undefined);
-        if (!m) return metin(hataMetni({ kod: "KIMLIK_COZULEMEDI", mesaj: `${tur === "yonetmelik" ? "yönetmelik maddesi" : "madde"} bulunamadı: ${input.id}`, sonraki_adim: "kimliği dogrula ile kontrol edin" }));
+        if (!m) return metin(hataMetni({ kod: "KIMLIK_COZULEMEDI", mesaj: `${tur === "yonetmelik" ? "yönetmelik maddesi" : "madde"} bulunamadı: ${input.id}`, sonraki_adim: "bu numarada madde yok; konu veya ifadeyle ara aracını deneyin, ya da dogrula ile kimliği kontrol edin. Biçim örneği: m:6502/11, geçici madde m:5510/gecici-31, yönetmelik y:<yonetmelik>/<no>" }));
         const degisiklikler = corpus.degisiklikler?.(m.id) ?? [];
         const degismis = degisiklikler.length > 0 || Boolean(m.degisiklik);
-        // AGENTS.md §1.5 / PLAN-BURO A1: changed article without as_of → no silent current text.
-        if (!asof && degismis) {
-          return metin(
-            hataMetni({
-              kod: "PARAMETRE_GUNCEL_DEGIL",
-              mesaj: `${m.id} değişiklik görmüş; hangi sürüm? as_of veya id@YYYY-MM-DD verin`,
-              sonraki_adim: `derinles(id="${m.id}", as_of="YYYY-MM-DD") veya id="${m.id}@YYYY-MM-DD"`,
-            }),
-          );
-        }
+        // AGENTS.md §1.5: as_of verilmedi ise sessizce güncel metin verilmez; açıkça etiketlenir.
+        const guncelNotu = !asof && degismis
+          ? `GÜNCEL METİN (as_of verilmedi; ${m.id} değişiklik görmüş, olay tarihi eskiyse as_of ile sürüm iste)`
+          : "";
         const dg = degisiklikSatirlari(degisiklikler);
         const asofSatir = tur === "yonetmelik" ? yonetmelikAsOfSatirlari(m.metin, asof) : asOfUyariSatirlari(corpus, m.id, asof);
         const dayanan = corpus.maddeyeDayananKararlar?.(m.id, 3) ?? [];
@@ -147,6 +188,7 @@ export function olusturSunucu(corpus: CorpusPort, kural: KuralPort): McpServer {
           : "";
         const govde = [
           `MADDE ${m.id}${asof ? `@${asof}` : ""} | ${m.baslik ?? ""}`.trim(),
+          guncelNotu,
           ...asofSatir,
           ...dg,
           dayananSatiri,
@@ -161,7 +203,7 @@ export function olusturSunucu(corpus: CorpusPort, kural: KuralPort): McpServer {
 
       if (tur === "karar") {
         const k = corpus.kararGetir(kimlik);
-        if (!k) return metin(hataMetni({ kod: "KIMLIK_COZULEMEDI", mesaj: `karar bulunamadı: ${input.id}`, sonraki_adim: "kunye ile arayın: ara aracı" }));
+        if (!k) return metin(hataMetni({ kod: "KIMLIK_COZULEMEDI", mesaj: `karar bulunamadı: ${input.id}`, sonraki_adim: "karar kimliği bulunamadı; künye veya konuyla ara aracını deneyin (örnek: ara sorgu=\"ayıplı mal Yargıtay 13. HD\"); kimliği uydurmayın" }));
         const seviye = input.seviye ?? "L1";
         // The published corpus carries L0/L1 only; L2 (paragraphs) and L3 (full
         // text) are future layers. Say so instead of silently pretending L1 == L3.
@@ -210,7 +252,7 @@ export function olusturSunucu(corpus: CorpusPort, kural: KuralPort): McpServer {
         return withPaket(govde, a.id);
       }
 
-      return metin(hataMetni({ kod: "KIMLIK_COZULEMEDI", mesaj: `tanınmayan kimlik: ${input.id}`, sonraki_adim: "k:, m:, y:, t/ veya s/ düğüm, a: ile başlayan bir kimlik verin" }));
+      return metin(hataMetni({ kod: "KIMLIK_COZULEMEDI", mesaj: `tanınmayan kimlik: ${input.id}`, sonraki_adim: "kimlik biçimi: m:6502/11 (madde), m:5510/gecici-31 (geçici madde), y:<yonetmelik>/<no>, k:<karar-id>, t/<düğüm>. Kanun numarası ve madde numarasını biliyorsanız 6502/11 yazmanız da yeter" }));
     },
   );
 
@@ -218,7 +260,7 @@ export function olusturSunucu(corpus: CorpusPort, kural: KuralPort): McpServer {
     "ara",
     {
       title: "Karar ara",
-      description: "Karar ve madde metinlerinde kaynaklı arama yapar.",
+      description: "Yargıtay/BAM kararı ve madde ara; karar künyesini uydurma, buradan al.",
       inputSchema: AraInput.shape,
       annotations: SALT_OKUNUR,
     },
@@ -258,7 +300,7 @@ export function olusturSunucu(corpus: CorpusPort, kural: KuralPort): McpServer {
         bolumler.push({
           etiket: "MEVZUAT",
           metin: maddeler
-            .map((m) => `- ${m.id} ${m.baslik ?? ""} — ${m.metin.replace(/\s+/g, " ").slice(0, 160)}`)
+            .map((m) => `- ${m.id} ${m.baslik ?? ""} — ${ilgiliParca(corpus.maddeGetir(m.id)?.metin ?? m.metin, sorgu, 260)}`)
             .join("\n"),
           oncelik: 20,
         });
@@ -280,19 +322,26 @@ export function olusturSunucu(corpus: CorpusPort, kural: KuralPort): McpServer {
     "hesapla",
     {
       title: "Süre ve merci hesapla",
-      description: "Süre, eşik, merci ve faiz hesabını yasal dayanağıyla çalıştırır.",
+      description: "Deterministik süre, eşik, merci ve faiz hesabı; kural ve girdi adları kural alanında.",
       inputSchema: HesaplaInput.shape,
       annotations: SALT_OKUNUR,
     },
     async (args) => {
       const input = HesaplaInput.parse(args);
       const h = input as { kural: string; girdiler: Record<string, unknown> };
+      h.kural = h.kural.trim().toLowerCase().replace(/ı/g, "i").replace(/ş/g, "s").replace(/ğ/g, "g").replace(/ü/g, "u").replace(/ö/g, "o").replace(/ç/g, "c").replace(/[\s-]+/g, "_");
+      const gt = String(h.girdiler.teslim_tarihi ?? ""), dt = String(h.girdiler.dava_tarihi ?? "");
+      if (/^\d{4}-\d{2}-\d{2}$/.test(gt) && /^\d{4}-\d{2}-\d{2}$/.test(dt) && dt < gt) {
+        return hata(hataMetni({ kod: "PARAMETRE_GUNCEL_DEGIL", mesaj: `dava_tarihi (${dt}) teslim_tarihi (${gt}) tarihinden önce olamaz`, sonraki_adim: "tarihleri kontrol edip YYYY-MM-DD biçiminde yeniden deneyin; teslim tarihi önce, dava/başvuru tarihi sonra gelmelidir" }));
+      }
       if (!kural.varMi(h.kural)) {
         const gecerli = kural.listele?.().join(", ") ||
           "arabuluculuk_dava_sarti, ayip_zamanasimi, cayma_suresi, gorevli_merci, gss_alacak_zamanasimi, gss_gelir_testi, gss_prim_zamanasimi, harc_durumu, is_kazasi_bildirim, issizlik_odenegi, sgk_dava_yolu, sgk_saglik_hakki, sgk_saglik_hakki_kosullari, sure_son_gun, yasal_faiz, yetkili_yer";
-        return hata(hataMetni({ kod: "PARAMETRE_GUNCEL_DEGIL", mesaj: `bilinmeyen kural: ${h.kural}`, sonraki_adim: `geçerli kurallar: ${gecerli}` }));
+        const ipucu = kuralOner(h.kural);
+        return hata(hataMetni({ kod: "PARAMETRE_GUNCEL_DEGIL", mesaj: `bilinmeyen kural: ${h.kural}`, sonraki_adim: `${ipucu ? `büyük olasılıkla ${ipucu} (girdi örneği ${JSON.stringify(ORNEK_GIRDI[ipucu] ?? {})}); ` : ""}geçerli kurallar: ${gecerli}` }));
       }
-      const s = kural.calistir(h.kural, { ...h.girdiler, bugun: (h.girdiler.bugun as string) ?? bugunISO() }, (h.girdiler.bugun as string) ?? bugunISO());
+      const gun = (h.girdiler.bugun as string) ?? bugunISO();
+      const s = kural.calistir(h.kural, { ...girdiDuzelt(h.kural, h.girdiler, gun), bugun: gun }, gun);
       const deger =
         typeof s.sonuc === "object" && s.sonuc !== null && "tarih" in s.sonuc
           ? trTarih(String((s.sonuc as { tarih: string }).tarih))

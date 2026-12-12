@@ -49,7 +49,7 @@ export function paketCoz(ham: unknown): ArastirmaPaketi | undefined {
 }
 
 export const HukukSorInput = z.object({
-  ozet: z.string().max(400),
+  ozet: z.string().max(4000),
   talep: TalepTuru.optional(),
   olay_tarihi: z.string().optional(),
   bugun: z.string().optional(),
@@ -94,7 +94,7 @@ export const AraInput = z.object({
 export type AraInput = z.infer<typeof AraInput>;
 
 export const HesaplaInput = z.object({
-  kural: z.string(),
+  kural: z.string().describe("gorevli_merci{uyusmazlik_degeri_tl,basvuru_tarihi} | ayip_zamanasimi{teslim_tarihi,dava_tarihi} | cayma_suresi{teslim_tarihi} | arabuluculuk_dava_sarti{uyusmazlik_degeri_tl,dava_tarihi} | issizlik_odenegi | sgk_saglik_hakki{isten_cikis_tarihi,son_bir_yil_prim_gun} | sure_son_gun{baslangic,sure_degeri,sure_birimi} | yasal_faiz; tarihler YYYY-MM-DD"),
   girdiler: z.record(z.string(), z.unknown()),
 });
 export type HesaplaInput = z.infer<typeof HesaplaInput>;
@@ -166,7 +166,8 @@ export interface DugumKaydi {
 /* ----------------------------- ids ---------------------------------- */
 
 export const ID_PATTERNS = {
-  madde: /^m:\d+\/\d+/,
+  /** m:6502/11, m:6502/73A, m:5510/gecici-31, m:5510/ek-1 */
+  madde: /^m:\d+\/(?:\d+[A-Z]?|(?:gecici|ek)-\d+[A-Z]?)/,
   /** Yönetmelik maddesi: `y:<slug>/<madde_no>` — korpus tabanı ADR-009. */
   yonetmelik: /^y:[a-z0-9-]+\/(?:\d+[A-Z]?|(?:gecici|ek)-\d+[A-Z]?)/,
   karar: /^k:[a-z0-9-]+$/,

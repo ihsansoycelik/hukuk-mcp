@@ -447,13 +447,16 @@ dallar:
       - id: t/usul/hakem-heyeti-basvurusu
         ad: Tüketici hakem heyetine başvuru
         aciklama: Başvuru yeri, parasal sınır, gerekli belgeler, süre ve karara itiraz.
-        tetikleyiciler: [hakem heyeti, başvuru, dilekçe, kaymakamlık, parasal sınır, ücretsiz, belge, itiraz]
+        tetikleyiciler: [hakem heyeti, hakem heyetine, hakem heyetine mi, hakem heyeti mi, mahkemeye mi, başvuru, dilekçe, kaymakamlık, parasal sınır, değer sınırı, ücretsiz, belge, itiraz, karar bağlayıcı, bağlayıcı mı, itiraz süresi]
         ornek_sorgular:
           - "Tüketici hakem heyetine nasıl başvururum?"
           - "Hakem heyeti için parasal sınır ne kadar?"
           - "Başvuru için hangi belgeler gerekli?"
           - "Hakem heyeti kararına itiraz nasıl yapılır?"
           - "Hakem heyeti ne kadar sürede karar verir?"
+          - "170 bin liralık ürün için hakem heyetine mi mahkemeye mi gitmeliyim?"
+          - "Hakem heyeti kararı bağlayıcı mı, itiraz süresi ne kadar?"
+          - "Uyuşmazlık tutarı sınırı aşarsa hakem heyetine başvurabilir miyim?"
       - id: t/usul/tuketici-mahkemesi-davasi
         ad: Tüketici mahkemesinde dava
         aciklama: Görevli mahkeme, arabuluculuk dava şartı, harç ve dava dilekçesi.

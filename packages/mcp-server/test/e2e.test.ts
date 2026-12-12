@@ -143,9 +143,9 @@ test("ara metninde STRATEJİ satırı, sonuçsuzda DENENEN satırı", async () =
 
 test("derinles resolves a statute article", async () => {
   const c = await baglan();
-  // m:6502/11 is amended in the fixture — as_of required (AGENTS.md §1.5)
-  const blocked = await c.callTool({ name: "derinles", arguments: { id: "m:6502/11", butce: 500 } });
-  assert.match(textOf(blocked as never), /PARAMETRE_GUNCEL_DEGIL|hangi sürüm/);
+  // m:6502/11 is amended in the fixture — without as_of the current text is returned, explicitly labelled
+  const guncel = await c.callTool({ name: "derinles", arguments: { id: "m:6502/11", butce: 500 } });
+  assert.match(textOf(guncel as never), /GÜNCEL METİN \(as_of verilmedi/);
   const r = await c.callTool({ name: "derinles", arguments: { id: "m:6502/11", as_of: "2020-01-01", butce: 500 } });
   const t = textOf(r as never);
   assert.match(t, /m:6502\/11/);

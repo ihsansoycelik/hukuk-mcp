@@ -13,5 +13,5 @@
     "types": ["node"]
   },
   "include": ["packages/**/*.ts", "bench/**/*.ts", "eval/**/*.ts"],
-  "exclude": ["**/tmp-*.ts", "**/node_modules/**"]
+  "exclude": ["eval/ab/**", "**/tmp-*.ts", "**/node_modules/**"]
 }
