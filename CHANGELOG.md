@@ -9,6 +9,7 @@ Korpus tarihi her sürümün notunda yazar.
 
 ### Eklendi
 
+- `derinles(y:…, as_of)`: yönetmelik maddesindeki `RG-gün/ay/yıl-sayı` işaretlerinden "bu tarihten sonra N değişiklik yapılmış: tarih (RG sayı)" satırı eklenir; işaret yoksa geçmişin belirsiz olduğu söylenir.
 - Yönetmelik tabanı (`y:`, ADR-009): 14 tüketici yönetmeliği, 313 madde (Mesafeli Sözleşmeler, Tüketici Kredisi, Paket Tur, Abonelik, Devre Tatil, Garanti Belgesi, Haksız Şartlar ve diğerleri). `dogrula` ve `derinles` `y:<slug>/<no>` kimliklerini çözer; değişiklik işaretli madde `as_of` olmadan açılmaz, sürüm geçmişi yoktur ve bu açıkça söylenir. Madde aramasında yönetmelik maddeleri de çıkar. Korpus 5.579 madde.
 
 ### Değişti

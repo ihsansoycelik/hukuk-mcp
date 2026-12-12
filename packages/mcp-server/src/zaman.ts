@@ -113,3 +113,24 @@ export function asOfUyariSatirlari(corpus: CorpusPort, maddeId: string, asof: st
     `AS_OF ${trTarih(asof)} | güncel metin gösteriliyor; ${trTarih(d.tarih)} (${kanunEtiketi(d, false)}) sonrası değişti — olay tarihindeki metin korpusta yok, resmî kaynaktan teyit edin`,
   ];
 }
+
+const RG_ISARETI = /\b(?:RG|R\.G\.)\s*-\s*(\d{1,2})\/(\d{1,2})\/(\d{4})\s*-\s*(\d+)/g;
+
+/**
+ * Regulations keep no version history, but their amendment marks carry the Resmî Gazete date
+ * (`(Değişik:RG-23/8/2022-31932)`). Say what changed after `asof`, from those marks only.
+ */
+export function yonetmelikAsOfSatirlari(metin: string, asof: string | null): string[] {
+  if (!asof) return [];
+  const bas = `AS_OF ${trTarih(asof)} | yönetmeliklerin sürüm geçmişi korpusta tutulmuyor; güncel hâl gösteriliyor, olay tarihindeki metni resmî kaynaktan teyit edin`;
+  const isaretler = new Map<string, { tarih: string; sayi: string }>();
+  for (const m of metin.matchAll(RG_ISARETI)) {
+    const tarih = `${m[3]}-${m[2]!.padStart(2, "0")}-${m[1]!.padStart(2, "0")}`;
+    isaretler.set(`${tarih}/${m[4]}`, { tarih, sayi: m[4]! });
+  }
+  if (isaretler.size === 0) return [bas, "değişiklik işareti yok; bu maddenin geçmişi belirsiz, güncel metin olay tarihindekiyle aynı olmayabilir"];
+  const sonra = [...isaretler.values()].filter((d) => d.tarih > asof).sort((a, b) => a.tarih.localeCompare(b.tarih));
+  if (sonra.length === 0) return [bas, "bu tarihten sonra değişiklik işareti yok (metindeki işaretlere göre)"];
+  const liste = sonra.map((d) => `${trTarih(d.tarih)} (RG ${d.sayi})`).join(", ");
+  return [bas, `${sonra.length} değişiklik ${trTarih(asof)} tarihinden sonra yapılmış: ${liste}`];
+}

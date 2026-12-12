@@ -27,7 +27,7 @@ import { dogrulaId, dogrulaKunye, kunyeToId } from "./dogrulaKimlik.ts";
 
 export { kunyeToId };
 import { paketBirlestir, paketDisiIsle } from "./paket.ts";
-import { asOfCoz, asOfUyariSatirlari, degisiklikSatirlari, olayTarihiBul, olaySonrasiUyarilari } from "./zaman.ts";
+import { asOfCoz, asOfUyariSatirlari, degisiklikSatirlari, olayTarihiBul, olaySonrasiUyarilari, yonetmelikAsOfSatirlari } from "./zaman.ts";
 import { alintiDogrula, alintiRaporu, metinDogrula } from "./quote.ts";
 import { hukukSor, yeniOturum, type Oturum } from "./hukukSor.ts";
 import type { CorpusPort, KuralPort } from "./ports.ts";
@@ -140,9 +140,7 @@ export function olusturSunucu(corpus: CorpusPort, kural: KuralPort): McpServer {
           );
         }
         const dg = degisiklikSatirlari(degisiklikler);
-        const asofSatir = tur === "yonetmelik" && asof
-          ? [`AS_OF ${trTarih(asof)} | yönetmeliklerin sürüm geçmişi korpusta tutulmuyor; güncel hâl gösteriliyor, değişiklik tarihleri metindeki işaretlerde — olay tarihindeki metni resmî kaynaktan teyit edin`]
-          : asOfUyariSatirlari(corpus, m.id, asof);
+        const asofSatir = tur === "yonetmelik" ? yonetmelikAsOfSatirlari(m.metin, asof) : asOfUyariSatirlari(corpus, m.id, asof);
         const dayanan = corpus.maddeyeDayananKararlar?.(m.id, 3) ?? [];
         const dayananSatiri = dayanan.length
           ? `DAYANAN KARARLAR ${corpus.maddeyeDayananSayisi?.(m.id) ?? dayanan.length} karar | ${dayanan.join(" | ")}`
