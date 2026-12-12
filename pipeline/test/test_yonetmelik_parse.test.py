@@ -1,0 +1,66 @@
+"""Unit tests for the regulation parser (inline sample, no network)."""
+from __future__ import annotations
+
+import unittest
+
+from pipeline.parse.yonetmelik import parse
+
+_SAMPLE = """<html><body>
+<p>ÖRNEK SÖZLEŞMELER YÖNETMELİĞİ</p>
+<p>BİRİNCİ BÖLÜM</p><p>Amaç ve Kapsam</p>
+<p>Amaç</p>
+<p>MADDE 1 – (1) Bu Yönetmeliğin</p><p>amacı, usulleri düzenlemektir.</p>
+<p>Kapsam</p>
+<p>MADDE 2 – (1) Bu</p><p>Yönetmelik uygulanır.</p>
+<p>(2) Şunlara uygulanmaz;</p><p>a) Finansal hizmetler,</p><p>b) Piyango.</p>
+<p>İKİNCİ BÖLÜM</p><p>Cayma</p>
+<p>Cayma hakkı</p>
+<p>MADDE 3 – (Değişik:RG-24/5/2025-32909) (1) Tüketici on dört gün içinde cayabilir.</p>
+<p>MADDE 3/A- (Ek:RG-1/1/2024-1) (1) Ek madde.</p>
+<p>BEŞİNCİ</p><p>BÖLÜM</p><p>Çeşitli</p><p>ve Son Hükümler</p>
+<p>Yürürlükten kaldırılan</p><p>yönetmelik</p>
+<p>MADDE 4 &#8722; (1) Eski yönetmelik</p><p>kaldırılmıştır.</p>
+<p>GEÇİCİ MADDE 1- (Ek:RG-4/11/2023-32359) (1) Eski sözleşmeler bu maddeden etkilenmez.</p>
+</body></html>""".encode("windows-1254")
+
+
+class YonetmelikAyristirici(unittest.TestCase):
+    def setUp(self):
+        self.r = parse(_SAMPLE)
+        self.m = {(x["gecici"], x["madde_no"]): x for x in self.r["maddeler"]}
+
+    def test_title_and_article_count(self):
+        self.assertEqual(self.r["ad"], "ÖRNEK SÖZLEŞMELER YÖNETMELİĞİ")
+        self.assertEqual([(x["gecici"], x["madde_no"]) for x in self.r["maddeler"]],
+                         [(False, "1"), (False, "2"), (False, "3"), (False, "3/A"), (False, "4"), (True, "1")])
+
+    def test_wrapped_lines_are_joined_and_titles_found(self):
+        self.assertEqual(self.m[(False, "1")]["baslik"], "Amaç")
+        self.assertEqual(self.m[(False, "1")]["metin"], "(1) Bu Yönetmeliğin amacı, usulleri düzenlemektir.")
+        self.assertTrue(self.m[(False, "2")]["metin"].endswith("b) Piyango."))
+
+    def test_next_title_and_chapter_do_not_leak_into_previous_article(self):
+        metin = self.m[(False, "2")]["metin"]
+        for sızıntı in ("İKİNCİ BÖLÜM", "Cayma hakkı", "Cayma"):
+            self.assertNotIn(sızıntı, metin)
+        self.assertEqual(self.m[(False, "3")]["baslik"], "Cayma hakkı")
+
+    def test_wrapped_chapter_heading_and_wrapped_title(self):
+        self.assertEqual(self.m[(False, "3/A")]["metin"], "(Ek:RG-1/1/2024-1) (1) Ek madde.")
+        self.assertEqual(self.m[(False, "4")]["baslik"], "Yürürlükten kaldırılan yönetmelik")
+        self.assertEqual(self.m[(False, "4")]["metin"], "(1) Eski yönetmelik kaldırılmıştır.")
+
+    def test_dash_variants(self):
+        self.assertIn((False, "4"), self.m)  # U+2212 minus sign
+
+    def test_amendment_marks_stay_in_the_text(self):
+        self.assertIn("(Değişik:RG-24/5/2025-32909)", self.m[(False, "3")]["metin"])
+        self.assertIn("(Ek:RG-4/11/2023-32359)", self.m[(True, "1")]["metin"])
+
+    def test_pages_without_articles_are_rejected(self):
+        with self.assertRaises(ValueError):
+            parse("<p>Başlık</p><p>Sadece metin</p>".encode("windows-1254"))
+
+
+if __name__ == "__main__":
+    unittest.main()
