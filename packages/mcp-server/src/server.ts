@@ -322,7 +322,7 @@ export function olusturSunucu(corpus: CorpusPort, kural: KuralPort): McpServer {
     "hesapla",
     {
       title: "Süre ve merci hesapla",
-      description: "Deterministik süre, eşik, merci ve faiz hesabı; kural ve girdi adları kural alanında.",
+      description: "Deterministik süre, eşik, merci ve faiz hesabı.",
       inputSchema: HesaplaInput.shape,
       annotations: SALT_OKUNUR,
     },

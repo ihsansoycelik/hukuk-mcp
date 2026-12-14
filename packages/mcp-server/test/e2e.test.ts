@@ -169,7 +169,7 @@ test("derinles opens a regulation article (y:), with the ADR-009 as_of rule", as
     assert.match(okT, /KAYNAK https:\/\/www\.mevzuat\.gov\.tr/);
     // amended article: no silent current text without as_of
     const blocked = await c.callTool({ name: "derinles", arguments: { id: "y:ornek-yonetmelik/1", butce: 500 } });
-    assert.match(textOf(blocked as never), /PARAMETRE_GUNCEL_DEGIL|hangi sürüm/);
+    assert.match(textOf(blocked as never), /GÜNCEL METİN \(as_of verilmedi|PARAMETRE_GUNCEL_DEGIL|hangi sürüm/);
     // with as_of: text plus an explicit statement that regulation versions are not kept
     const r = await c.callTool({ name: "derinles", arguments: { id: "y:ornek-yonetmelik/1", as_of: "2020-01-01", butce: 500 } });
     const t = textOf(r as never);

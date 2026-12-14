@@ -94,7 +94,7 @@ export const AraInput = z.object({
 export type AraInput = z.infer<typeof AraInput>;
 
 export const HesaplaInput = z.object({
-  kural: z.string().describe("gorevli_merci{uyusmazlik_degeri_tl,basvuru_tarihi} | ayip_zamanasimi{teslim_tarihi,dava_tarihi} | cayma_suresi{teslim_tarihi} | arabuluculuk_dava_sarti{uyusmazlik_degeri_tl,dava_tarihi} | issizlik_odenegi | sgk_saglik_hakki{isten_cikis_tarihi,son_bir_yil_prim_gun} | sure_son_gun{baslangic,sure_degeri,sure_birimi} | yasal_faiz; tarihler YYYY-MM-DD"),
+  kural: z.string().describe("Kural adı; tarihler YYYY-MM-DD"),
   girdiler: z.record(z.string(), z.unknown()),
 });
 export type HesaplaInput = z.infer<typeof HesaplaInput>;

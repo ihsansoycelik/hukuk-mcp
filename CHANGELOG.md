@@ -7,6 +7,8 @@ Korpus tarihi her sürümün notunda yazar.
 
 ## [Yayımlanmamış]
 
+## [0.3.0] - 2026-12-14
+
 ### Düzeltildi
 - Geçici ve ek madde kimlikleri (m:5510/gecici-31) derinles ile açılamıyordu (260 madde). Kimlik deseni düzeltildi.
 - hukuk_sor 400 karakterden uzun anlatımı reddediyordu; artık kesip işler. Düşük güvenli eşleşmede boş menü yerine etiketli içerik döner.

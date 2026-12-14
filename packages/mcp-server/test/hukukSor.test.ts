@@ -91,8 +91,8 @@ test("ambiguous routing returns at most three candidates and no card", () => {
   // the system must ask instead of guessing, and must NOT fall back to "out of scope"
   const r = hukukSor({ ozet: "elektrik faturamda bir sorun var ne yapmalıyım bilmiyorum", butce: 800 } as never,
     sahteCorpus({ adaylar: [
-      { id: "t/ayipli-mal/arac", ad: "Araç", skor: 0.3, aciklama: "a" },
-      { id: "t/ayipli-mal/elektronik", ad: "Elektronik", skor: 0.29, aciklama: "b" },
+      { id: "t/ayipli-mal/arac", ad: "Araç", skor: 0.15, aciklama: "a" },
+      { id: "t/ayipli-mal/elektronik", ad: "Elektronik", skor: 0.14, aciklama: "b" },
       { id: "t/abonelik/gsm-internet", ad: "GSM", skor: 0.1, aciklama: "c" },
     ] }),
     sahteKural,
